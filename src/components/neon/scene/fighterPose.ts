@@ -19,8 +19,31 @@ export interface PoseMemory {
   legSpin: number;
   lookX: number;
   lookY: number;
+  /** 物理：回転の角速度（勢いを持たせる） */
+  wSpin: number;
+  wLeg: number;
+  prevVx: number;
+  prevVy: number;
+  wasGround: boolean;
+  /** 着地のつぶれ（ばね） */
+  sq: number;
+  sqV: number;
+  /** 慣性で遅れて揺れる、頭・腕のばね（前後 / 横） */
+  lagP: number;
+  lagPV: number;
+  lagR: number;
+  lagRV: number;
 }
-export const newPoseMemory = (face: number): PoseMemory => ({ yaw: face * 1.25, run: 0, flip: 0, spinY: 0, legSpin: 0, lookX: 0, lookY: 0 });
+export const newPoseMemory = (face: number): PoseMemory => ({
+  yaw: face * 1.25, run: 0, flip: 0, spinY: 0, legSpin: 0, lookX: 0, lookY: 0,
+  wSpin: 0, wLeg: 0, prevVx: 0, prevVy: 0, wasGround: true, sq: 0, sqV: 0, lagP: 0, lagPV: 0, lagR: 0, lagRV: 0,
+});
+
+/** 減衰ばね（半陰的オイラー）。x を target へ引く */
+function springStep(x: number, v: number, target: number, k: number, c: number, dt: number): [number, number] {
+  const nv = v + ((target - x) * k - v * c) * dt;
+  return [x + nv * dt, nv];
+}
 
 /** 姿勢（ラジアン）。hp = 腰の前後の傾き、hr = 横の傾き、hy = 腰の高さ、spin = 縦軸まわりの回転の速さ */
 interface Pose {
@@ -177,10 +200,12 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   }
 
   // ---- 回転 ----
-  // 縦軸まわり（風車・フレア・ヘッドスピン・空中風車）。技のあと、いちばん近い向きへなめらかに戻る
-  if (pose.spin > 0.5 && !stunned) {
-    mem.spinY += pose.spin * dt * (f.face >= 0 ? -1 : 1);
-  } else {
+  // 縦軸まわり（風車・フレア・ヘッドスピン・空中風車）。角速度に勢いがあり、技が終わっても少し回り続けてから、いちばん近い向きへ戻る
+  const dir = f.face >= 0 ? -1 : 1;
+  const wTarget = pose.spin > 0.5 && !stunned ? pose.spin * dir : 0;
+  mem.wSpin += (wTarget - mem.wSpin) * (1 - Math.exp(-dt * (wTarget !== 0 ? 9 : 3.2)));
+  mem.spinY += mem.wSpin * dt;
+  if (wTarget === 0 && Math.abs(mem.wSpin) < 2.2) {
     const turns = Math.round(mem.spinY / (Math.PI * 2));
     mem.spinY += (turns * Math.PI * 2 - mem.spinY) * (1 - Math.exp(-dt * 12));
   }
@@ -195,10 +220,11 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   }
   holder.rotation.z = mem.flip;
 
-  // フレア：脚が回った角度
-  if (pose.ls > 0.5 && !stunned) {
-    mem.legSpin += pose.ls * dt * (f.face >= 0 ? -1 : 1);
-  } else {
+  // フレア：脚が回った角度（こちらも勢いつき）
+  const wlTarget = pose.ls > 0.5 && !stunned ? pose.ls * dir : 0;
+  mem.wLeg += (wlTarget - mem.wLeg) * (1 - Math.exp(-dt * (wlTarget !== 0 ? 8 : 2.6)));
+  mem.legSpin += mem.wLeg * dt;
+  if (wlTarget === 0 && Math.abs(mem.wLeg) < 1.8) {
     const turns = Math.round(mem.legSpin / (Math.PI * 2));
     mem.legSpin += (turns * Math.PI * 2 - mem.legSpin) * (1 - Math.exp(-dt * 12));
   }
@@ -242,6 +268,42 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   mem.lookY += (ty - mem.lookY) * (1 - Math.exp(-dt * 5));
   mem.lookX += (tp - mem.lookX) * (1 - Math.exp(-dt * 5));
   head.rotation.set(pose.headX + mem.lookX, mem.lookY, 0);
+
+  // ---- 物理：慣性で遅れて揺れる頭・腕・胴（ばね）と、着地のつぶれ ----
+  const dtc = Math.min(dt, 1 / 30);
+  const ax = (f.vx - mem.prevVx) / Math.max(dtc, 1e-3);
+  const ay = (f.vy - mem.prevVy) / Math.max(dtc, 1e-3);
+  const fallSpeed = Math.abs(mem.prevVy);
+  mem.prevVx = f.vx;
+  mem.prevVy = f.vy;
+  // 加速の向きと逆へ体の上のほうが遅れる。回転の遠心力は腕を外へ開く
+  const kickP = THREE.MathUtils.clamp(ay * -0.0012, -0.5, 0.5) + THREE.MathUtils.clamp(ax * 0.0009, -0.4, 0.4) * f.face;
+  const flingR = THREE.MathUtils.clamp(Math.abs(mem.wSpin) * 0.05 + Math.abs(mem.wLeg) * 0.03, 0, 0.45);
+  [mem.lagP, mem.lagPV] = springStep(mem.lagP, mem.lagPV + kickP * 60 * dtc, 0, 95, 7, dtc);
+  [mem.lagR, mem.lagRV] = springStep(mem.lagR, mem.lagRV, flingR, 70, 6, dtc);
+  mem.lagP = THREE.MathUtils.clamp(mem.lagP, -0.5, 0.5);
+  // 着地：落ちる速さに応じて、腰が沈んでから戻る
+  if (f.onGround && !mem.wasGround) mem.sqV -= THREE.MathUtils.clamp(fallSpeed * 0.9 + 3, 0, 14);
+  mem.wasGround = f.onGround;
+  [mem.sq, mem.sqV] = springStep(mem.sq, mem.sqV, 0, 160, 11, dtc);
+  mem.sq = THREE.MathUtils.clamp(mem.sq, -0.28, 0.1);
+
+  spine.rotation.x += mem.lagP * 0.6;
+  head.rotation.x += mem.lagP * 0.9;
+  head.rotation.z = mem.lagP * 0.3;
+  armL.shoulder.rotation.z += mem.lagR * 0.8 + mem.lagP * 0.25;
+  armR.shoulder.rotation.z -= mem.lagR * 0.8 + mem.lagP * 0.25;
+  armL.elbow.rotation.x += mem.lagP * 0.5;
+  armR.elbow.rotation.x += mem.lagP * 0.5;
+  // 着地のつぶれ：ひざと腰が曲がる（足は床に着いたまま、腰が下がる）
+  const crouch = -mem.sq * 2.6;
+  legL.knee.rotation.x += crouch;
+  legR.knee.rotation.x += crouch;
+  if (pose.fl < 0.01 && Math.abs(theta) < 0.001) {
+    legL.hip.rotation.x -= crouch * 0.5;
+    legR.hip.rotation.x -= crouch * 0.5;
+  }
+  spine.rotation.x += crouch * 0.25;
 
   // 立っているときは、足を床に着ける。技のあいだは、姿勢で決めた腰の高さ
   if (planted) {

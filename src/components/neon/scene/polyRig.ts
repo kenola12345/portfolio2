@@ -14,6 +14,12 @@ export interface LegJoints {
   knee: THREE.Group;
   ankle: THREE.Group;
 }
+/** true = 面がはっきり見える、角ばったローポリ。false = なめらかな陰影 */
+export const FACETED = true;
+const RADIAL = FACETED ? 7 : 16;
+const SPH_W = FACETED ? 10 : 20;
+const SPH_H = FACETED ? 5 : 8;
+
 export interface Rig {
   root: THREE.Group;
   hips: THREE.Group;
@@ -64,7 +70,7 @@ export function createPolyRig(o: Outfit): Rig {
   const mat = (color: string) => {
     let m = mats.get(color);
     if (!m) {
-      m = new THREE.MeshLambertMaterial({ color, flatShading: false });
+      m = new THREE.MeshLambertMaterial({ color, flatShading: FACETED });
       mats.set(color, m);
       owned.push(m);
     }
@@ -98,15 +104,15 @@ export function createPolyRig(o: Outfit): Rig {
   const hipsY = 1.12;
   const hips = group(root, 0, hipsY, 0);
   // 腰：ゆったりしたパンツ
-  part(hips, new THREE.CylinderGeometry(0.24, 0.22, 0.3, 16), o.pants, 0, 0.0, 0);
-  part(hips, new THREE.CylinderGeometry(0.235, 0.235, 0.05, 16), shade(o.pants, 0.6), 0, 0.15, 0);
+  part(hips, new THREE.CylinderGeometry(0.24, 0.22, 0.3, RADIAL), o.pants, 0, 0.0, 0);
+  part(hips, new THREE.CylinderGeometry(0.235, 0.235, 0.05, RADIAL), shade(o.pants, 0.6), 0, 0.15, 0);
 
   // 胴：中のシャツ（なめらかに細くなる形）と、前の開いたジャケット
   const spine = group(hips);
   const profile = [
     [0.001, 0.0], [0.21, 0.0], [0.2, 0.12], [0.235, 0.3], [0.265, 0.46], [0.245, 0.56], [0.12, 0.6], [0.001, 0.61],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  part(spine, new THREE.LatheGeometry(profile, 20), inner, 0, 0.1, 0);
+  part(spine, new THREE.LatheGeometry(profile, RADIAL + 1), inner, 0, 0.1, 0);
   // ジャケット：左右の身ごろと背中、えり
   for (const side of [-1, 1] as const) {
     const panel = part(spine, new THREE.BoxGeometry(0.13, 0.54, 0.36), o.top, side * 0.235, 0.38, 0.0);
@@ -118,19 +124,19 @@ export function createPolyRig(o: Outfit): Rig {
   const upper = group(chest, 0, 0.28, 0);
 
   // 首と頭（大きめ。面がはっきり見える）
-  part(upper, new THREE.CylinderGeometry(0.07, 0.085, 0.16, 16), o.skin, 0, 0.08, 0);
+  part(upper, new THREE.CylinderGeometry(0.07, 0.085, 0.16, RADIAL), o.skin, 0, 0.08, 0);
   const head = group(upper, 0, 0.12, 0);
-  const skull = part(head, new THREE.IcosahedronGeometry(0.29, 4), o.skin, 0, 0.3, 0);
+  const skull = part(head, new THREE.IcosahedronGeometry(0.29, FACETED ? 1 : 4), o.skin, 0, 0.3, 0);
   skull.scale.set(1.0, 1.08, 0.96);
   // 耳
   for (const side of [-1, 1] as const) part(head, new THREE.BoxGeometry(0.05, 0.1, 0.07), o.skin, side * 0.29, 0.28, 0);
   // 帽子・髪
   if (o.cap) {
-    part(head, new THREE.SphereGeometry(0.315, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), o.accent, 0, 0.33, -0.01);
+    part(head, new THREE.SphereGeometry(0.315, SPH_W, SPH_H, 0, Math.PI * 2, 0, Math.PI / 2), o.accent, 0, 0.33, -0.01);
     const brim = part(head, new THREE.BoxGeometry(0.42, 0.04, 0.3), shade(o.accent, 0.85), 0, 0.34, 0.27);
     brim.rotation.x = 0.12;
   } else {
-    part(head, new THREE.SphereGeometry(0.31, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), o.hair, 0, 0.35, -0.02);
+    part(head, new THREE.SphereGeometry(0.31, SPH_W, SPH_H, 0, Math.PI * 2, 0, Math.PI / 2), o.hair, 0, 0.35, -0.02);
     for (const side of [-1, 1] as const) part(head, new THREE.BoxGeometry(0.05, 0.14, 0.12), o.hair, side * 0.27, 0.36, 0.02);
   }
   // 目：黒い細い切れ込み（サングラスのときは、帯）
@@ -146,24 +152,24 @@ export function createPolyRig(o: Outfit): Rig {
   // 腕：先の細いそでと、折り返しの袖口、小さな手
   const arm = (side: 1 | -1) => {
     const shoulder = group(upper, side * 0.31, 0, 0);
-    part(shoulder, new THREE.IcosahedronGeometry(0.12, 3), o.top, 0, 0, 0);
-    part(shoulder, new THREE.CylinderGeometry(0.095, 0.075, 0.3, 16), o.top, 0, -0.15, 0);
+    part(shoulder, new THREE.IcosahedronGeometry(0.12, FACETED ? 1 : 3), o.top, 0, 0, 0);
+    part(shoulder, new THREE.CylinderGeometry(0.095, 0.075, 0.3, RADIAL), o.top, 0, -0.15, 0);
     const elbow = group(shoulder, 0, -0.3, 0);
-    part(elbow, new THREE.CylinderGeometry(0.085, 0.085, 0.07, 16), shade(o.top, 1.25), 0, -0.01, 0);
-    part(elbow, new THREE.CylinderGeometry(0.065, 0.048, 0.26, 16), o.skin, 0, -0.15, 0);
+    part(elbow, new THREE.CylinderGeometry(0.085, 0.085, 0.07, RADIAL), shade(o.top, 1.25), 0, -0.01, 0);
+    part(elbow, new THREE.CylinderGeometry(0.065, 0.048, 0.26, RADIAL), o.skin, 0, -0.15, 0);
     const wrist = group(elbow, 0, -0.28, 0);
-    const hand = part(wrist, new THREE.IcosahedronGeometry(0.075, 3), o.skin, 0, -0.07, 0);
+    const hand = part(wrist, new THREE.IcosahedronGeometry(0.075, FACETED ? 1 : 3), o.skin, 0, -0.07, 0);
     hand.scale.set(0.85, 1.3, 0.7);
     return { shoulder, elbow };
   };
   // 脚：先が細くなるパンツと、ブーツ
   const leg = (side: 1 | -1) => {
     const hip = group(hips, side * 0.13, 0, 0);
-    part(hip, new THREE.CylinderGeometry(0.125, 0.092, 0.5, 16), o.pants, 0, -0.25, 0);
+    part(hip, new THREE.CylinderGeometry(0.125, 0.092, 0.5, RADIAL), o.pants, 0, -0.25, 0);
     const knee = group(hip, 0, -0.5, 0);
-    part(knee, new THREE.CylinderGeometry(0.092, 0.08, 0.5, 16), o.pants, 0, -0.25, 0);
+    part(knee, new THREE.CylinderGeometry(0.092, 0.08, 0.5, RADIAL), o.pants, 0, -0.25, 0);
     const ankle = group(knee, 0, -0.5, 0);
-    part(ankle, new THREE.CylinderGeometry(0.088, 0.1, 0.2, 16), o.shoes, 0, -0.02, 0);
+    part(ankle, new THREE.CylinderGeometry(0.088, 0.1, 0.2, RADIAL), o.shoes, 0, -0.02, 0);
     part(ankle, new THREE.BoxGeometry(0.17, 0.11, 0.36), o.shoes, 0, -0.1, 0.08);
     part(ankle, new THREE.BoxGeometry(0.18, 0.04, 0.38), shade(o.shoes, 0.5), 0, -0.155, 0.08);
     return { hip, knee, ankle };
