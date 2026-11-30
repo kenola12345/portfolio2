@@ -1,0 +1,185 @@
+---
+/**
+ * ヒーロー：名前・肩書き・一言・2 つのボタン・スクロールの目印。3D のキャラが中央の主役になるように、
+ * 文字は左下に置く（広い画面）。名前は、先頭の姓名で 2 行にする。
+ */
+import { artist } from '../../data/artist';
+import { neon } from '../../data/neon';
+import { getLang, localePath, useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const lang = getLang(Astro.url);
+const [first, ...rest] = t(artist.name).toUpperCase().split(' ');
+---
+
+<section class="hero" id="home" data-scene="hero">
+  <div class="copy">
+    <h1>
+      <span>{first}</span>
+      <span>{rest.join(' ')}</span>
+    </h1>
+    <p class="role">
+      {
+        t(neon.hero.role)
+          .split(' / ')
+          .map((part, i) => (
+            <>
+              {i > 0 && <span class="sep"> / </span>}
+              <span class="part">{part}</span>
+            </>
+          ))
+      }
+    </p>
+    <p class="line">{t(neon.hero.line)}</p>
+    <div class="actions">
+      <a class="btn primary" href={localePath('/albums/projects', lang)}>{t(neon.hero.projects)}</a>
+      <a class="btn" href="#about">{t(neon.hero.about)}</a>
+    </div>
+  </div>
+  <p class="loc" aria-hidden="true"><i></i>{t(neon.hero.location)}</p>
+  <a class="scroll" href="#about" aria-label={t(neon.hero.scroll)}>
+    <span>{t(neon.hero.scroll)}</span>
+    <i></i>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
+    padding: 120px var(--gutter) 88px;
+  }
+  .copy {
+    max-width: min(40vw, 640px);
+  }
+  h1 {
+    display: flex;
+    flex-direction: column;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 7vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  h1 span:last-child {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--blue-soft);
+  }
+  /* 日本語の画数の多い字は、縁取りだと潰れて読みにくいので、色で見せる */
+  :global(html[lang='ja']) h1 span:last-child {
+    color: var(--blue-soft);
+    -webkit-text-stroke: 0;
+  }
+  .role {
+    margin-top: 28px;
+    color: var(--cyan);
+    font: 500 0.8125rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .part {
+    display: inline-block;
+  }
+  .line {
+    margin-top: 12px;
+    max-width: 30em;
+    color: var(--muted);
+    font-size: clamp(0.9375rem, 1.1vw, 1.125rem);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .btn {
+    padding: 14px 26px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.25);
+  }
+  .btn.primary {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn.primary:hover {
+    background: #4a80ff;
+  }
+  .loc {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 88px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font: 400 0.6875rem var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .loc i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font: 400 0.625rem var(--font-mono);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transform: translateX(-50%);
+  }
+  .scroll i {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(var(--cyan), transparent);
+    animation: drop 1.8s ease-in-out infinite;
+    transform-origin: top;
+  }
+  @keyframes drop {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      align-items: flex-end;
+      padding-bottom: 96px;
+    }
+    .copy {
+      max-width: none;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 13vw, 4.5rem);
+    }
+    .loc {
+      display: none;
+    }
+  }
+</style>

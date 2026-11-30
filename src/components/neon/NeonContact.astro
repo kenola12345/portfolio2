@@ -1,0 +1,133 @@
+---
+/**
+ * 連絡先：既存の見出し・メール・SNS・技術スタックの一文をそのまま使う。
+ */
+import { artist } from '../../data/artist';
+import { home } from '../../data/home';
+import { neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const email = artist.socials.find((s) => s.kind === 'email');
+const year = new Date().getFullYear();
+---
+
+<footer class="contact" id="contact" data-scene="contact">
+  <div class="inner">
+    <p class="eyebrow">{t(neon.contact.eyebrow)}</p>
+    <h2>{t(home.contact.kicker)}</h2>
+    {
+      email && (
+        <a class="mail" href={email.href}>
+          {t(home.contact.cta)} <em>{t(home.contact.ctaAccent)}</em> →
+        </a>
+      )
+    }
+    <ul class="socials">
+      {
+        artist.socials.map((s) => (
+          <li>
+            <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+              {t(s.label)}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="bottom">
+    <span>© {year} {t(artist.name).toUpperCase()}</span>
+    <a href="#home">{t(home.contact.top)}</a>
+  </div>
+  <p class="stack">{t(home.contact.stack)}</p>
+</footer>
+
+<style>
+  .contact {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding: 120px var(--gutter) 28px;
+  }
+  .inner {
+    max-width: 760px;
+    padding: clamp(20px, 3vw, 36px);
+    border: 1px solid var(--line);
+    background: rgba(8, 10, 16, 0.82);
+  }
+  .eyebrow {
+    color: var(--cyan);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin-top: 12px;
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: pre-line;
+  }
+  .mail {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: clamp(1.25rem, 2.6vw, 2rem);
+    font-weight: 600;
+  }
+  .mail em {
+    color: var(--blue-soft);
+    font-style: normal;
+  }
+  .mail:hover em {
+    color: var(--cyan);
+  }
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .socials a {
+    display: block;
+    padding: 12px 22px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .socials a:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.25);
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 400 0.6875rem var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+  .bottom a:hover {
+    color: var(--cyan);
+  }
+  .stack {
+    margin-top: 16px;
+    color: var(--muted);
+    font: 400 0.625rem/1.8 var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 860px) {
+    .contact {
+      padding-top: 40svh;
+    }
+  }
+</style>
