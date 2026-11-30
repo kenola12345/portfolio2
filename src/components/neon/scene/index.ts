@@ -3,6 +3,8 @@ import { createGrid } from './grid';
 import { createParticles } from './particles';
 import { createStickman } from './stickman';
 import { narrowStates, wideStates, type SceneState } from './states';
+import { createArena3D } from './arena3d';
+import { bridge, type ArenaHost } from './bridge';
 
 /**
  * NEON GRID の 3D の舞台を始める。グリッドの床・光の粒・人型キャラを 1 つのシーンに置き、
@@ -30,6 +32,32 @@ export function startScene(canvas: HTMLCanvasElement) {
 
   const man = createStickman();
   scene.add(man.root);
+
+  // ---- アリーナ（ふだんは隠れている。入ると、ホームのキャラと床が消えて、横から見る舞台になる）----
+  const arena3d = createArena3D(scene);
+  let arenaHost: ArenaHost | null = null;
+  let acc = 0;
+  const STEP = 1 / 60;
+  bridge.enter = (host) => {
+    arenaHost = host;
+    arena3d.reset();
+    acc = 0;
+    arena3d.setVisible(true);
+    man.root.visible = false;
+    grid.mesh.visible = false;
+    particles.points.visible = false;
+    renderer.setClearColor(0x1c1618, 1);
+  };
+  bridge.exit = () => {
+    arenaHost = null;
+    arena3d.setVisible(false);
+    man.root.visible = true;
+    grid.mesh.visible = true;
+    particles.points.visible = true;
+    renderer.setClearColor(0x080a10, 1);
+  };
+  bridge.fx = (e) => arena3d.fx(e);
+  bridge.ready = true;
 
   // ---- 入力：カーソル（なめらかに追う）----
   const pointer = new THREE.Vector2(0, 0);
@@ -117,6 +145,18 @@ export function startScene(canvas: HTMLCanvasElement) {
     last = now;
     t += dt;
 
+    if (arenaHost) {
+      // 固定刻み（60 回/秒）でエンジンを進めてから、見た目に反映する
+      acc += dt;
+      while (acc >= STEP) {
+        arenaHost.tick(STEP);
+        acc -= STEP;
+      }
+      arena3d.update(arenaHost.engine, camera, t, dt, camera.aspect);
+      camera.updateMatrixWorld();
+      renderer.render(scene, camera);
+      return;
+    }
     computeTarget();
     const damp = 1 - Math.exp(-dt * (first ? 60 : 3.2));
     first = false;

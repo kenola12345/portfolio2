@@ -71,7 +71,42 @@ export const neon = {
     notListed: { en: 'Not tied to a listed project.', ja: '掲載している案件とは結びついていません。' },
     map: { en: 'Skills map', ja: 'スキルの星座' },
   },
+  arena: {
+    eyebrow: { en: '05 / Arena', ja: '05 / アリーナ' },
+    title: { en: 'The Arena', ja: 'アリーナ' },
+    text: {
+      en: 'A small platform fighter. Beat three CPU opponents, then the boss. You get three lives for the whole run, and a win goes on the leaderboard with your clear time.',
+      ja: '小さな対戦格闘ゲームです。CPU 3 人を倒し、最後にボスと戦います。ライフは 3 つで、最後まで続きます。クリアすると、クリアタイムといっしょにランキングに載せられます。',
+    },
+    enter: { en: 'Enter the Arena', ja: 'アリーナに入る' },
+    label: { en: 'The Arena: platform fighting game', ja: 'アリーナ：対戦格闘ゲーム' },
+    round: { en: 'ROUND', ja: 'ラウンド' },
+    fight: { en: 'FIGHT!', ja: 'ファイト！' },
+    ko: { en: 'K.O.', ja: 'K.O.' },
+    you: { en: 'YOU', ja: 'あなた' },
+    noWebgl: { en: 'The Arena needs WebGL, which is not available in this browser.', ja: 'アリーナには WebGL が必要ですが、このブラウザでは使えません。' },
+    left: { en: 'Move left', ja: '左へ移動' },
+    right: { en: 'Move right', ja: '右へ移動' },
+    jump: { en: 'Jump', ja: 'ジャンプ' },
+    down: { en: 'Drop through platform', ja: '足場から降りる' },
+    speed: { en: 'SPEED', ja: 'スピード' },
+    power: { en: 'POWER', ja: 'パワー' },
+    hint: {
+      en: 'Floor: windmill and flare · Platform: headspin and freeze · Air: air flare and air windmill',
+      ja: '床：ウィンドミル・フレア ／ 足場：ヘッドスピン・フリーズ ／ 空中：エアフレア・エアウィンドミル',
+    },
+  },
   contact: {
-    eyebrow: { en: '05 / Contact', ja: '05 / 連絡先' },
+    eyebrow: { en: '06 / Contact', ja: '06 / 連絡先' },
   },
 } satisfies Record<string, Record<string, L10n>>;
+
+/** アリーナの技の名前（ブレイクダンスの技） */
+export const moveNames = {
+  windmill: { en: 'WINDMILL', ja: 'ウィンドミル' },
+  flare: { en: 'FLARE', ja: 'フレア' },
+  headspin: { en: 'HEADSPIN', ja: 'ヘッドスピン' },
+  freeze: { en: 'ONE-HAND FREEZE', ja: '片手フリーズ' },
+  airflare: { en: 'AIR FLARE', ja: 'エアフレア' },
+  airwindmill: { en: 'AIR WINDMILL', ja: 'エアウィンドミル' },
+} satisfies Record<string, L10n>;
