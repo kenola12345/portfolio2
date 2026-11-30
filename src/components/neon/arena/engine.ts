@@ -15,14 +15,14 @@ export interface Platform {
 
 /** ステージの形（空中の足場の配置）。ラウンドごとに変わる。足場は下からすり抜けられ、「下」で降りられる */
 export const LAYOUTS: { name: string; plats: Platform[]; color: string }[] = [
-  { name: 'MIDDLE', plats: [{ x0: 94, x1: 146, y: 118 }], color: '#ff5c93' },
+  { name: 'MIDDLE', plats: [{ x0: 94, x1: 146, y: 118 }], color: '#e8742a' },
   {
     name: 'SIDES',
     plats: [
       { x0: 50, x1: 98, y: 124 },
       { x0: 142, x1: 190, y: 124 },
     ],
-    color: '#3fb8af',
+    color: '#3d9f6a',
   },
   {
     name: 'BATTLEFIELD',
@@ -31,7 +31,7 @@ export const LAYOUTS: { name: string; plats: Platform[]; color: string }[] = [
       { x0: 144, x1: 190, y: 128 },
       { x0: 96, x1: 144, y: 92 },
     ],
-    color: '#f2b134',
+    color: '#f2e23a',
   },
   { name: 'FLAT', plats: [], color: '#5b8def' },
 ];

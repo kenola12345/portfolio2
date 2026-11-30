@@ -11,26 +11,45 @@ export const BPM = 98;
 /** 舞台（ダンスフロア）の上面を y = 0 とする。観客のいる床は、その下 */
 export const FLOOR_Y = -3;
 
-function planksTexture(base: string, dark: string, horizontal = true) {
+/** コンクリート（細かい粒・しみ・ひび）。観客のいる床や、舞台の面に使う */
+export function concreteTexture(base = '#4a4b43', size = 512, lines = false) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
+  c.width = size;
+  c.height = size;
   const g = c.getContext('2d')!;
   g.fillStyle = base;
-  g.fillRect(0, 0, 512, 512);
-  const n = 8;
-  for (let i = 0; i < n; i++) {
-    const shade = 0.88 + ((i * 37) % 13) / 60;
-    g.fillStyle = `rgba(0,0,0,${(1 - shade) * 1.6})`;
-    if (horizontal) g.fillRect(0, (i * 512) / n, 512, 512 / n);
-    else g.fillRect((i * 512) / n, 0, 512 / n, 512);
-    g.fillStyle = dark;
-    if (horizontal) g.fillRect(0, (i * 512) / n, 512, 3);
-    else g.fillRect((i * 512) / n, 0, 3, 512);
-    // 板のつなぎ目
-    const off = (i * 173) % 512;
-    if (horizontal) g.fillRect(off, (i * 512) / n, 3, 512 / n);
-    else g.fillRect((i * 512) / n, off, 512 / n, 3);
+  g.fillRect(0, 0, size, size);
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = `rgba(${rnd() > 0.5 ? '0,0,0' : '255,255,240'},${0.03 + rnd() * 0.05})`;
+    g.beginPath();
+    g.arc(rnd() * size, rnd() * size, 20 + rnd() * 70, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let i = 0; i < size * 6; i++) {
+    g.fillStyle = `rgba(${rnd() > 0.5 ? '0,0,0' : '255,255,255'},${0.05 + rnd() * 0.12})`;
+    g.fillRect(rnd() * size, rnd() * size, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+  g.strokeStyle = 'rgba(0,0,0,0.35)';
+  g.lineWidth = 1.5;
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    let x = rnd() * size;
+    let y = rnd() * size;
+    g.moveTo(x, y);
+    for (let k = 0; k < 8; k++) {
+      x += (rnd() - 0.5) * 60;
+      y += (rnd() - 0.2) * 40;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  if (lines) {
+    // コートの白線
+    g.strokeStyle = 'rgba(235,235,215,0.55)';
+    g.lineWidth = 5;
+    g.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -38,21 +57,65 @@ function planksTexture(base: string, dark: string, horizontal = true) {
   return tex;
 }
 
+/** 壁：汚れたコンクリートに、グラフィティの看板（文字は、このサイトのオリジナル） */
 function wallTexture() {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
+  c.width = 2048;
+  c.height = 512;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#4a4244';
-  g.fillRect(0, 0, 512, 256);
-  g.fillStyle = 'rgba(0,0,0,0.18)';
-  for (let x = 0; x < 512; x += 64) g.fillRect(x, 0, 4, 256);
-  g.fillStyle = 'rgba(255,255,255,0.04)';
-  for (let x = 0; x < 512; x += 64) g.fillRect(x + 4, 0, 18, 256);
-  g.fillStyle = 'rgba(0,0,0,0.25)';
-  g.fillRect(0, 232, 512, 24);
+  const paint = () => {
+  g.fillStyle = '#3a3835';
+  g.fillRect(0, 0, 2048, 512);
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  for (let i = 0; i < 3000; i++) {
+    g.fillStyle = `rgba(${rnd() > 0.5 ? '0,0,0' : '255,255,255'},${0.04 + rnd() * 0.08})`;
+    g.fillRect(rnd() * 2048, rnd() * 512, 2 + rnd() * 4, 2 + rnd() * 4);
+  }
+  // 下のほうの汚れ
+  const grad = g.createLinearGradient(0, 330, 0, 512);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = grad;
+  g.fillRect(0, 330, 2048, 182);
+  // 看板（布の横断幕）
+  const banners: [number, string, string, string][] = [
+    [140, '#e8742a', 'BREAK NIGHT', '#14110f'],
+    [760, '#3d9f6a', 'CYPHER', '#f4f1ea'],
+    [1300, '#c9473a', 'ALL STYLES', '#f4f1ea'],
+    [1760, '#5b8def', 'KO CREW', '#f4f1ea'],
+  ];
+  for (const [x, color, text, ink] of banners) {
+    g.fillStyle = color;
+    g.fillRect(x, 120, 440, 150);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(x, 255, 440, 15);
+    g.fillStyle = ink;
+    g.font = "900 78px 'Permanent Marker', 'Bungee', sans-serif";
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, x + 220, 195, 410);
+  }
+  // スプレーの落書き
+  g.strokeStyle = 'rgba(255,255,255,0.14)';
+  g.lineWidth = 8;
+  g.lineCap = 'round';
+  for (let i = 0; i < 10; i++) {
+    g.beginPath();
+    const sx = 40 + i * 200;
+    g.moveTo(sx, 350 + rnd() * 100);
+    g.bezierCurveTo(sx + 50, 300, sx + 90, 420, sx + 140, 360);
+    g.stroke();
+  }
+  };
+  paint();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  // 手書き風の文字は、フォントが読み込まれてから描き直す
+  void document.fonts.load("78px 'Permanent Marker'").then(() => {
+    paint();
+    tex.needsUpdate = true;
+  });
   return tex;
 }
 
@@ -69,9 +132,10 @@ export function createVenue(scene: THREE.Scene) {
   const group = new THREE.Group();
 
   scene.add(group);
+  scene.fog = new THREE.Fog(0x120f10, 22, 60);
   const disposables: { dispose: () => void }[] = [];
   const lambert = (color: string | number, extra: THREE.MeshLambertMaterialParameters = {}) => {
-    const m = new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+    const m = new THREE.MeshLambertMaterial({ color, flatShading: false, ...extra });
     disposables.push(m);
     return m;
   };
@@ -90,22 +154,22 @@ export function createVenue(scene: THREE.Scene) {
   };
 
   // ---- 明かり ----
-  const ambient = new THREE.AmbientLight(0xffffff, 1.05);
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
+  const ambient = new THREE.AmbientLight(0xcfd6ff, 0.62);
+  const sun = new THREE.DirectionalLight(0xffe6c4, 2.3);
   sun.position.set(-6, 12, 9);
-  const pinkLight = new THREE.PointLight(0xff5c93, 40, 22, 1.6);
+  const pinkLight = new THREE.PointLight(0xff7a2e, 40, 22, 1.6);
   pinkLight.position.set(-6, 3, 3);
-  const tealLight = new THREE.PointLight(0x3fb8af, 40, 22, 1.6);
+  const tealLight = new THREE.PointLight(0x3be07a, 40, 22, 1.6);
   tealLight.position.set(6, 3, 3);
   group.add(ambient, sun, pinkLight, tealLight);
 
   // ---- 壁・天井・床 ----
   const wallTex = wallTexture();
   disposables.push(wallTex);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 26), lambert(0xffffff, { map: wallTex }));
-  wall.position.set(0, 7, -10);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 17.5), lambert(0xffffff, { map: wallTex }));
+  wall.position.set(0, 5.4, -10);
   group.add(wall);
-  const floorTex = planksTexture('#7b4a2a', '#2a160b');
+  const floorTex = concreteTexture('#43443c', 512, false);
   floorTex.repeat.set(10, 4);
   disposables.push(floorTex);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 28), lambert(0xffffff, { map: floorTex }));
@@ -232,7 +296,7 @@ export function createVenue(scene: THREE.Scene) {
     const beat = (t * BPM) / 60;
     const pulse = Math.pow(1 - (beat % 1), 3);
     // ライト
-    pinkLight.intensity = 30 + pulse * 30;
+    pinkLight.intensity = 26 + pulse * 26;
     tealLight.intensity = 30 + (1 - pulse) * 20;
     pinkLight.position.x = -6 + Math.sin(t * 0.7) * 3;
     tealLight.position.x = 6 + Math.cos(t * 0.6) * 3;

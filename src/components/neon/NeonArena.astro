@@ -554,17 +554,17 @@ const moves = moveNames;
 
   /* ---------- 対戦の画面（Floor Kids のような見た目） ---------- */
   .arena {
-    --pink: #ff5c93;
-    --blue: #5b8def;
-    --purple: #a64bd1;
-    --cream: #fff6e8;
+    --pink: #e8742a;
+    --blue: #3d9f6a;
+    --purple: #3a3a42;
+    --cream: #f4f1ea;
     position: fixed;
     inset: 0;
     z-index: 80;
     /* 親（main）はアリーナの間 visibility: hidden になるので、ここは見えるように戻す */
     visibility: visible;
     overflow: hidden;
-    font-family: 'Bungee', var(--font-display);
+    font-family: 'Permanent Marker', 'Bungee', var(--font-display);
     color: #fff;
     outline: none;
     touch-action: none;
@@ -741,9 +741,19 @@ const moves = moveNames;
     max-width: 44vw;
     padding: 8px 16px 10px;
     border: 3px solid #fff;
-    background: var(--pink);
-    box-shadow: 5px 5px 0 #14110f;
+    background: #0d0d0f;
+    border-color: #0d0d0f;
+    border-radius: 6px 22px 6px 22px;
+    box-shadow: 0 0 0 3px #f4f1ea;
     pointer-events: none;
+  }
+  .callout strong {
+    color: #7dff9a;
+    font-style: italic;
+    text-shadow: none;
+  }
+  .callout small {
+    color: #f4f1ea;
   }
   .you-call {
     left: 5vw;
@@ -751,7 +761,7 @@ const moves = moveNames;
   }
   .foe-call {
     right: 5vw;
-    background: var(--purple);
+    background: #0d0d0f;
     transform: rotate(4deg);
   }
   .callout small {

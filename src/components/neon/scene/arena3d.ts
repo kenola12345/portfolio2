@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LAYOUTS, STAGE, type Engine, type Fighter, type Fx, type Platform } from '../arena/engine';
 import { poseFighter, newPoseMemory, type PoseMemory, type ShowMove } from './fighterPose';
 import { createPolyRig, type Outfit, type Rig } from './polyRig';
-import { createVenue, BPM, FLOOR_Y } from './venue';
+import { createVenue, concreteTexture, BPM, FLOOR_Y } from './venue';
 
 /**
  * サイト全体で共通の 3D の世界：ダンスバトルの舞台（木の床の壇・足場になるケース）、奥の DJ ブース、観客、
@@ -43,33 +43,15 @@ export function createArena3D(scene: THREE.Scene) {
   const stage = new THREE.Group();
   group.add(stage);
   let stageDispose: (() => void)[] = [];
-  const woodTex = (() => {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 256;
-    const g = c.getContext('2d')!;
-    g.fillStyle = '#c98a4e';
-    g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 6; i++) {
-      g.fillStyle = `rgba(60,30,10,${0.05 + ((i * 7) % 5) / 40})`;
-      g.fillRect(0, (i * 256) / 6, 256, 256 / 6);
-      g.fillStyle = 'rgba(50,25,8,0.55)';
-      g.fillRect(0, (i * 256) / 6, 256, 3);
-      g.fillRect((i * 97) % 256, (i * 256) / 6, 3, 256 / 6);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  })();
-  const darkWood = new THREE.MeshLambertMaterial({ color: '#4a2f1c', flatShading: true });
-  const caseMat = new THREE.MeshLambertMaterial({ color: '#2b2528', flatShading: true });
+  const woodTex = concreteTexture('#3c3d36', 512, true);
+  const darkWood = new THREE.MeshLambertMaterial({ color: '#34322e' });
+  const caseMat = new THREE.MeshLambertMaterial({ color: '#25232a' });
   const trimOutline = new THREE.MeshBasicMaterial({ color: 0x14110f, side: THREE.BackSide });
 
   const slab = (x0: number, x1: number, top: number, thick: number, depth: number, color: string, isCase: boolean) => {
     const w = (x1 - x0) * K;
     const geo = new THREE.BoxGeometry(w, thick, depth);
-    const topMat = new THREE.MeshLambertMaterial({ map: woodTex, flatShading: true });
+    const topMat = new THREE.MeshLambertMaterial({ map: woodTex });
     const sideMat = isCase ? caseMat : darkWood;
     // 面の順番：+x, -x, +y(上), -y, +z(手前), -z
     const mats = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
@@ -118,6 +100,17 @@ export function createArena3D(scene: THREE.Scene) {
     group.remove(f.holder);
     f.rig.dispose();
   };
+
+  // ---- 踊りの輪：床に描かれた黄色い円（ダンサーの足もとについていく） ----
+  const ringGeo = new THREE.RingGeometry(1.55, 1.7, 72);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xf2e23a, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide });
+  const cypher = new THREE.Mesh(ringGeo, ringMat);
+  cypher.rotation.x = -Math.PI / 2;
+  const discGeo = new THREE.CircleGeometry(1.55, 48);
+  const discMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false });
+  const cypherDisc = new THREE.Mesh(discGeo, discMat);
+  cypherDisc.rotation.x = -Math.PI / 2;
+  group.add(cypher, cypherDisc);
 
   // ---- 火花（星形の小さな板ではなく、点） ----
   const MAX = 160;
@@ -209,6 +202,12 @@ export function createArena3D(scene: THREE.Scene) {
         look: !inFight && isPlayer ? look : undefined,
       });
     }
+
+    // 輪は、ダンサーの足もと（足場の上にいるときは、舞台の床のまま）
+    const rx = player ? player.holder.position.x : 0;
+    cypher.position.set(rx, 0.03, 0);
+    cypherDisc.position.set(rx, 0.025, 0);
+    ringMat.opacity = 0.7 + 0.25 * Math.sin(t * 4);
 
     for (let i = 0; i < MAX; i++) {
       if (sLife[i] <= 0) {
