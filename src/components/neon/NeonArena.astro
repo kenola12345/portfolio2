@@ -471,8 +471,8 @@ const moves = moveNames;
     width: min(100%, 600px);
     padding: clamp(20px, 3vw, 36px);
     border: 3px solid var(--cream);
-    border-radius: 18px;
-    box-shadow: 7px 7px 0 var(--ink);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--panel-shadow);
     background: var(--panel);
   }
   .eyebrow {
@@ -518,8 +518,8 @@ const moves = moveNames;
     padding: 18px 34px;
     border: 3px solid #fff;
     border-radius: 999px;
-    background: #ff5c93;
-    box-shadow: 0 6px 0 #a8305f;
+    background: #e8742a;
+    box-shadow: 0 6px 0 #a04a14;
     color: #fff;
     font: 400 clamp(1.125rem, 2.4vw, 1.5rem) 'Bungee', var(--font-display);
     letter-spacing: 0.04em;
@@ -528,11 +528,11 @@ const moves = moveNames;
   }
   .enter:hover {
     transform: translateY(-2px) rotate(-1deg);
-    box-shadow: 0 8px 0 #a8305f;
+    box-shadow: 0 8px 0 #a04a14;
   }
   .enter:active {
     transform: translateY(4px);
-    box-shadow: 0 2px 0 #a8305f;
+    box-shadow: 0 2px 0 #a04a14;
   }
   .lb-open {
     padding: 16px 26px;
@@ -959,7 +959,7 @@ const moves = moveNames;
     border: 3px solid #fff;
     border-radius: 999px;
     background: var(--pink);
-    box-shadow: 0 4px 0 #a8305f;
+    box-shadow: 0 4px 0 #a04a14;
     font: 400 0.8rem 'Bungee', var(--font-display);
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1029,7 +1029,7 @@ const moves = moveNames;
   .lb-card strong {
     display: block;
     font-size: 2rem;
-    text-shadow: 3px 3px 0 #ff5c93;
+    text-shadow: 3px 3px 0 #e8742a;
   }
   .lb-card .note {
     min-height: 1.2em;
@@ -1050,7 +1050,7 @@ const moves = moveNames;
   }
   .lb-card ol :global(li.me) {
     border-radius: 8px;
-    background: #ff5c93;
+    background: #e8742a;
   }
   .lb-card ol :global(.who) {
     overflow: hidden;
@@ -1061,8 +1061,8 @@ const moves = moveNames;
     padding: 12px 26px;
     border: 3px solid #fff;
     border-radius: 999px;
-    background: #ff5c93;
-    box-shadow: 0 4px 0 #a8305f;
+    background: #e8742a;
+    box-shadow: 0 4px 0 #a04a14;
     font: 400 0.8rem 'Bungee', var(--font-display);
     text-transform: uppercase;
   }

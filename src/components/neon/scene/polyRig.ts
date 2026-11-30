@@ -120,12 +120,18 @@ export function createPolyRig(o: Outfit): Rig {
     part(spine, new THREE.BoxGeometry(0.11, 0.2, 0.05), shade(o.top, 0.9), side * 0.18, 0.66, 0.14).rotation.z = side * -0.5;
   }
   part(spine, new THREE.BoxGeometry(0.46, 0.54, 0.07), o.top, 0, 0.38, -0.2);
+  // フード（首の後ろにたまる）、前のポケット、背中の差し色の帯
+  const hood = part(spine, new THREE.CylinderGeometry(0.2, 0.15, 0.14, RADIAL), shade(o.top, 0.85), 0, 0.72, -0.15);
+  hood.rotation.x = 0.5;
+  part(spine, new THREE.BoxGeometry(0.34, 0.12, 0.05), shade(o.top, 0.8), 0, 0.17, 0.2);
+  part(spine, new THREE.BoxGeometry(0.47, 0.07, 0.075), o.accent, 0, 0.5, -0.2);
   const chest = group(spine, 0, 0.3, 0);
   const upper = group(chest, 0, 0.28, 0);
 
   // 首と頭（大きめ。面がはっきり見える）
   part(upper, new THREE.CylinderGeometry(0.07, 0.085, 0.16, RADIAL), o.skin, 0, 0.08, 0);
   const head = group(upper, 0, 0.12, 0);
+  head.scale.setScalar(1.2);
   const skull = part(head, new THREE.IcosahedronGeometry(0.29, FACETED ? 1 : 4), o.skin, 0, 0.3, 0);
   skull.scale.set(1.0, 1.08, 0.96);
   // 耳
@@ -139,6 +145,10 @@ export function createPolyRig(o: Outfit): Rig {
     part(head, new THREE.SphereGeometry(0.31, SPH_W, SPH_H, 0, Math.PI * 2, 0, Math.PI / 2), o.hair, 0, 0.35, -0.02);
     for (const side of [-1, 1] as const) part(head, new THREE.BoxGeometry(0.05, 0.14, 0.12), o.hair, side * 0.27, 0.36, 0.02);
   }
+  // ヘッドホン：差し色のバンドと、大きな耳当て
+  const band = part(head, new THREE.TorusGeometry(0.3, 0.025, 4, 10, Math.PI), shade(o.accent, 0.7), 0, 0.3, 0);
+  band.rotation.z = 0;
+  for (const side of [-1, 1] as const) part(head, new THREE.CylinderGeometry(0.1, 0.1, 0.07, RADIAL), shade(o.accent, 0.7), side * 0.31, 0.28, 0).rotation.z = Math.PI / 2;
   // 目：黒い細い切れ込み（サングラスのときは、帯）
   if (o.shades) {
     part(head, new THREE.BoxGeometry(0.46, 0.09, 0.05), '#15141a', 0, 0.3, 0.255);
@@ -154,10 +164,12 @@ export function createPolyRig(o: Outfit): Rig {
     const shoulder = group(upper, side * 0.31, 0, 0);
     part(shoulder, new THREE.IcosahedronGeometry(0.12, FACETED ? 1 : 3), o.top, 0, 0, 0);
     part(shoulder, new THREE.CylinderGeometry(0.095, 0.075, 0.3, RADIAL), o.top, 0, -0.15, 0);
+    part(shoulder, new THREE.CylinderGeometry(0.098, 0.095, 0.05, RADIAL), o.accent, 0, -0.1, 0);
     const elbow = group(shoulder, 0, -0.3, 0);
     part(elbow, new THREE.CylinderGeometry(0.085, 0.085, 0.07, RADIAL), shade(o.top, 1.25), 0, -0.01, 0);
     part(elbow, new THREE.CylinderGeometry(0.065, 0.048, 0.26, RADIAL), o.skin, 0, -0.15, 0);
     const wrist = group(elbow, 0, -0.28, 0);
+    part(wrist, new THREE.CylinderGeometry(0.062, 0.062, 0.05, RADIAL), o.accent, 0, -0.01, 0);
     const hand = part(wrist, new THREE.IcosahedronGeometry(0.075, FACETED ? 1 : 3), o.skin, 0, -0.07, 0);
     hand.scale.set(0.85, 1.3, 0.7);
     return { shoulder, elbow };
@@ -165,13 +177,16 @@ export function createPolyRig(o: Outfit): Rig {
   // 脚：先が細くなるパンツと、ブーツ
   const leg = (side: 1 | -1) => {
     const hip = group(hips, side * 0.13, 0, 0);
-    part(hip, new THREE.CylinderGeometry(0.125, 0.092, 0.5, RADIAL), o.pants, 0, -0.25, 0);
+    part(hip, new THREE.CylinderGeometry(0.15, 0.115, 0.5, RADIAL), o.pants, 0, -0.25, 0);
     const knee = group(hip, 0, -0.5, 0);
-    part(knee, new THREE.CylinderGeometry(0.092, 0.08, 0.5, RADIAL), o.pants, 0, -0.25, 0);
+    part(knee, new THREE.CylinderGeometry(0.115, 0.1, 0.5, RADIAL), o.pants, 0, -0.25, 0);
+    part(knee, new THREE.BoxGeometry(0.2, 0.13, 0.04), shade(o.pants, 0.7), 0, 0.0, 0.1);
     const ankle = group(knee, 0, -0.5, 0);
     part(ankle, new THREE.CylinderGeometry(0.088, 0.1, 0.2, RADIAL), o.shoes, 0, -0.02, 0);
-    part(ankle, new THREE.BoxGeometry(0.17, 0.11, 0.36), o.shoes, 0, -0.1, 0.08);
-    part(ankle, new THREE.BoxGeometry(0.18, 0.04, 0.38), shade(o.shoes, 0.5), 0, -0.155, 0.08);
+    part(ankle, new THREE.CylinderGeometry(0.105, 0.115, 0.05, RADIAL), o.accent, 0, 0.06, 0);
+    part(ankle, new THREE.BoxGeometry(0.2, 0.12, 0.4), o.shoes, 0, -0.095, 0.09);
+    part(ankle, new THREE.BoxGeometry(0.07, 0.1, 0.1), '#f4f1ea', side * 0.098, -0.09, 0.12);
+    part(ankle, new THREE.BoxGeometry(0.215, 0.05, 0.43), '#f4f1ea', 0, -0.155, 0.09);
     return { hip, knee, ankle };
   };
   const armL = arm(1);
