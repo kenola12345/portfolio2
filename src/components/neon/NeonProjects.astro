@@ -44,7 +44,7 @@ const projects = albums.find((a) => a.slug === 'projects')!;
                   </ul>
                 )}
                 <p class="links">
-                  <a href={localePath(`/albums/projects#${track.slug}`, lang)}>{t(neon.projects.details)} →</a>
+                  <a href={localePath(`/projects/${track.slug}`, lang)}>{t(neon.projects.details)} →</a>
                   {track.links?.map((l) => (
                     <a href={l.href} target="_blank" rel="noreferrer">
                       {t(l.label)} ↗

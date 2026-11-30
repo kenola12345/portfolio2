@@ -1,0 +1,403 @@
+---
+/**
+ * 制作実績の詳細ページ（NEON GRID デザイン）。読みやすさを優先して、本文は濃い面の上に置く。
+ * 中身は albums.ts の Projects と同じデータ。データにある項目だけを出す（課題・担当・実装・構成図・困難と解決は、
+ * 本人から内容をもらって data に入れると、自動で出る）。
+ */
+import NeonLayout from '../layouts/NeonLayout.astro';
+import NeonNav from '../components/neon/NeonNav.astro';
+import NeonContact from '../components/neon/NeonContact.astro';
+import { albums } from '../data/albums';
+import { artist } from '../data/artist';
+import { neon } from '../data/neon';
+import type { Track } from '../data/types';
+import { getLang, localePath, useT } from '../lib/i18n';
+
+interface Props {
+  track: Track;
+}
+const { track } = Astro.props;
+const t = useT(Astro.url);
+const lang = getLang(Astro.url);
+const projects = albums.find((a) => a.slug === 'projects')!;
+const index = projects.tracks.findIndex((x) => x.slug === track.slug);
+const prev = projects.tracks[index - 1];
+const next = projects.tracks[index + 1];
+const anonymous = !track.images?.length;
+const shots = track.images?.length
+  ? track.images.map((i) => ({ src: i.src, alt: t(i.alt), w: i.width, h: i.height }))
+  : track.cover
+    ? [{ src: track.cover.src, alt: t(track.cover.alt), w: 1200, h: 1200 }]
+    : [];
+const d = track.detail;
+const home = localePath('/', lang);
+---
+
+<NeonLayout title={`${t(track.title)} — ${t(artist.name)}`} description={track.description ? t(track.description) : undefined}>
+  <NeonNav current="projects" />
+  <main class="neon-main">
+    <article class="detail" data-scene="detail">
+      <a class="back" href={`${home}#projects`}>← {t(neon.detail.back)}</a>
+
+      <header>
+        <p class="eyebrow">{t(neon.detail.project)} {String(index + 1).padStart(2, '0')}{anonymous && ` · ${t(neon.projects.anonymous)}`}</p>
+        <h1>{t(track.title)}</h1>
+        {
+          track.links?.length ? (
+            <p class="actions">
+              {track.links.map((l) => (
+                <a class="btn primary" href={l.href} target="_blank" rel="noreferrer">
+                  {t(l.label)} ↗
+                </a>
+              ))}
+            </p>
+          ) : null
+        }
+      </header>
+
+      {
+        anonymous && shots[0] && (
+          <figure class="cover-art">
+            <img src={shots[0].src} alt={shots[0].alt} width={shots[0].w} height={shots[0].h} />
+          </figure>
+        )
+      }
+
+      <div class="body">
+        {
+          track.description && (
+            <section aria-labelledby="d-overview">
+              <h2 id="d-overview">{t(neon.detail.overview)}</h2>
+              <p>{t(track.description)}</p>
+            </section>
+          )
+        }
+        {
+          d?.problem && (
+            <section aria-labelledby="d-problem">
+              <h2 id="d-problem">{t(neon.detail.problem)}</h2>
+              <p>{t(d.problem)}</p>
+            </section>
+          )
+        }
+        {
+          d?.contribution && (
+            <section aria-labelledby="d-contribution">
+              <h2 id="d-contribution">{t(neon.detail.contribution)}</h2>
+              <p>{t(d.contribution)}</p>
+            </section>
+          )
+        }
+        {
+          d?.implementation?.length ? (
+            <section aria-labelledby="d-impl">
+              <h2 id="d-impl">{t(neon.detail.implementation)}</h2>
+              <ul class="bullets">
+                {d.implementation.map((b) => (
+                  <li>{t(b)}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null
+        }
+        {
+          d?.architecture?.length ? (
+            <section aria-labelledby="d-arch">
+              <h2 id="d-arch">{t(neon.detail.architecture)}</h2>
+              {d.architecture.map((a) => (
+                <figure>
+                  <img src={a.src} alt={t(a.alt)} width={a.width} height={a.height} loading="lazy" />
+                </figure>
+              ))}
+            </section>
+          ) : null
+        }
+        {
+          track.tags?.length ? (
+            <section aria-labelledby="d-tech">
+              <h2 id="d-tech">{t(neon.detail.technologies)}</h2>
+              <ul class="tags">
+                {track.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null
+        }
+        {
+          shots.length && !anonymous ? (
+            <section aria-labelledby="d-shots">
+              <h2 id="d-shots">{t(neon.detail.screenshots)}</h2>
+              {shots.map((s) => (
+                <figure>
+                  <img src={s.src} alt={s.alt} width={s.w} height={s.h} />
+                </figure>
+              ))}
+            </section>
+          ) : null
+        }
+        {
+          d?.challenges?.length ? (
+            <section aria-labelledby="d-chal">
+              <h2 id="d-chal">{t(neon.detail.challenges)}</h2>
+              <ul class="chal">
+                {d.challenges.map((c) => (
+                  <li>
+                    <p>
+                      <strong>{t(neon.detail.challenge)}</strong> {t(c.challenge)}
+                    </p>
+                    <p>
+                      <strong>{t(neon.detail.solution)}</strong> {t(c.solution)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null
+        }
+        {
+          track.links?.length ? (
+            <section aria-labelledby="d-links">
+              <h2 id="d-links">{t(neon.detail.links)}</h2>
+              <ul class="links">
+                {track.links.map((l) => (
+                  <li>
+                    <a href={l.href} target="_blank" rel="noreferrer">
+                      {t(l.label)} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null
+        }
+      </div>
+
+      <nav class="pager" aria-label={t(neon.detail.nav)}>
+        {
+          prev ? (
+            <a class="prev" href={localePath(`/projects/${prev.slug}`, lang)} rel="prev">
+              <span>← {t(neon.detail.prev)}</span>
+              {t(prev.title)}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a class="next" href={localePath(`/projects/${next.slug}`, lang)} rel="next">
+              <span>{t(neon.detail.next)} →</span>
+              {t(next.title)}
+            </a>
+          ) : null
+        }
+      </nav>
+    </article>
+  </main>
+  <NeonContact />
+</NeonLayout>
+
+<style>
+  .detail {
+    position: relative;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 130px var(--gutter) 100px;
+  }
+  .back {
+    display: inline-block;
+    color: var(--cyan);
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .back:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  header {
+    margin-top: 36px;
+  }
+  .eyebrow {
+    color: var(--cyan);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin-top: 12px;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn {
+    padding: 13px 24px;
+    border: 1px solid var(--blue);
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .btn:hover {
+    background: #4a80ff;
+  }
+  /* 本文：読みやすいように、濃い面の上に、広めの余白で */
+  .body {
+    margin-top: 56px;
+    padding: clamp(22px, 4vw, 48px);
+    border: 1px solid var(--line);
+    background: rgba(8, 10, 16, 0.92);
+  }
+  .body section + section {
+    margin-top: 52px;
+  }
+  h2 {
+    margin-bottom: 16px;
+    color: var(--cyan);
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .body p {
+    color: #d3d9e8;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  .bullets {
+    display: grid;
+    gap: 12px;
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 20px;
+    color: #d3d9e8;
+    line-height: 1.85;
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    top: 0.9em;
+    left: 0;
+    width: 9px;
+    height: 1px;
+    background: var(--cyan);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tags li {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--blue-soft);
+    font: 400 0.8125rem var(--font-mono);
+  }
+  figure {
+    margin: 0;
+  }
+  figure + figure {
+    margin-top: 20px;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+  /* 匿名の案件の絵（本物のスクリーンショットではない）は、見出しの下に、正方形のまま小さめに */
+  .cover-art {
+    margin-top: 32px;
+  }
+  .cover-art img {
+    max-width: 320px;
+  }
+  .chal {
+    display: grid;
+    gap: 24px;
+  }
+  .chal strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--blue-soft);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .links a {
+    color: var(--cyan);
+    font: 500 0.8125rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .pager a {
+    display: block;
+    max-width: 48%;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    background: rgba(8, 10, 16, 0.92);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: border-color 0.2s;
+  }
+  .pager a:hover {
+    border-color: var(--cyan);
+  }
+  .pager span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--cyan);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  @media (max-width: 860px) {
+    .detail {
+      padding-top: 110px;
+    }
+    .pager a {
+      max-width: none;
+      flex: 1;
+    }
+  }
+</style>
+
+<style is:global>
+  .neon-main,
+  footer.contact {
+    position: relative;
+    z-index: 1;
+  }
+</style>

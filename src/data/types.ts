@@ -27,6 +27,24 @@ export interface Track {
   links?: { label: L10n; href: string }[];
   /** 何枚目のディスクか（1 から）。省略は 1。アルバムに discs があるときだけ使う */
   disc?: number;
+  /**
+   * 制作実績の詳細ページ用。本人から実際の内容をもらうまで、空のまま（推測で書かない）。
+   * 入っている項目だけが、詳細ページに出る
+   */
+  detail?: ProjectDetail;
+}
+
+export interface ProjectDetail {
+  /** 課題と動機 */
+  problem?: L10n;
+  /** 自分の担当 */
+  contribution?: L10n;
+  /** 技術的な実装（箇条書き） */
+  implementation?: L10n[];
+  /** アーキテクチャ図 */
+  architecture?: { src: string; alt: L10n; width: number; height: number }[];
+  /** 困難だったことと、どう解決したか */
+  challenges?: { challenge: L10n; solution: L10n }[];
 }
 
 /** アルバム = ポートフォリオの 1 セクション。ホームでは 3D レコードとして並ぶ */

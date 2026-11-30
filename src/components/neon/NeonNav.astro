@@ -6,6 +6,11 @@
 import { neon } from '../../data/neon';
 import { alternatePath, getLang, localePath, useT } from '../../lib/i18n';
 
+interface Props {
+  /** いま見ているセクション（ホーム以外のページで、項目に印をつける） */
+  current?: string;
+}
+const { current } = Astro.props;
 const t = useT(Astro.url);
 const lang = getLang(Astro.url);
 const alt = alternatePath(Astro.url);
@@ -32,7 +37,7 @@ const links = [
       {
         links.map((l) => (
           <li>
-            <a href={l.href} data-nav-link={l.id}>
+            <a href={l.href} data-nav-link={l.id} aria-current={current === l.id ? 'true' : undefined}>
               {l.label}
             </a>
           </li>
