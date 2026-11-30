@@ -66,7 +66,17 @@ const moves = moveNames;
       <span class="stocks" data-p-stocks aria-label={t(home.arcade.lives)}></span>
     </div>
     <div class="meter" aria-hidden="true">
-      <div class="bar"><b></b></div>
+      <svg class="arc" viewBox="0 0 400 70" aria-hidden="true">
+        <path class="a-base" d="M12 58 Q200 -22 388 58" pathLength="100" />
+        <path class="a-seg r" d="M12 58 Q200 -22 388 58" pathLength="100" stroke-dasharray="14 86" />
+        <path class="a-seg y" d="M12 58 Q200 -22 388 58" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-14" />
+        <path class="a-seg g" d="M12 58 Q200 -22 388 58" pathLength="100" stroke-dasharray="44 56" stroke-dashoffset="-28" />
+        <path class="a-seg y" d="M12 58 Q200 -22 388 58" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-72" />
+        <path class="a-seg r" d="M12 58 Q200 -22 388 58" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-86" />
+        <circle r="9" class="a-dot">
+          <animateMotion dur="2.45s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1;0" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" path="M12 58 Q200 -22 388 58" />
+        </circle>
+      </svg>
       <p class="round" data-round-label></p>
       <p class="score"><span data-score>000000</span> · <span data-clock>0:00.0</span></p>
     </div>
@@ -639,15 +649,18 @@ const moves = moveNames;
     width: max-content;
     max-width: 100%;
     padding: 6px 18px 6px 6px;
-    border: 4px solid var(--blue);
-    border-radius: 999px;
-    background: rgba(24, 20, 34, 0.9);
+    border: 3px solid #f4f1ea;
+    border-radius: 6px 22px 6px 22px;
+    background: #0d0d0f;
+    box-shadow: 4px 4px 0 var(--blue);
+    transform: rotate(-2deg);
   }
   .pill.foe {
     flex-direction: row;
     justify-self: end;
     padding: 6px 6px 6px 18px;
-    border-color: var(--purple);
+    box-shadow: 4px 4px 0 var(--pink);
+    transform: rotate(2deg);
   }
   .face {
     display: grid;
@@ -688,36 +701,40 @@ const moves = moveNames;
     background: #fff;
   }
   .meter {
-    width: min(46vw, 560px);
+    width: min(46vw, 520px);
     text-align: center;
   }
-  /* 拍の目盛り：赤・黄・緑の帯の上を、印が往復する */
-  .bar {
-    position: relative;
-    height: 18px;
-    border: 3px solid #14110f;
-    border-radius: 6px;
-    background: repeating-linear-gradient(90deg, #d9453d 0 14px, #f2b134 14px 28px, #4fbf6a 28px 84px, #f2b134 84px 98px, #d9453d 98px 112px);
-    background-size: 100% 100%;
-    box-shadow: 0 0 0 2px #fff;
+  /* 拍の目盛り：弧の上を、白い玉が往復する（B-Boy のリズムの弧） */
+  .arc {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
   }
-  .bar :global(b) {
-    position: absolute;
-    top: -6px;
-    width: 8px;
-    height: 24px;
-    border: 2px solid #14110f;
-    border-radius: 3px;
-    background: #fff;
-    animation: sweep 2.45s ease-in-out infinite alternate;
+  .arc path {
+    fill: none;
+    stroke-linecap: butt;
   }
-  @keyframes sweep {
-    from {
-      left: 0;
-    }
-    to {
-      left: calc(100% - 8px);
-    }
+  .a-base {
+    stroke: #14110f;
+    stroke-width: 20;
+  }
+  .a-seg {
+    stroke-width: 12;
+  }
+  .a-seg.r {
+    stroke: #d9453d;
+  }
+  .a-seg.y {
+    stroke: #f2b134;
+  }
+  .a-seg.g {
+    stroke: #4fbf6a;
+  }
+  .a-dot {
+    fill: #fff;
+    stroke: #14110f;
+    stroke-width: 3;
   }
   .round {
     margin-top: 10px;
@@ -1089,7 +1106,8 @@ const moves = moveNames;
     .meter {
       grid-column: 1 / -1;
       grid-row: 2;
-      width: 100%;
+      justify-self: center;
+      width: min(100%, 280px);
     }
     .round {
       font-size: 0.7rem;
