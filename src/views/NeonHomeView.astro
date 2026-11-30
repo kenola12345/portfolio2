@@ -7,6 +7,9 @@ import NeonLayout from '../layouts/NeonLayout.astro';
 import NeonNav from '../components/neon/NeonNav.astro';
 import NeonHero from '../components/neon/NeonHero.astro';
 import NeonAbout from '../components/neon/NeonAbout.astro';
+import NeonExperience from '../components/neon/NeonExperience.astro';
+import NeonProjects from '../components/neon/NeonProjects.astro';
+import NeonSkills from '../components/neon/NeonSkills.astro';
 import NeonContact from '../components/neon/NeonContact.astro';
 ---
 
@@ -15,9 +18,31 @@ import NeonContact from '../components/neon/NeonContact.astro';
   <main class="neon-main">
     <NeonHero />
     <NeonAbout />
+    <NeonExperience />
+    <NeonProjects />
+    <NeonSkills />
   </main>
   <NeonContact />
 </NeonLayout>
+
+<script>
+  // 見出しやパネルが画面に入ったときに、せり上がる（スクリプトが動かないときは、最初から見えている）
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-hud]'));
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('pre');
+        io.unobserve(entry.target);
+      });
+    },
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  items.forEach((el) => {
+    if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add('pre');
+    io.observe(el);
+  });
+</script>
 
 <style is:global>
   .neon-main,

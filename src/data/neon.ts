@@ -30,7 +30,30 @@ export const neon = {
     title: { en: 'About', ja: '紹介' },
     full: { en: 'Full story', ja: '詳しい自己紹介' },
   },
+  experience: {
+    eyebrow: { en: '02 / Experience', ja: '02 / 経歴' },
+    present: { en: 'Present', ja: '現在' },
+    details: { en: 'Responsibilities and achievements', ja: '担当内容と成果' },
+    education: { en: 'Education', ja: '学歴' },
+  },
+  projects: {
+    eyebrow: { en: '03 / Projects', ja: '03 / 制作実績' },
+    details: { en: 'Details', ja: '詳細' },
+    anonymous: { en: 'Anonymous', ja: '匿名' },
+    visit: { en: 'Visit site', ja: 'サイトを見る' },
+  },
+  skills: {
+    eyebrow: { en: '04 / Skills', ja: '04 / スキル' },
+    hint: {
+      en: 'Hover or focus a technology to see where it connects.',
+      ja: '技術にカーソルを合わせる（フォーカスする）と、つながりが見えます。',
+    },
+    usedIn: { en: 'Used in', ja: '使った案件' },
+    group: { en: 'Group', ja: 'グループ' },
+    notListed: { en: 'Not tied to a listed project.', ja: '掲載している案件とは結びついていません。' },
+    map: { en: 'Skills map', ja: 'スキルの星座' },
+  },
   contact: {
-    eyebrow: { en: '02 / Contact', ja: '02 / 連絡先' },
+    eyebrow: { en: '05 / Contact', ja: '05 / 連絡先' },
   },
 } satisfies Record<string, Record<string, L10n>>;

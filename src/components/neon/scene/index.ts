@@ -48,15 +48,17 @@ export function startScene(canvas: HTMLCanvasElement) {
 
   // ---- スクロール：data-scene のセクションの中心で、舞台の状態を決める ----
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'));
-  const targetState: SceneState = { cam: new THREE.Vector3(), look: new THREE.Vector3(), charX: 0, charScale: 1 };
-  const current: SceneState = { cam: new THREE.Vector3(0, 1.5, 7), look: new THREE.Vector3(0, 1.1, 0), charX: 0, charScale: 1 };
+  const targetState: SceneState = { cam: new THREE.Vector3(), look: new THREE.Vector3(), charX: 0, charScale: 1, charYaw: 0.32, drift: [0, 0, 0] };
+  const driftNow = new THREE.Vector3();
+  const current: SceneState = { cam: new THREE.Vector3(0, 1.5, 7), look: new THREE.Vector3(0, 1.1, 0), charX: 0, charScale: 1, charYaw: 0.32, drift: [0, 0, 0] };
   let first = true;
+  const drift = new THREE.Vector3();
 
   const computeTarget = () => {
     const states = window.innerWidth / window.innerHeight < 0.95 ? narrowStates : wideStates;
     const mid = window.scrollY + window.innerHeight * 0.5;
     const points = sections
-      .map((el) => ({ y: el.offsetTop + el.offsetHeight / 2, state: states[el.dataset.scene ?? ''] }))
+      .map((el) => ({ y: el.offsetTop + el.offsetHeight / 2, top: el.offsetTop, h: el.offsetHeight, state: states[el.dataset.scene ?? ''] }))
       .filter((p) => p.state);
     if (!points.length) return;
     let a = points[0];
@@ -78,6 +80,16 @@ export function startScene(canvas: HTMLCanvasElement) {
     targetState.look.lerpVectors(a.state.look, b.state.look, k);
     targetState.charX = THREE.MathUtils.lerp(a.state.charX, b.state.charX, k);
     targetState.charScale = THREE.MathUtils.lerp(a.state.charScale, b.state.charScale, k);
+    targetState.charYaw = THREE.MathUtils.lerp(a.state.charYaw, b.state.charYaw, k);
+
+    // いまいるセクションの中を進むにつれて、カメラがゆっくり動く（端では 0 に戻る）
+    const inside = points.find((p) => mid >= p.top && mid <= p.top + p.h);
+    driftNow.set(0, 0, 0);
+    if (inside) {
+      const p = (mid - inside.top) / inside.h;
+      const w = (p - 0.5) * 2 * (1 - Math.pow(Math.abs(p - 0.5) * 2, 4));
+      driftNow.set(...inside.state.drift).multiplyScalar(w);
+    }
   };
 
   // ---- 大きさ ----
@@ -112,15 +124,17 @@ export function startScene(canvas: HTMLCanvasElement) {
     current.look.lerp(targetState.look, damp);
     current.charX += (targetState.charX - current.charX) * damp;
     current.charScale += (targetState.charScale - current.charScale) * damp;
+    current.charYaw += (targetState.charYaw - current.charYaw) * damp;
+    drift.lerp(driftNow, damp);
 
     smooth.lerp(pointer, 1 - Math.exp(-dt * 8));
 
     man.root.position.x = current.charX;
     man.root.scale.setScalar(current.charScale);
-    man.update(t, dt, smooth);
+    man.update(t, dt, smooth, current.charYaw + drift.x * 0.25);
 
     // カーソルで、カメラがほんの少し動く（奥行きが出る）
-    camera.position.set(current.cam.x + smooth.x * 0.35, current.cam.y + smooth.y * 0.18, current.cam.z);
+    camera.position.set(current.cam.x + drift.x + smooth.x * 0.35, current.cam.y + drift.y + smooth.y * 0.18, current.cam.z + drift.z);
     camera.lookAt(current.look);
     camera.updateMatrixWorld();
 

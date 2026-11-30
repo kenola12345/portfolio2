@@ -117,15 +117,15 @@ export function createStickman() {
   let lookPitch = 0;
 
   /**
-   * t = 経過秒、look = 視線の向き（-1〜1。右・上が +）。
+   * t = 経過秒、look = 視線の向き（-1〜1。右・上が +）、yaw = 体の向き。
    * 構えの姿勢に、呼吸（約 4 秒）と体重移動（約 12 秒）と頭の動きを重ねる。足は床に着けたままにする
    */
-  function update(t: number, dt: number, look: THREE.Vector2) {
+  function update(t: number, dt: number, look: THREE.Vector2, yaw = 0.32) {
     const breathe = Math.sin(t * 1.6);
     const shift = Math.sin(t * 0.52);
     const sway = Math.sin(t * 0.9);
 
-    root.rotation.y = 0.32;
+    root.rotation.y = yaw;
     hips.position.x = shift * 0.05;
     hips.rotation.z = shift * 0.035;
     hips.rotation.y = shift * 0.05;

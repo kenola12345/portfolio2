@@ -5,10 +5,9 @@
  */
 import { artist } from '../../data/artist';
 import { neon } from '../../data/neon';
-import { getLang, localePath, useT } from '../../lib/i18n';
+import { useT } from '../../lib/i18n';
 
 const t = useT(Astro.url);
-const lang = getLang(Astro.url);
 const [first, ...rest] = t(artist.name).toUpperCase().split(' ');
 ---
 
@@ -32,7 +31,7 @@ const [first, ...rest] = t(artist.name).toUpperCase().split(' ');
     </p>
     <p class="line">{t(neon.hero.line)}</p>
     <div class="actions">
-      <a class="btn primary" href={localePath('/albums/projects', lang)}>{t(neon.hero.projects)}</a>
+      <a class="btn primary" href="#projects">{t(neon.hero.projects)}</a>
       <a class="btn" href="#about">{t(neon.hero.about)}</a>
     </div>
   </div>

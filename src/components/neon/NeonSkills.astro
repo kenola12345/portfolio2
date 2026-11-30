@@ -1,0 +1,351 @@
+---
+/**
+ * スキル：技術を、グループごとにまとまった「星座」として見せる。
+ * 技術にカーソルを合わせる（またはフォーカス・タップする）と、いっしょに使った技術へ線がつながり、
+ * 使った案件が出る。狭い画面では、線のないグループ別の一覧になる。
+ */
+import { albums } from '../../data/albums';
+import { neon } from '../../data/neon';
+import { skillGroups } from '../../data/skillMap';
+import { buildSkillGraph, skillViewBox } from '../../lib/skillGraph';
+import { getLang, useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const lang = getLang(Astro.url);
+const skills = albums.find((a) => a.slug === 'skills')!;
+const { nodes, edges } = buildSkillGraph();
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const groupOf = new Map(skillGroups.map((g) => [g.id, g]));
+const { w, h } = skillViewBox;
+---
+
+<section class="skills" id="skills" data-scene="skills" aria-labelledby="skills-title">
+  <div class="head" data-hud>
+    <p class="eyebrow">{t(neon.skills.eyebrow)}</p>
+    <h2 id="skills-title">{t(skills.title)}</h2>
+    <p class="blurb">{t(skills.blurb)}</p>
+  </div>
+
+  <ul class="legend" aria-hidden="true">
+    {
+      skillGroups.map((g) => (
+        <li style={`--c:${g.color}`}>{t(g.title)}</li>
+      ))
+    }
+  </ul>
+
+  <div class="map" data-constellation data-hud aria-label={t(neon.skills.map)} role="group">
+    <svg class="lines" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+      {
+        edges.map((e) => {
+          const a = byId.get(e.a)!;
+          const b = byId.get(e.b)!;
+          return (
+            <line
+              data-a={e.a}
+              data-b={e.b}
+              x1={(a.x / 100) * w}
+              y1={(a.y / 100) * h}
+              x2={(b.x / 100) * w}
+              y2={(b.y / 100) * h}
+            />
+          );
+        })
+      }
+    </svg>
+
+    {
+      skillGroups.map((g) => (
+        <div class="cluster" role="group" aria-label={t(g.title)} style={`--c:${g.color}`}>
+          <h3 class="cl-title" style={`left:${g.center[0] * 100}%;top:${g.center[1] * 100}%`}>
+            {t(g.title)}
+          </h3>
+          <ul class="chips">
+            {nodes
+              .filter((n) => n.group === g.id)
+              .map((n) => (
+                <li style={`--x:${n.x};--y:${n.y}`}>
+                  <button type="button" class="node" data-id={n.id} aria-pressed="false">
+                    {t(n.label)}
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <p class="info" data-info role="status" aria-live="polite" data-hint={t(neon.skills.hint)}>
+      {t(neon.skills.hint)}
+    </p>
+  </div>
+  <script
+    type="application/json"
+    id="skill-usage"
+    set:html={JSON.stringify(
+      Object.fromEntries(
+        nodes.map((n) => [
+          n.id,
+          { label: t(n.label), group: t(groupOf.get(n.group)!.title), used: n.usedIn.map((u) => t(u)) },
+        ]),
+      ),
+    ).replace(/</g, '\\u003c')}
+  />
+  <span hidden data-lang={lang} data-used={t(neon.skills.usedIn)} data-none={t(neon.skills.notListed)}></span>
+</section>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-constellation]');
+  const raw = document.getElementById('skill-usage')?.textContent;
+  const meta = document.querySelector<HTMLElement>('[data-used]');
+  if (map && raw && meta) {
+    const usage = JSON.parse(raw) as Record<string, { label: string; group: string; used: string[] }>;
+    const nodes = Array.from(map.querySelectorAll<HTMLButtonElement>('.node'));
+    const lines = Array.from(map.querySelectorAll<SVGLineElement>('line'));
+    const info = map.querySelector<HTMLElement>('[data-info]')!;
+    const hint = info.dataset.hint ?? '';
+    const links = new Map<string, Set<string>>();
+    lines.forEach((l) => {
+      const a = l.dataset.a!;
+      const b = l.dataset.b!;
+      if (!links.has(a)) links.set(a, new Set());
+      if (!links.has(b)) links.set(b, new Set());
+      links.get(a)!.add(b);
+      links.get(b)!.add(a);
+    });
+
+    let pinned: string | null = null;
+    const show = (id: string | null) => {
+      const linked = id ? links.get(id) ?? new Set<string>() : new Set<string>();
+      map.toggleAttribute('data-active', Boolean(id));
+      nodes.forEach((n) => {
+        const nid = n.dataset.id!;
+        n.dataset.state = !id ? '' : nid === id ? 'active' : linked.has(nid) ? 'linked' : 'dim';
+      });
+      lines.forEach((l) => {
+        const on = id !== null && (l.dataset.a === id || l.dataset.b === id);
+        l.classList.toggle('on', on);
+      });
+      if (!id) {
+        info.textContent = hint;
+        return;
+      }
+      const u = usage[id];
+      info.textContent = `${u.label} · ${u.group} — ${u.used.length ? `${meta.dataset.used}: ${u.used.join(', ')}` : meta.dataset.none}`;
+    };
+
+    nodes.forEach((n) => {
+      const id = n.dataset.id!;
+      n.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse' && !pinned) show(id);
+      });
+      n.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse' && !pinned) show(null);
+      });
+      n.addEventListener('focus', () => !pinned && show(id));
+      n.addEventListener('blur', () => !pinned && show(null));
+      // クリック・タップで固定（もう一度押すと解除）。マウスを使わない端末でも見られるように
+      n.addEventListener('click', () => {
+        pinned = pinned === id ? null : id;
+        nodes.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === pinned)));
+        show(pinned);
+      });
+    });
+  }
+</script>
+
+<style>
+  .skills {
+    position: relative;
+    padding: 140px var(--gutter);
+  }
+  .eyebrow {
+    color: var(--cyan);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin-top: 12px;
+    font-size: clamp(2rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .blurb {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .map {
+    position: relative;
+    margin-top: 48px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: rgba(8, 10, 16, 0.7);
+  }
+  .lines {
+    display: none;
+  }
+  .legend {
+    display: none;
+  }
+  .cluster {
+    margin-bottom: 24px;
+  }
+  .cl-title {
+    margin-bottom: 10px;
+    color: var(--c);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .node {
+    padding: 6px 12px;
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+    border-radius: 999px;
+    background: rgba(8, 10, 16, 0.9);
+    color: var(--text);
+    font: 400 0.75rem var(--font-mono);
+    text-align: left;
+    transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .node::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 8px var(--c);
+  }
+  .node[data-state='active'],
+  .node[aria-pressed='true'] {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 22%, #080a10);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent);
+  }
+  .node[data-state='linked'] {
+    border-color: var(--c);
+  }
+  .node[data-state='dim'] {
+    opacity: 0.28;
+  }
+  .info {
+    min-height: 3em;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: #c9d0e0;
+    font: 400 0.8125rem/1.7 var(--font-mono);
+  }
+
+  /* 狭い画面：説明は、一覧をスクロールしても画面の下に残る（タップした技術の説明がすぐ見える） */
+  @media (max-width: 900px) {
+    .info {
+      position: sticky;
+      bottom: 12px;
+      z-index: 2;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(8, 10, 16, 0.96);
+    }
+  }
+  /* 広い画面：星座（位置は計算済みの %）。線は SVG */
+  @media (min-width: 901px) {
+    .map {
+      aspect-ratio: 1000 / 790;
+      padding: 0;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      margin-top: 36px;
+    }
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font: 500 0.6875rem var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .legend li::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+    }
+    .map {
+      margin-top: 16px;
+    }
+    .lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: calc(100% - 60px);
+      overflow: visible;
+    }
+    .lines line {
+      stroke: var(--blue-soft);
+      stroke-opacity: 0.16;
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      transition: stroke-opacity 0.2s, stroke 0.2s;
+    }
+    .lines line.on {
+      stroke: var(--cyan);
+      stroke-opacity: 0.95;
+      stroke-width: 1.5;
+    }
+    [data-active] .lines line:not(.on) {
+      stroke-opacity: 0.04;
+    }
+    .cluster {
+      display: contents;
+    }
+    .chips {
+      display: contents;
+    }
+    /* 星座の領域は、下の説明の行を除いた高さ（上の 100% - 60px）にそろえる */
+    .node {
+      white-space: nowrap;
+    }
+    .chips li {
+      position: absolute;
+      left: calc(var(--x) * 1%);
+      top: calc((100% - 60px) * var(--y) / 100);
+      transform: translate(-50%, -50%);
+    }
+    .cl-title {
+      position: absolute;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      opacity: 0.0;
+      pointer-events: none;
+    }
+    .info {
+      position: absolute;
+      right: 20px;
+      bottom: 12px;
+      left: 20px;
+      margin: 0;
+    }
+  }
+  @media (max-width: 700px) {
+    .skills {
+      padding-block: 100px;
+    }
+  }
+</style>
