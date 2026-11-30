@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
 /**
- * 漂う光の粒。1 つの Points（BufferGeometry）にまとめ、位置は CPU で更新する（数千個でも軽い）。
- * カーソルの近くの粒は画面上で外へ押し出され、離れるとバネで元の位置へゆっくり戻る。
+ * ふわふわ漂う紙吹雪（小さな三角）。Floor Kids のピンクの三角のように、会場の中を漂う。
+ * 1 つの Points（BufferGeometry）にまとめ、位置は CPU で更新する。
+ * カーソルの近くの紙吹雪は、画面上で外へ押し出され、離れるとバネで元の位置へゆっくり戻る。
  */
 export function createParticles(count: number) {
   const base = new Float32Array(count * 3);
@@ -12,17 +13,16 @@ export function createParticles(count: number) {
   const size = new Float32Array(count);
   const seed = new Float32Array(count);
 
-  const palette = [new THREE.Color('#2f6bff'), new THREE.Color('#6e9bff'), new THREE.Color('#8b5cf6'), new THREE.Color('#22d3ee')];
-  const c = new THREE.Color();
+  const palette = ['#ff5c93', '#5b8def', '#f2b134', '#3fb8af', '#fff6e8'].map((c) => new THREE.Color(c));
   for (let i = 0; i < count; i++) {
-    const x = (Math.random() - 0.5) * 34;
-    const y = Math.pow(Math.random(), 1.6) * 11 - 0.2;
-    const z = -26 + Math.random() * 32;
+    const x = (Math.random() - 0.5) * 26;
+    const y = 0.4 + Math.random() * 9;
+    const z = -3 + Math.random() * 12;
     base.set([x, y, z], i * 3);
     pos.set([x, y, z], i * 3);
-    c.copy(palette[Math.floor(Math.random() * palette.length)]).multiplyScalar(0.7 + Math.random() * 0.6);
+    const c = palette[Math.floor(Math.random() * palette.length)];
     color.set([c.r, c.g, c.b], i * 3);
-    size[i] = 0.6 + Math.random() * 1.6;
+    size[i] = 0.7 + Math.random() * 1.1;
     seed[i] = Math.random() * 100;
   }
 
@@ -37,7 +37,6 @@ export function createParticles(count: number) {
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 0 }, uPixel: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute vec3 aColor;
@@ -46,27 +45,31 @@ export function createParticles(count: number) {
       uniform float uTime;
       uniform float uPixel;
       varying vec3 vColor;
-      varying float vAlpha;
+      varying float vSpin;
       void main() {
         vec3 p = position;
-        // ゆっくり漂う
-        p.x += sin(uTime * 0.25 + aSeed) * 0.18;
-        p.y += sin(uTime * 0.32 + aSeed * 1.7) * 0.16;
+        p.x += sin(uTime * 0.3 + aSeed) * 0.22;
+        p.y += sin(uTime * 0.4 + aSeed * 1.7) * 0.2;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float tw = 0.65 + 0.35 * sin(uTime * 1.3 + aSeed * 3.1);
-        gl_PointSize = aSize * uPixel * (46.0 / -mv.z);
+        gl_PointSize = aSize * uPixel * (110.0 / -mv.z);
         vColor = aColor;
-        vAlpha = tw * clamp(1.0 - (-mv.z - 6.0) / 38.0, 0.0, 1.0);
+        vSpin = uTime * (0.6 + fract(aSeed) ) + aSeed;
       }
     `,
     fragmentShader: /* glsl */ `
       varying vec3 vColor;
-      varying float vAlpha;
+      varying float vSpin;
       void main() {
-        float d = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.0, d);
-        gl_FragColor = vec4(vColor * 1.5, a * a * vAlpha);
+        // 点の中に、くるくる回る三角を描く
+        vec2 p = gl_PointCoord - 0.5;
+        float c = cos(vSpin);
+        float s = sin(vSpin);
+        p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+        // 正三角形（上向き）の内側か
+        float d = max(abs(p.x) * 0.866 + p.y * 0.5, -p.y) - 0.22;
+        if (d > 0.0) discard;
+        gl_FragColor = vec4(vColor, 1.0);
       }
     `,
   });
@@ -78,7 +81,7 @@ export function createParticles(count: number) {
   const right = new THREE.Vector3();
   const up = new THREE.Vector3();
 
-  /** mouse は画面上の位置（-1〜1）。カメラの向きに合わせて、粒を画面の外向きに押す */
+  /** mouse は画面上の位置（-1〜1）。カメラの向きに合わせて、紙吹雪を画面の外向きに押す */
   function update(camera: THREE.PerspectiveCamera, mouse: THREE.Vector2, active: boolean, dt: number) {
     const e = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse).elements;
     view.fromArray(e);
@@ -89,14 +92,13 @@ export function createParticles(count: number) {
     const radius = 0.34;
     const mx = mouse.x * aspect;
     const my = mouse.y;
-    const k = Math.min(dt * 60, 2); // フレーム時間のばらつきを吸収
+    const k = Math.min(dt * 60, 2);
 
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       const px = pos[i3];
       const py = pos[i3 + 1];
       const pz = pos[i3 + 2];
-
       if (active) {
         const cw = e[3] * px + e[7] * py + e[11] * pz + e[15];
         if (cw > 0.1) {
@@ -115,8 +117,6 @@ export function createParticles(count: number) {
           }
         }
       }
-
-      // 元の位置へ戻るバネと、空気抵抗
       vel[i3] += (base[i3] - px) * 0.012 * k;
       vel[i3 + 1] += (base[i3 + 1] - py) * 0.012 * k;
       vel[i3 + 2] += (base[i3 + 2] - pz) * 0.012 * k;

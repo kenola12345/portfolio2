@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { STAGE, type Engine, type Fx, type Platform } from '../arena/engine';
-import { poseFighter, newPoseMemory, type PoseMemory } from './fighterPose';
-import { createPolyRig, type Outfit } from './polyRig';
+import { LAYOUTS, STAGE, type Engine, type Fighter, type Fx, type Platform } from '../arena/engine';
+import { poseFighter, newPoseMemory, type PoseMemory, type ShowMove } from './fighterPose';
+import { createPolyRig, type Outfit, type Rig } from './polyRig';
 import { createVenue, BPM, FLOOR_Y } from './venue';
-import type { Rig } from './stickman';
 
 /**
- * アリーナの 3D の見た目：ダンスバトルの舞台（木の床の壇・足場になるケース）、奥の DJ ブース、観客、
- * 2 人のローポリの選手、当たりの火花、横から見るカメラ。
+ * サイト全体で共通の 3D の世界：ダンスバトルの舞台（木の床の壇・足場になるケース）、奥の DJ ブース、観客、
+ * ローポリのダンサー、当たりの火花。ホームでは、ダンサーが舞台の真ん中で踊り（セクションごとに技が変わる）、
+ * 「アリーナに入る」とカメラが横から見る位置へ動いて、そのまま対戦が始まる（同じ世界・同じダンサー）。
  * 論理座標（エンジン）→ ワールド座標の変換は K 倍。足場の形は、ラウンドごとに作り直す。
  */
 const K = 0.0909;
@@ -36,7 +36,7 @@ interface Fig {
 export function createArena3D(scene: THREE.Scene) {
   const venue = createVenue(scene);
   const group = new THREE.Group();
-  group.visible = false;
+
   scene.add(group);
 
   // ---- 舞台（壇）と、足場（ケース） ----
@@ -149,35 +149,65 @@ export function createArena3D(scene: THREE.Scene) {
     }
   }
 
-  const camTarget = new THREE.Vector3(0, 2.3, 0);
+  // ---- ホームのダンサー（エンジンがないとき）の、ダミーの状態 ----
+  const siteFighter: Fighter = {
+    x: 120, y: STAGE.y, w: 12, h: 22, scale: 1, vx: 0, vy: 0, face: 1, onGround: true, jumps: 2, percent: 0, stocks: 3,
+    hitstun: 0, invuln: 0, drop: 0, respawn: 0, out: false, atk: null,
+    prev: { left: false, right: false, jump: false, down: false, light: false, heavy: false },
+    color: '#5b8def', kbMul: 1, dmgMul: 1, flash: 0, ai: null,
+  };
 
-  function update(engine: Engine, camera: THREE.PerspectiveCamera, t: number, dt: number, aspect: number) {
-    const v = engine.view;
-    setLayout(v.plats, v.accent);
+  const ease = (x: number) => x * x * (3 - 2 * x);
+
+  interface UpdateParams {
+    engine: Engine | null;
+    /** 0 = ホーム、1 = 対戦のカメラ（切り替えの進み具合） */
+    arenaT: number;
+    t: number;
+    dt: number;
+    show: ShowMove | null;
+    look: THREE.Vector2;
+  }
+
+  function update({ engine, arenaT, t, dt, show, look }: UpdateParams) {
     venue.update(t);
     const beat = (t * BPM) / 60;
+    const v = engine?.view ?? null;
+    setLayout(v ? v.plats : LAYOUTS[0].plats, v ? v.accent : LAYOUTS[0].color);
 
     if (!player) player = makeFig(PLAYER, 1, -1);
-    if (!enemy || enemy.round !== v.round) {
+    const inFight = !!v && arenaT > 0.4;
+    if (v && arenaT > 0.6) {
+      if (!enemy || enemy.round !== v.round) {
+        disposeFig(enemy);
+        enemy = makeFig(ENEMIES[Math.min(v.round, ENEMIES.length - 1)], -1, v.round);
+      }
+    } else if (enemy) {
       disposeFig(enemy);
-      enemy = makeFig(ENEMIES[Math.min(v.round, ENEMIES.length - 1)], -1, v.round);
+      enemy = null;
     }
+
     const halfStage = ((STAGE.x1 - STAGE.x0) / 2) * K;
-    const celebrate = v.phase === 'won' || v.phase === 'clear';
-    for (const [fig, f, isPlayer] of [
-      [player, v.player, true],
-      [enemy, v.cpu, false],
-    ] as const) {
+    const celebrate = !!v && (v.phase === 'won' || v.phase === 'clear') && !v.player.out;
+    const k = ease(Math.min(1, Math.max(0, arenaT)));
+    const list: [Fig, Fighter, boolean][] = [[player, inFight && v ? v.player : siteFighter, true]];
+    if (enemy && v) list.push([enemy, v.cpu, false]);
+    for (const [fig, f, isPlayer] of list) {
       const alive = !f.out && f.respawn <= 0;
-      const blink = f.invuln > 0 && Math.floor(v.frame / 4) % 2 === 0;
-      const px = wx(f.x);
+      const blink = f.invuln > 0 && !!v && Math.floor(v.frame / 4) % 2 === 0;
+      // ホームでは舞台の真ん中。対戦に入るあいだに、開始位置へ歩いていく
+      const px = isPlayer ? THREE.MathUtils.lerp(0, wx(f.x), k) : wx(f.x);
       const py = wy(f.y);
-      // 壇の外へ落ちて、床より下に行ったら、見えなくする
       const gone = py < FLOOR_Y + 0.2 && Math.abs(px) > halfStage + 0.2;
       fig.holder.visible = alive && !blink && !gone;
       fig.holder.scale.setScalar(f.scale * SHOW);
       fig.holder.position.set(px, py + MID * f.scale * SHOW, 0);
-      poseFighter(fig.rig, fig.holder, f, t, dt, fig.mem, beat, celebrate && (isPlayer ? !v.player.out : false));
+      poseFighter(fig.rig, fig.holder, f, t, dt, fig.mem, beat, {
+        celebrate: celebrate && isPlayer,
+        show: !inFight && isPlayer ? show : null,
+        yaw: !inFight && isPlayer ? 0.3 : undefined,
+        look: !inFight && isPlayer ? look : undefined,
+      });
     }
 
     for (let i = 0; i < MAX; i++) {
@@ -193,30 +223,27 @@ export function createArena3D(scene: THREE.Scene) {
     }
     sGeo.attributes.position.needsUpdate = true;
     sGeo.attributes.color.needsUpdate = true;
+  }
 
-    // カメラ：ステージ全体が横幅に収まる距離（細い画面ほど遠くなる）
+  /** 対戦のカメラ：ステージ全体が横幅に収まる距離（細い画面ほど遠くなる）。ふたりの真ん中を、ゆるく追う */
+  function arenaCamera(engine: Engine, fov: number, aspect: number) {
+    const v = engine.view;
     const half = 6.9;
-    const dist = Math.max(15, half / (aspect * Math.tan((camera.fov * Math.PI) / 360)));
+    const dist = Math.max(15, half / (aspect * Math.tan((fov * Math.PI) / 360)));
     const mid = (wx(v.player.x) + wx(v.cpu.x)) / 2;
-    camTarget.set(mid * 0.3, 2.1, 0);
     const sh = v.shake * 0.04;
-    camera.position.set(camTarget.x + (Math.random() - 0.5) * sh, 3.0 + (Math.random() - 0.5) * sh, dist);
-    camera.lookAt(camTarget);
+    return {
+      pos: new THREE.Vector3(mid * 0.3 + (Math.random() - 0.5) * sh, 3.0 + (Math.random() - 0.5) * sh, dist),
+      look: new THREE.Vector3(mid * 0.3, 2.1, 0),
+    };
   }
 
   return {
-    group,
-    venueGroup: venue.group,
-    setVisible(on: boolean) {
-      group.visible = on;
-      venue.group.visible = on;
-    },
     fx,
     update,
+    arenaCamera,
     reset() {
-      disposeFig(player);
       disposeFig(enemy);
-      player = null;
       enemy = null;
       layoutKey = '';
       sLife.fill(0);

@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { createGrid } from './grid';
 import { createParticles } from './particles';
-import { createStickman } from './stickman';
-import { narrowStates, wideStates, type SceneState } from './states';
+import { narrowStates, wideStates } from './states';
 import { createArena3D } from './arena3d';
 import { bridge, type ArenaHost } from './bridge';
+import type { Engine, MoveName } from '../arena/engine';
 
 /**
- * NEON GRID の 3D の舞台を始める。グリッドの床・光の粒・人型キャラを 1 つのシーンに置き、
- * カーソルとスクロールに反応させる。WebGL が使えないときは何もしない（背景の CSS だけになる）。
+ * サイト全体の 3D の世界を始める。ダンスバトルの会場（舞台・DJ ブース・観客）に、ダンサーが 1 人立っていて、
+ * スクロールに合わせてカメラが動き、ダンサーが見せる技が変わる。カーソルには、頭が向き、紙吹雪が散る。
+ * 「アリーナに入る」を押すと、同じ世界のまま、カメラが横から見る位置へ動いて、そのまま対戦が始まる。
+ * WebGL が使えないときは何もしない（背景の CSS だけになる）。
  */
 export function startScene(canvas: HTMLCanvasElement) {
   let renderer: THREE.WebGLRenderer;
@@ -18,45 +19,33 @@ export function startScene(canvas: HTMLCanvasElement) {
     document.documentElement.classList.add('no-webgl');
     return;
   }
-  renderer.setClearColor(0x080a10, 1);
+  renderer.setClearColor(0x1c1618, 1);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
   const isCoarse = window.matchMedia('(pointer: coarse)').matches;
 
-  const grid = createGrid();
-  scene.add(grid.mesh);
-
-  const particles = createParticles(isCoarse ? 2600 : 6000);
+  const world = createArena3D(scene);
+  const particles = createParticles(isCoarse ? 160 : 340);
   scene.add(particles.points);
 
-  const man = createStickman();
-  scene.add(man.root);
-
-  // ---- アリーナ（ふだんは隠れている。入ると、ホームのキャラと床が消えて、横から見る舞台になる）----
-  const arena3d = createArena3D(scene);
+  // ---- アリーナ：エンジンを受け取ると、カメラが対戦の位置へ動いて、エンジンを進め始める ----
   let arenaHost: ArenaHost | null = null;
+  let lastEngine: Engine | null = null;
+  let arenaT = 0;
   let acc = 0;
   const STEP = 1 / 60;
+  const lastArena = { pos: new THREE.Vector3(0, 3, 17), look: new THREE.Vector3(0, 2.1, 0) };
   bridge.enter = (host) => {
     arenaHost = host;
-    arena3d.reset();
+    lastEngine = host.engine;
+    world.reset();
     acc = 0;
-    arena3d.setVisible(true);
-    man.root.visible = false;
-    grid.mesh.visible = false;
-    particles.points.visible = false;
-    renderer.setClearColor(0x1c1618, 1);
   };
   bridge.exit = () => {
     arenaHost = null;
-    arena3d.setVisible(false);
-    man.root.visible = true;
-    grid.mesh.visible = true;
-    particles.points.visible = true;
-    renderer.setClearColor(0x080a10, 1);
   };
-  bridge.fx = (e) => arena3d.fx(e);
+  bridge.fx = (e) => world.fx(e);
   bridge.ready = true;
 
   // ---- 入力：カーソル（なめらかに追う）----
@@ -74,13 +63,16 @@ export function startScene(canvas: HTMLCanvasElement) {
     if (e.pointerType === 'touch') leave();
   });
 
-  // ---- スクロール：data-scene のセクションの中心で、舞台の状態を決める ----
+  // ---- スクロール：data-scene のセクションの中心で、世界の状態を決める ----
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'));
-  const targetState: SceneState = { cam: new THREE.Vector3(), look: new THREE.Vector3(), charX: 0, charScale: 1, charYaw: 0.32, drift: [0, 0, 0] };
+  const targetCam = new THREE.Vector3(0, 2.2, 8.4);
+  const targetLook = new THREE.Vector3(0, 1.7, 0);
   const driftNow = new THREE.Vector3();
-  const current: SceneState = { cam: new THREE.Vector3(0, 1.5, 7), look: new THREE.Vector3(0, 1.1, 0), charX: 0, charScale: 1, charYaw: 0.32, drift: [0, 0, 0] };
-  let first = true;
+  let targetMove: MoveName | null = null;
+  const camNow = new THREE.Vector3(0, 2.2, 8.4);
+  const lookNow = new THREE.Vector3(0, 1.7, 0);
   const drift = new THREE.Vector3();
+  let first = true;
 
   const computeTarget = () => {
     const states = window.innerWidth / window.innerHeight < 0.95 ? narrowStates : wideStates;
@@ -104,13 +96,11 @@ export function startScene(canvas: HTMLCanvasElement) {
     }
     const raw = a === b ? 0 : (mid - a.y) / (b.y - a.y);
     const k = raw * raw * (3 - 2 * raw);
-    targetState.cam.lerpVectors(a.state.cam, b.state.cam, k);
-    targetState.look.lerpVectors(a.state.look, b.state.look, k);
-    targetState.charX = THREE.MathUtils.lerp(a.state.charX, b.state.charX, k);
-    targetState.charScale = THREE.MathUtils.lerp(a.state.charScale, b.state.charScale, k);
-    targetState.charYaw = THREE.MathUtils.lerp(a.state.charYaw, b.state.charYaw, k);
+    targetCam.lerpVectors(a.state.cam, b.state.cam, k);
+    targetLook.lerpVectors(a.state.look, b.state.look, k);
+    // 見せる技は、近いほうのセクションのもの
+    targetMove = (k < 0.5 ? a : b).state.move;
 
-    // いまいるセクションの中を進むにつれて、カメラがゆっくり動く（端では 0 に戻る）
     const inside = points.find((p) => mid >= p.top && mid <= p.top + p.h);
     driftNow.set(0, 0, 0);
     if (inside) {
@@ -118,6 +108,18 @@ export function startScene(canvas: HTMLCanvasElement) {
       const w = (p - 0.5) * 2 * (1 - Math.pow(Math.abs(p - 0.5) * 2, 4));
       driftNow.set(...inside.state.drift).multiplyScalar(w);
     }
+  };
+
+  // ---- ダンサーが技を見せる周期：構え → 技（約 3 秒）→ 構え。技が替わるのは、構えに戻ったとき ----
+  let shownMove: MoveName | null = null;
+  let env = 0;
+  const showEnv = (t: number, dt: number) => {
+    const phase = t % 6.5;
+    let want = phase < 0.7 ? phase / 0.7 : phase < 3.7 ? 1 : phase < 4.4 ? 1 - (phase - 3.7) / 0.7 : 0;
+    if (!targetMove || (shownMove !== targetMove && env > 0.02)) want = 0;
+    env += (want - env) * (1 - Math.exp(-dt * 12));
+    if (env < 0.02 && shownMove !== targetMove) shownMove = targetMove;
+    return shownMove && env > 0.001 ? { move: shownMove, env } : null;
   };
 
   // ---- 大きさ ----
@@ -145,42 +147,43 @@ export function startScene(canvas: HTMLCanvasElement) {
     last = now;
     t += dt;
 
-    if (arenaHost) {
-      // 固定刻み（60 回/秒）でエンジンを進めてから、見た目に反映する
+    computeTarget();
+    const damp = 1 - Math.exp(-dt * (first ? 60 : 3.2));
+    first = false;
+    camNow.lerp(targetCam, damp);
+    lookNow.lerp(targetLook, damp);
+    drift.lerp(driftNow, damp);
+    smooth.lerp(pointer, 1 - Math.exp(-dt * 8));
+
+    // アリーナへの切り替わり（約 1.1 秒）。入りきってから、エンジンを進める
+    arenaT = THREE.MathUtils.clamp(arenaT + (arenaHost ? 1 : -1) * (dt / 1.1), 0, 1);
+    if (arenaHost && arenaT > 0.55) {
       acc += dt;
       while (acc >= STEP) {
         arenaHost.tick(STEP);
         acc -= STEP;
       }
-      arena3d.update(arenaHost.engine, camera, t, dt, camera.aspect);
-      camera.updateMatrixWorld();
-      renderer.render(scene, camera);
-      return;
     }
-    computeTarget();
-    const damp = 1 - Math.exp(-dt * (first ? 60 : 3.2));
-    first = false;
-    current.cam.lerp(targetState.cam, damp);
-    current.look.lerp(targetState.look, damp);
-    current.charX += (targetState.charX - current.charX) * damp;
-    current.charScale += (targetState.charScale - current.charScale) * damp;
-    current.charYaw += (targetState.charYaw - current.charYaw) * damp;
-    drift.lerp(driftNow, damp);
+    const engine = arenaHost ? arenaHost.engine : arenaT > 0 ? lastEngine : null;
+    if (arenaHost) {
+      const c = world.arenaCamera(arenaHost.engine, camera.fov, camera.aspect);
+      lastArena.pos.copy(c.pos);
+      lastArena.look.copy(c.look);
+    }
 
-    smooth.lerp(pointer, 1 - Math.exp(-dt * 8));
-
-    man.root.position.x = current.charX;
-    man.root.scale.setScalar(current.charScale);
-    man.update(t, dt, smooth, current.charYaw + drift.x * 0.25);
-
-    // カーソルで、カメラがほんの少し動く（奥行きが出る）
-    camera.position.set(current.cam.x + drift.x + smooth.x * 0.35, current.cam.y + drift.y + smooth.y * 0.18, current.cam.z + drift.z);
-    camera.lookAt(current.look);
+    // ホームのカメラ（カーソルで、ほんの少し動く）と、対戦のカメラを、混ぜる
+    const k = arenaT * arenaT * (3 - 2 * arenaT);
+    const sitePos = new THREE.Vector3(camNow.x + drift.x + smooth.x * 0.35, camNow.y + drift.y + smooth.y * 0.18, camNow.z + drift.z);
+    camera.position.lerpVectors(sitePos, lastArena.pos, k);
+    const look = new THREE.Vector3().lerpVectors(lookNow, lastArena.look, k);
+    camera.lookAt(look);
     camera.updateMatrixWorld();
 
-    grid.material.uniforms.uTime.value = t;
+    world.update({ engine, arenaT, t, dt, show: arenaT < 0.4 ? showEnv(t, dt) : null, look: smooth });
+
+    particles.points.visible = arenaT < 0.95;
     particles.material.uniforms.uTime.value = t;
-    particles.update(camera, smooth, pointerActive, dt);
+    if (particles.points.visible) particles.update(camera, smooth, pointerActive && arenaT < 0.3, dt);
 
     renderer.render(scene, camera);
   };

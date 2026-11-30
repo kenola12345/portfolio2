@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { createPolyRig, type Outfit } from './polyRig';
+import { createPolyRig, type Outfit, type Rig } from './polyRig';
 import { poseCrowd } from './crowdPose';
-import type { Rig } from './stickman';
 
 /**
  * アリーナの会場：ダンスバトルの舞台（Floor Kids のような、木の床・倉庫の壁・吊りランプ・観客）と、
@@ -68,7 +67,7 @@ const crowdOutfits: Outfit[] = [
 
 export function createVenue(scene: THREE.Scene) {
   const group = new THREE.Group();
-  group.visible = false;
+
   scene.add(group);
   const disposables: { dispose: () => void }[] = [];
   const lambert = (color: string | number, extra: THREE.MeshLambertMaterialParameters = {}) => {

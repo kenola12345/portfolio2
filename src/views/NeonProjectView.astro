@@ -207,7 +207,7 @@ const home = localePath('/', lang);
   }
   .back {
     display: inline-block;
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.75rem var(--font-mono);
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -220,10 +220,17 @@ const home = localePath('/', lang);
     margin-top: 36px;
   }
   .eyebrow {
-    color: var(--cyan);
-    font: 500 0.6875rem var(--font-mono);
-    letter-spacing: 0.16em;
+    display: inline-block;
+    padding: 6px 14px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--pink);
+    box-shadow: 3px 3px 0 var(--ink);
+    color: #fff;
+    font: 400 0.75rem var(--font-chunk);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    transform: rotate(-2deg);
   }
   h1 {
     margin-top: 12px;
@@ -256,15 +263,17 @@ const home = localePath('/', lang);
   .body {
     margin-top: 56px;
     padding: clamp(22px, 4vw, 48px);
-    border: 1px solid var(--line);
-    background: rgba(8, 10, 16, 0.92);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
+    background: var(--panel);
   }
   .body section + section {
     margin-top: 52px;
   }
   h2 {
     margin-bottom: 16px;
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.75rem var(--font-mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -291,7 +300,7 @@ const home = localePath('/', lang);
     left: 0;
     width: 9px;
     height: 1px;
-    background: var(--cyan);
+    background: var(--yellow);
   }
   .tags {
     display: flex;
@@ -302,7 +311,7 @@ const home = localePath('/', lang);
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    color: var(--blue-soft);
+    color: var(--teal);
     font: 400 0.8125rem var(--font-mono);
   }
   figure {
@@ -331,7 +340,7 @@ const home = localePath('/', lang);
   .chal strong {
     display: block;
     margin-bottom: 2px;
-    color: var(--blue-soft);
+    color: var(--teal);
     font: 500 0.6875rem var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -342,7 +351,7 @@ const home = localePath('/', lang);
     gap: 10px 24px;
   }
   .links a {
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.8125rem var(--font-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -361,19 +370,21 @@ const home = localePath('/', lang);
     display: block;
     max-width: 48%;
     padding: 16px 20px;
-    border: 1px solid var(--line);
-    background: rgba(8, 10, 16, 0.92);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
+    background: var(--panel);
     font-size: 1rem;
     font-weight: 600;
     transition: border-color 0.2s;
   }
   .pager a:hover {
-    border-color: var(--cyan);
+    border-color: var(--yellow);
   }
   .pager span {
     display: block;
     margin-bottom: 4px;
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.6875rem var(--font-mono);
     letter-spacing: 0.12em;
     text-transform: uppercase;

@@ -54,19 +54,30 @@ const year = new Date().getFullYear();
   .inner {
     max-width: 760px;
     padding: clamp(20px, 3vw, 36px);
-    border: 1px solid var(--line);
-    background: rgba(8, 10, 16, 0.82);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
+    background: var(--panel);
   }
   .eyebrow {
-    color: var(--cyan);
-    font: 500 0.6875rem var(--font-mono);
-    letter-spacing: 0.16em;
+    display: inline-block;
+    padding: 6px 14px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--pink);
+    box-shadow: 3px 3px 0 var(--ink);
+    color: #fff;
+    font: 400 0.75rem var(--font-chunk);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    transform: rotate(-2deg);
   }
   h2 {
     margin-top: 12px;
     font-size: clamp(1.75rem, 4vw, 3.25rem);
-    font-weight: 700;
+    font-family: var(--font-chunk);
+    font-weight: 400;
+    text-shadow: 4px 4px 0 var(--pink);
     line-height: 1.1;
     white-space: pre-line;
   }
@@ -77,11 +88,11 @@ const year = new Date().getFullYear();
     font-weight: 600;
   }
   .mail em {
-    color: var(--blue-soft);
+    color: var(--teal);
     font-style: normal;
   }
   .mail:hover em {
-    color: var(--cyan);
+    color: var(--yellow);
   }
   .socials {
     display: flex;
@@ -100,8 +111,8 @@ const year = new Date().getFullYear();
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .socials a:hover {
-    border-color: var(--cyan);
-    box-shadow: 0 0 24px rgba(34, 211, 238, 0.25);
+    border-color: var(--yellow);
+    box-shadow: 0 0 24px rgba(242, 177, 52, 0.5);
   }
   .bottom {
     display: flex;
@@ -116,7 +127,7 @@ const year = new Date().getFullYear();
     letter-spacing: 0.12em;
   }
   .bottom a:hover {
-    color: var(--cyan);
+    color: var(--yellow);
   }
   .stack {
     margin-top: 16px;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MOVES, type Fighter, type MoveName } from '../arena/engine';
-import type { Rig } from './stickman';
+import type { Rig } from './polyRig';
 
 /**
  * アリーナの選手に、状態に応じたブレイクダンスの姿勢をつける。
@@ -15,8 +15,10 @@ export interface PoseMemory {
   flip: number;
   /** 技の回転の角度（縦軸まわり） */
   spinY: number;
+  lookX: number;
+  lookY: number;
 }
-export const newPoseMemory = (face: number): PoseMemory => ({ yaw: face * 1.25, run: 0, flip: 0, spinY: 0 });
+export const newPoseMemory = (face: number): PoseMemory => ({ yaw: face * 1.25, run: 0, flip: 0, spinY: 0, lookX: 0, lookY: 0 });
 
 /** 姿勢（ラジアン）。hp = 腰の前後の傾き、hr = 横の傾き、hy = 腰の高さ、spin = 縦軸まわりの回転の速さ */
 interface Pose {
@@ -38,8 +40,12 @@ interface Pose {
   be: number;
   headX: number;
   spin: number;
+  /** 胴のひねり */
+  tw: number;
+  /** 腰の横ゆれ */
+  sway: number;
 }
-const base = (): Pose => ({ hp: 0, hr: 0, hy: 0.98, sp: 0.1, lhx: -0.42, lhz: -0.08, lk: 0.78, rhx: 0.3, rhz: 0.1, rk: 0.55, ax: -0.75, az: -0.12, ae: -1.55, bx: -0.45, bz: 0.2, be: -1.7, headX: 0, spin: 0 });
+const base = (): Pose => ({ hp: 0, hr: 0, hy: 1.08, sp: 0.1, lhx: -0.42, lhz: -0.08, lk: 0.78, rhx: 0.3, rhz: 0.1, rk: 0.55, ax: -0.75, az: -0.12, ae: -1.55, bx: -0.45, bz: 0.2, be: -1.7, headX: 0, spin: 0, tw: 0, sway: 0 });
 const blend = (a: Pose, b: Pose, k: number): Pose => {
   const out = {} as Pose;
   for (const key of Object.keys(a) as (keyof Pose)[]) out[key] = THREE.MathUtils.lerp(a[key], b[key], k);
@@ -52,60 +58,98 @@ function movePose(move: MoveName, t: number): Pose {
   const wig = Math.sin(t * 22);
   switch (move) {
     case 'windmill': // 背中をついて、脚を開いて回る
-      return { ...p, hp: -Math.PI / 2, hy: 0.2, sp: 0, lhx: -Math.PI / 2, lhz: -0.6, lk: 0.15, rhx: -Math.PI / 2, rhz: 0.6, rk: 0.15, ax: -0.2, az: -1.3, ae: -0.2, bx: -0.2, bz: 1.3, be: -0.2, spin: 15 };
-    case 'flare': // 両手を床について、脚を大きく振り回す
-      return { ...p, hp: Math.PI / 2 - 0.12, hy: 0.62, sp: 0, lhx: wig * 0.12, lhz: -1.15, lk: 0.05, rhx: -wig * 0.12, rhz: 1.15, rk: 0.05, ax: -Math.PI / 2, az: -0.25, ae: 0, bx: -Math.PI / 2, bz: 0.25, be: 0, headX: -0.5, spin: 11 };
+      return { ...p, hp: -Math.PI / 2, hy: 0.3, sp: 0, lhx: -Math.PI / 2, lhz: -0.6, lk: 0.15, rhx: -Math.PI / 2, rhz: 0.6, rk: 0.15, ax: -0.2, az: -1.3, ae: -0.2, bx: -0.2, bz: 1.3, be: -0.2, spin: 9 };
+    case 'flare': // 片手を床について、体を横に傾け、脚を大きな V の字に開いて回る
+      return { ...p, hp: 0.2, hr: 1.3, hy: 0.95, sp: 0, lhx: 0, lhz: 1.37 + wig * 0.1, lk: 0.08, rhx: 0, rhz: -0.23 - wig * 0.08, rk: 0.05, ax: 0, az: 1.5, ae: -0.4, bx: 0, bz: -1.3, be: 0, headX: 0, spin: 6 };
     case 'headspin': // 逆立ちして、頭を軸に回る
-      return { ...p, hp: Math.PI, hy: 0.9, sp: 0, lhx: 0, lhz: -0.5, lk: 0.35, rhx: 0, rhz: 0.5, rk: 0.35, ax: 0, az: -2.2, ae: -0.3, bx: 0, bz: 2.2, be: -0.3, spin: 16 };
+      return { ...p, hp: Math.PI, hy: 1.0, sp: 0, lhx: 0, lhz: -0.5, lk: 0.35, rhx: 0, rhz: 0.5, rk: 0.35, ax: 0, az: -2.2, ae: -0.3, bx: 0, bz: 2.2, be: -0.3, spin: 16 };
     case 'freeze': // 片手で支えて、体をひねって止まる（脚で蹴る）
-      return { ...p, hp: Math.PI, hr: 0.4, hy: 1.18, sp: 0, lhx: -0.7, lhz: -0.5, lk: 0.15, rhx: 0.85, rhz: 0.4, rk: 0.7, ax: Math.PI, az: 0, ae: 0, bx: -1.0, bz: 0.8, be: -1.8, spin: 2.5 };
-    case 'airflare': // 空中で、脚を開いて宙返り
-      return { ...p, hp: 0.3, hy: 1.0, lhx: -0.5, lhz: -1.0, lk: 0.2, rhx: -0.2, rhz: 1.0, rk: 0.2, ax: -0.4, az: -1.4, ae: -0.2, bx: -0.4, bz: 1.4, be: -0.2, spin: 0 };
+      return { ...p, hp: Math.PI, hr: 0.4, hy: 1.34, sp: 0, lhx: -0.7, lhz: -0.5, lk: 0.15, rhx: 0.85, rhz: 0.4, rk: 0.7, ax: Math.PI, az: 0, ae: 0, bx: -1.0, bz: 0.8, be: -1.8, spin: 2.5 };
+    case 'airflare': // 空中で片手の逆立ち。脚を大きな V の字に開いて、跳ね回る
+      return { ...p, hp: Math.PI, hr: 0.3, hy: 1.36, sp: 0, lhx: 0, lhz: -1.15, lk: 0.1, rhx: 0, rhz: 1.15, rk: 0.1, ax: Math.PI, az: 0, ae: 0, bx: 0, bz: 2.0, be: -0.3, headX: 0, spin: 3 };
     case 'airwindmill': // 空中で、背中を反らして回る
-      return { ...p, hp: -1.1, hy: 0.95, sp: 0, lhx: -1.35, lhz: -0.5, lk: 0.3, rhx: -1.35, rhz: 0.5, rk: 0.3, ax: -0.6, az: -1.2, ae: -0.3, bx: -0.6, bz: 1.2, be: -0.3, spin: 15 };
+      return { ...p, hp: -1.1, hy: 1.05, sp: 0, lhx: -1.35, lhz: -0.5, lk: 0.3, rhx: -1.35, rhz: 0.5, rk: 0.3, ax: -0.6, az: -1.2, ae: -0.3, bx: -0.6, bz: 1.2, be: -0.3, spin: 9 };
   }
 }
 
-const SPIN_FLIP: MoveName = 'airflare';
+/** ホームのキャラに、決まった技を見せるとき（env = 0〜1 で、構え → 技 → 構え） */
+export interface ShowMove {
+  move: MoveName;
+  env: number;
+}
+export interface PoseOptions {
+  /** 勝ったあとの決めポーズ */
+  celebrate?: boolean;
+  /** 攻撃ではなく、見せるための技 */
+  show?: ShowMove | null;
+  /** 体の向き（ラジアン）。省略すると、向いている方向（横向き）。ホームでは、カメラのほうを向く */
+  yaw?: number;
+  /** 視線（カーソル。-1〜1） */
+  look?: THREE.Vector2;
+}
 
-export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number, dt: number, mem: PoseMemory, beat: number, celebrate = false) {
+export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number, dt: number, mem: PoseMemory, beat: number, opts: PoseOptions = {}) {
+  const { celebrate = false, show = null, yaw, look } = opts;
   const { hips, spine, head, armL, armR, legL, legR } = rig;
   const stunned = f.hitstun > 0;
   const moving = f.onGround && Math.abs(f.vx) > 0.4;
 
   // 向き（なめらかに回る）
-  const yawTarget = f.face * 1.25;
+  const yawTarget = yaw ?? f.face * 1.25;
   mem.yaw += (yawTarget - mem.yaw) * (1 - Math.exp(-dt * 14));
 
-  // ---- 基本の姿勢：トップロック（拍に合わせて、膝で弾む） ----
+  // ---- 基本の姿勢：トップロック ----
+  // 2 拍で 1 周。足を交差させて踏み替え（クロスステップ）、胴をひねりながら、腕は両側へ大きく流す。
+  // ひざは軽く曲げたままで、体重が左右に移る
   let pose = base();
-  const bounce = Math.sin(beat * Math.PI * 2);
-  pose.hy = 0.96 + bounce * 0.035;
-  pose.ax = -0.6 + Math.sin(beat * Math.PI * 2) * 0.35;
-  pose.bx = -0.6 - Math.sin(beat * Math.PI * 2) * 0.35;
-  pose.az = -0.25;
-  pose.bz = 0.25;
-  pose.lk = 0.7 + bounce * 0.08;
-  pose.rk = 0.55 - bounce * 0.08;
+  const ph = beat * Math.PI;
+  const sw = Math.sin(ph);
+  const up = Math.max(0, sw);
+  const dn = Math.max(0, -sw);
+  const bob = Math.abs(Math.sin(ph)) * 0.04;
+  pose.hy = 1.04 - bob;
+  pose.sp = 0.22;
+  pose.tw = sw * 0.55;
+  pose.sway = sw * 0.09;
+  pose.hr = sw * 0.07;
+  // 足：持ち上げた足が、もう一方の前を横切る
+  pose.lhx = -0.12 - 0.55 * up;
+  pose.lhz = -0.1 - 0.42 * up;
+  pose.lk = 0.42 + 0.55 * up;
+  pose.rhx = -0.12 - 0.55 * dn;
+  pose.rhz = 0.1 + 0.42 * dn;
+  pose.rk = 0.42 + 0.55 * dn;
+  // 腕：片方は高く横へ、もう片方は低く横へ（拍ごとに入れ替わる）
+  pose.ax = -0.15;
+  pose.az = 1.05 + sw * 0.6;
+  pose.ae = -0.28;
+  pose.bx = -0.15;
+  pose.bz = -(1.05 - sw * 0.6);
+  pose.be = -0.28;
+  pose.headX = 0.05;
 
   let planted = true;
   if (moving) {
     mem.run += Math.abs(f.vx) * dt * 7;
     const s = Math.sin(mem.run * 2.4);
-    pose = { ...pose, lhx: s * 0.95 - 0.1, rhx: -s * 0.95 - 0.1, lk: Math.max(0, -s) * 1.1 + 0.25, rk: Math.max(0, s) * 1.1 + 0.25, ax: -s * 0.9 - 0.2, bx: s * 0.9 - 0.2, ae: -1.2, be: -1.2, sp: 0.3 };
+    pose = { ...pose, lhx: s * 0.95 - 0.1, rhx: -s * 0.95 - 0.1, lk: Math.max(0, -s) * 1.1 + 0.25, rk: Math.max(0, s) * 1.1 + 0.25, ax: -s * 0.9 - 0.2, bx: s * 0.9 - 0.2, ae: -1.2, be: -1.2, sp: 0.3, tw: 0, sway: 0, hr: 0, az: -0.2, bz: 0.2 };
   } else if (!f.onGround && !stunned) {
     planted = false;
-    pose = { ...pose, lhx: -0.9, lk: 1.2, rhx: -0.2, rk: 0.9, ax: -1.0, bx: -0.8, ae: -0.9, be: -0.9, sp: f.vy < 0 ? 0.05 : 0.15 };
+    pose = { ...pose, lhx: -0.9, lk: 1.2, rhx: -0.2, rk: 0.9, ax: -1.0, bx: -0.8, ae: -0.9, be: -0.9, sp: f.vy < 0 ? 0.05 : 0.15, tw: 0, sway: 0, hr: 0, az: -0.3, bz: 0.3 };
   }
 
   if (stunned) {
     planted = false;
-    pose = { ...pose, hp: 0, hy: 0.98, ax: -0.2, bx: -0.3, ae: -0.4, be: -0.4, az: -1.3, bz: 1.3, lhx: -0.5, lk: 0.4, rhx: 0.4, rk: 0.3, lhz: -0.6, rhz: 0.6, sp: -0.25, headX: -0.3 };
+    pose = { ...pose, hp: 0, hy: 1.08, ax: -0.2, bx: -0.3, ae: -0.4, be: -0.4, az: -1.3, bz: 1.3, lhx: -0.5, lk: 0.4, rhx: 0.4, rk: 0.3, lhz: -0.6, rhz: 0.6, sp: -0.25, headX: -0.3 };
   } else if (celebrate && f.onGround) {
     // 勝ったあとは、片手フリーズで決める
     planted = false;
     pose = movePose('freeze', t);
     pose.spin = 0;
+  } else if (show && show.env > 0.001) {
+    planted = false;
+    const k = show.env * show.env * (3 - 2 * show.env);
+    pose = blend(pose, movePose(show.move, t), k);
   } else if (f.atk) {
     planted = false;
     const m = MOVES[f.atk.kind];
@@ -131,8 +175,6 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   // 宙返り（やられ・エアフレア）：z 軸まわり
   if (stunned) {
     mem.flip += (f.vx >= 0 ? -1 : 1) * dt * 11;
-  } else if (f.atk && f.atk.move === SPIN_FLIP && f.atk.t > MOVES[f.atk.kind].startup - 2) {
-    mem.flip += (f.face >= 0 ? -1 : 1) * dt * 13;
   } else {
     const turns = Math.round(mem.flip / (Math.PI * 2));
     mem.flip += (turns * Math.PI * 2 - mem.flip) * (1 - Math.exp(-dt * 14));
@@ -142,6 +184,8 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   // ---- 関節に反映 ----
   hips.rotation.set(pose.hp, 0, pose.hr);
   spine.rotation.x = pose.sp;
+  rig.upper.rotation.y = pose.tw;
+  hips.position.x = pose.sway;
   legL.hip.rotation.set(pose.lhx, 0, pose.lhz);
   legL.knee.rotation.x = pose.lk;
   legL.ankle.rotation.x = -0.3;
@@ -152,7 +196,13 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   armL.elbow.rotation.x = pose.ae;
   armR.shoulder.rotation.set(pose.bx, 0, pose.bz);
   armR.elbow.rotation.x = pose.be;
-  head.rotation.set(pose.headX, 0, 0);
+  // 視線：カーソルのほうへ、ゆっくり向く（技の最中は、前を向く）
+  const lookOn = look && !stunned && !f.atk && !(show && show.env > 0.3) && !celebrate;
+  const ty = lookOn ? THREE.MathUtils.clamp(look.x * 0.9, -0.9, 0.9) : 0;
+  const tp = lookOn ? THREE.MathUtils.clamp(-look.y * 0.45, -0.4, 0.4) : 0;
+  mem.lookY += (ty - mem.lookY) * (1 - Math.exp(-dt * 5));
+  mem.lookX += (tp - mem.lookX) * (1 - Math.exp(-dt * 5));
+  head.rotation.set(pose.headX + mem.lookX, mem.lookY, 0);
 
   // 立っているときは、足を床に着ける。技のあいだは、姿勢で決めた腰の高さ
   if (planted) {

@@ -85,15 +85,24 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     padding: 140px var(--gutter);
   }
   .eyebrow {
-    color: var(--cyan);
-    font: 500 0.6875rem var(--font-mono);
-    letter-spacing: 0.16em;
+    display: inline-block;
+    padding: 6px 14px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--pink);
+    box-shadow: 3px 3px 0 var(--ink);
+    color: #fff;
+    font: 400 0.75rem var(--font-chunk);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    transform: rotate(-2deg);
   }
   h2 {
     margin-top: 12px;
     font-size: clamp(2rem, 4.5vw, 3.75rem);
-    font-weight: 700;
+    font-family: var(--font-chunk);
+    font-weight: 400;
+    text-shadow: 4px 4px 0 var(--pink);
     line-height: 1.05;
   }
   .blurb {
@@ -125,15 +134,17 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     display: flex;
     flex-direction: column;
     height: 100%;
-    border: 1px solid var(--line);
-    background: rgba(8, 10, 16, 0.88);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
+    background: var(--panel);
     transform: rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 0.25s ease-out, border-color 0.25s, box-shadow 0.25s;
   }
   .card:hover,
   .card:focus-within {
-    border-color: var(--cyan);
-    box-shadow: 0 0 36px rgba(47, 107, 255, 0.28);
+    border-color: var(--yellow);
+    box-shadow: 0 0 36px rgba(255, 92, 147, 0.45);
   }
   .screen {
     position: relative;
@@ -162,9 +173,11 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     left: 10px;
     z-index: 1;
     padding: 3px 9px;
-    border: 1px solid var(--line);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
     background: rgba(8, 10, 16, 0.85);
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.625rem var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -176,7 +189,7 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     padding: 20px;
   }
   .num {
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.6875rem var(--font-mono);
     letter-spacing: 0.14em;
   }
@@ -207,7 +220,7 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     padding: 3px 9px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    color: var(--blue-soft);
+    color: var(--teal);
     font: 400 0.6875rem var(--font-mono);
   }
   .links {
@@ -218,7 +231,7 @@ const projects = albums.find((a) => a.slug === 'projects')!;
     padding-top: 18px;
   }
   .links a {
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.6875rem var(--font-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;

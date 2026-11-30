@@ -87,15 +87,24 @@ const split = (title: string) => {
     padding: 140px var(--gutter);
   }
   .eyebrow {
-    color: var(--cyan);
-    font: 500 0.6875rem var(--font-mono);
-    letter-spacing: 0.16em;
+    display: inline-block;
+    padding: 6px 14px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--pink);
+    box-shadow: 3px 3px 0 var(--ink);
+    color: #fff;
+    font: 400 0.75rem var(--font-chunk);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    transform: rotate(-2deg);
   }
   h2 {
     margin-top: 12px;
     font-size: clamp(2rem, 4.5vw, 3.75rem);
-    font-weight: 700;
+    font-family: var(--font-chunk);
+    font-weight: 400;
+    text-shadow: 4px 4px 0 var(--pink);
     line-height: 1.05;
   }
   .timeline {
@@ -112,7 +121,7 @@ const split = (title: string) => {
     bottom: 8px;
     left: 7px;
     width: 1px;
-    background: linear-gradient(var(--cyan), var(--blue) 40%, transparent);
+    background: linear-gradient(var(--yellow), var(--blue) 40%, transparent);
   }
   .item {
     position: relative;
@@ -124,26 +133,28 @@ const split = (title: string) => {
     left: -36px;
     width: 15px;
     height: 15px;
-    border: 1px solid var(--cyan);
+    border: 1px solid var(--yellow);
     border-radius: 50%;
     background: var(--bg);
-    box-shadow: 0 0 14px var(--cyan);
+    box-shadow: 0 0 14px var(--yellow);
   }
   .node::after {
     content: '';
     position: absolute;
     inset: 3px;
     border-radius: 50%;
-    background: var(--cyan);
+    background: var(--yellow);
   }
   /* ホログラム風のパネル：細い枠と、四隅の印 */
   .panel {
     position: relative;
     padding: clamp(18px, 2.4vw, 30px);
-    border: 1px solid var(--line);
+    border: 3px solid var(--cream);
+    border-radius: 18px;
+    box-shadow: 7px 7px 0 var(--ink);
     background:
       linear-gradient(180deg, rgba(47, 107, 255, 0.1), rgba(8, 10, 16, 0) 40%),
-      rgba(8, 10, 16, 0.86);
+      var(--panel);
   }
   .panel::before,
   .panel::after {
@@ -151,7 +162,7 @@ const split = (title: string) => {
     position: absolute;
     width: 14px;
     height: 14px;
-    border: 2px solid var(--cyan);
+    border: 2px solid var(--yellow);
     pointer-events: none;
   }
   .panel::before {
@@ -179,13 +190,13 @@ const split = (title: string) => {
     line-height: 1.2;
   }
   .when {
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.75rem var(--font-mono);
     letter-spacing: 0.1em;
   }
   .role {
     margin-top: 6px;
-    color: var(--blue-soft);
+    color: var(--teal);
     font-size: 0.9375rem;
     font-weight: 500;
   }
@@ -205,7 +216,7 @@ const split = (title: string) => {
     padding: 4px 10px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    color: var(--blue-soft);
+    color: var(--teal);
     font: 400 0.6875rem var(--font-mono);
     letter-spacing: 0.04em;
   }
@@ -230,7 +241,7 @@ const split = (title: string) => {
   }
   summary::after {
     content: '+';
-    color: var(--cyan);
+    color: var(--yellow);
     font-size: 1.125rem;
   }
   details[open] summary::after {
@@ -255,7 +266,7 @@ const split = (title: string) => {
     left: 0;
     width: 8px;
     height: 1px;
-    background: var(--cyan);
+    background: var(--yellow);
   }
   .edu {
     max-width: 880px;
@@ -264,7 +275,7 @@ const split = (title: string) => {
   }
   .edu h3 {
     margin-bottom: 18px;
-    color: var(--cyan);
+    color: var(--yellow);
     font: 500 0.75rem var(--font-mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;

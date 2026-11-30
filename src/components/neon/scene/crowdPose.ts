@@ -1,4 +1,4 @@
-import type { Rig } from './stickman';
+import type { Rig } from './polyRig';
 
 /** 観客：拍に合わせて、膝で弾みながら、ときどき両手を上げる */
 export function poseCrowd(rig: Rig, t: number, beat: number, seed: number) {

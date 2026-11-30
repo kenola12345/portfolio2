@@ -1,16 +1,23 @@
 /* NEON GRID：色・文字・余白の基本 */
 :root {
-  --bg: #080a10;
-  --bg-2: #0d111b;
-  --blue: #2f6bff;
-  --blue-soft: #6e9bff;
-  --violet: #8b5cf6;
-  --cyan: #22d3ee;
-  --text: #e8ecf6;
-  --muted: #9aa3b8;
-  --line: rgba(110, 155, 255, 0.24);
+  --bg: #1c1618;
+  --bg-2: #241a1f;
+  --ink: #14110f;
+  --cream: #fff6e8;
+  --pink: #ff5c93;
+  --pink-dark: #a8305f;
+  --blue: #5b8def;
+  --blue-soft: #9db8ff;
+  --violet: #a64bd1;
+  --yellow: #f2b134;
+  --teal: #3fb8af;
+  --text: #fff6e8;
+  --muted: #d3c6b3;
+  --line: rgba(255, 246, 232, 0.35);
+  --panel: rgba(36, 26, 31, 0.94);
   --font-display: 'Space Grotesk', 'Noto Sans JP', sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --font-chunk: 'Bungee', 'Noto Sans JP', 'Space Grotesk', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'Noto Sans JP', monospace;
   --gutter: clamp(20px, 5vw, 72px);
 }
 
@@ -65,7 +72,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 3px solid var(--yellow);
   outline-offset: 3px;
 }
 
@@ -75,7 +82,7 @@ button {
   left: 8px;
   z-index: 100;
   padding: 10px 16px;
-  background: var(--blue);
+  background: var(--pink);
   color: #fff;
   transform: translateY(-200%);
 }
