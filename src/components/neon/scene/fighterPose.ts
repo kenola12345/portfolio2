@@ -48,8 +48,10 @@ interface Pose {
   sway: number;
   /** 脚だけが、縦軸のまわりを回る速さ（フレア） */
   ls: number;
+  /** フレアの度合い（0〜1）：V の字の傾きと、手の体重移動の強さ */
+  fl: number;
 }
-const base = (): Pose => ({ hp: 0, hr: 0, hy: 1.08, sp: 0.1, lhx: -0.42, lhz: -0.08, lk: 0.78, rhx: 0.3, rhz: 0.1, rk: 0.55, ax: -0.75, az: -0.12, ae: -1.55, bx: -0.45, bz: 0.2, be: -1.7, headX: 0, spin: 0, tw: 0, sway: 0, ls: 0 });
+const base = (): Pose => ({ hp: 0, hr: 0, hy: 1.08, sp: 0.1, lhx: -0.42, lhz: -0.08, lk: 0.78, rhx: 0.3, rhz: 0.1, rk: 0.55, ax: -0.75, az: -0.12, ae: -1.55, bx: -0.45, bz: 0.2, be: -1.7, headX: 0, spin: 0, tw: 0, sway: 0, ls: 0, fl: 0 });
 const blend = (a: Pose, b: Pose, k: number): Pose => {
   const out = {} as Pose;
   for (const key of Object.keys(a) as (keyof Pose)[]) out[key] = THREE.MathUtils.lerp(a[key], b[key], k);
@@ -63,8 +65,8 @@ function movePose(move: MoveName, t: number): Pose {
   switch (move) {
     case 'windmill': // 背中をついて、脚を開いて回る
       return { ...p, hp: -Math.PI / 2, hy: 0.3, sp: 0, lhx: -Math.PI / 2, lhz: -0.6, lk: 0.15, rhx: -Math.PI / 2, rhz: 0.6, rk: 0.15, ax: -0.2, az: -1.3, ae: -0.2, bx: -0.2, bz: 1.3, be: -0.2, spin: 9 };
-    case 'flare': // 両手を床について、体は同じ向きのまま、大きく開いた脚（V の字）だけが、水平に円を描いて回る
-      return { ...p, hp: 1.1, hr: 0, hy: 0.66, sp: 0, lhx: 0, lhz: 0.85, lk: 0.05, rhx: 0, rhz: -0.85, rk: 0.05, ax: -1.1, az: 0.12, ae: 0, bx: -1.1, bz: -0.12, be: 0, headX: -0.9, spin: 0, ls: 7 };
+    case 'flare': // 手で体を支え、V の字に開いた脚が、体のまわりを回る。脚が通るたびに、体が傾いて、手で体重を移す
+      return { ...p, hp: 0.55, hr: 0, hy: 0.84, sp: 0, lhx: 0, lhz: 0.7, lk: 0.04, rhx: 0, rhz: -0.7, rk: 0.04, ax: -0.55, az: 0, ae: 0, bx: -0.55, bz: 0, be: 0, headX: -0.4, spin: 0, ls: 6, fl: 1 };
     case 'headspin': // 逆立ちして、頭を軸に回る
       return { ...p, hp: Math.PI, hy: 1.0, sp: 0, lhx: 0, lhz: -0.5, lk: 0.35, rhx: 0, rhz: 0.5, rk: 0.35, ax: 0, az: -2.2, ae: -0.3, bx: 0, bz: 2.2, be: -0.3, spin: 16 };
     case 'freeze': // 片手で支えて、体をひねって止まる（脚で蹴る）
@@ -97,6 +99,8 @@ const qHips = new THREE.Quaternion();
 const qHipsInv = new THREE.Quaternion();
 const qYaw = new THREE.Quaternion();
 const qLeg = new THREE.Quaternion();
+const qTilt = new THREE.Quaternion();
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
 
 export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number, dt: number, mem: PoseMemory, beat: number, opts: PoseOptions = {}) {
   const { celebrate = false, show = null, yaw, look } = opts;
@@ -191,11 +195,22 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   }
   holder.rotation.z = mem.flip;
 
+  // フレア：脚が回った角度
+  if (pose.ls > 0.5 && !stunned) {
+    mem.legSpin += pose.ls * dt * (f.face >= 0 ? -1 : 1);
+  } else {
+    const turns = Math.round(mem.legSpin / (Math.PI * 2));
+    mem.legSpin += (turns * Math.PI * 2 - mem.legSpin) * (1 - Math.exp(-dt * 12));
+  }
+  const theta = mem.legSpin;
+  // 脚が通るたびに、体が左右へ傾き、手で体重を移す（傾いた側の手が床を支え、反対の手は浮く）
+  const roll = pose.fl * 0.95 * Math.cos(theta);
+
   // ---- 関節に反映 ----
-  hips.rotation.set(pose.hp, 0, pose.hr);
+  hips.rotation.set(pose.hp, 0, pose.hr + roll);
   spine.rotation.x = pose.sp;
   rig.upper.rotation.y = pose.tw;
-  hips.position.x = pose.sway;
+  hips.position.x = pose.sway - pose.fl * 0.12 * Math.cos(theta);
   legL.hip.rotation.set(pose.lhx, 0, pose.lhz);
   legL.knee.rotation.x = pose.lk;
   legL.ankle.rotation.x = -0.3;
@@ -204,24 +219,21 @@ export function poseFighter(rig: Rig, holder: THREE.Group, f: Fighter, t: number
   legR.ankle.rotation.x = -0.2;
   // フレア：脚だけを、世界の縦軸のまわりに回す（体は同じ向きのまま）。
   // 腰（前に傾いている）の子である脚の向き = 腰の逆回転 × 縦軸まわりの回転 × 腰の回転 × もとの脚の向き
-  if (pose.ls > 0.5 && !stunned) {
-    mem.legSpin += pose.ls * dt * (f.face >= 0 ? -1 : 1);
-  } else {
-    const turns = Math.round(mem.legSpin / (Math.PI * 2));
-    mem.legSpin += (turns * Math.PI * 2 - mem.legSpin) * (1 - Math.exp(-dt * 12));
-  }
-  if (Math.abs(mem.legSpin) > 0.001) {
+  // フレア：V の字に開いた脚を、体の向き（前）を軸に傾けて（片方が高く、片方が低く）、縦軸のまわりに回す。
+  // 腰の子である脚の向き = 腰の逆回転 × 縦軸まわりの回転 × 傾き × 腰の回転 × もとの脚の向き
+  if (pose.fl > 0.01 || Math.abs(theta) > 0.001) {
     qHips.setFromEuler(hips.rotation);
-    qYaw.setFromAxisAngle(Y_AXIS, mem.legSpin);
+    qYaw.setFromAxisAngle(Y_AXIS, theta);
+    qTilt.setFromAxisAngle(Z_AXIS, 1.25 * pose.fl);
     qHipsInv.copy(qHips).invert();
     for (const leg of [legL.hip, legR.hip]) {
       qLeg.setFromEuler(leg.rotation);
-      leg.quaternion.copy(qHipsInv).multiply(qYaw).multiply(qHips).multiply(qLeg);
+      leg.quaternion.copy(qHipsInv).multiply(qYaw).multiply(qTilt).multiply(qHips).multiply(qLeg);
     }
   }
-  armL.shoulder.rotation.set(pose.ax, 0, pose.az);
+  armL.shoulder.rotation.set(pose.ax, 0, pose.az - roll);
   armL.elbow.rotation.x = pose.ae;
-  armR.shoulder.rotation.set(pose.bx, 0, pose.bz);
+  armR.shoulder.rotation.set(pose.bx, 0, pose.bz - roll);
   armR.elbow.rotation.x = pose.be;
   // 視線：カーソルのほうへ、ゆっくり向く（技の最中は、前を向く）
   const lookOn = look && !stunned && !f.atk && !(show && show.env > 0.3) && !celebrate;
