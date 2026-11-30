@@ -16,14 +16,14 @@ export const wy = (y: number) => (STAGE.y - y) * K;
 /** 選手の骨組みの、回転の中心の高さ */
 const MID = 0.95;
 /** 見た目の大きさ（当たり判定はそのまま。小さい画面でも、技の形が見えるように、少し大きく） */
-const SHOW = 1.3;
+const SHOW = 1.18;
 
-const PLAYER: Outfit = { skin: '#e7b48f', hair: '#2a1f1a', top: '#b9c2c9', pants: '#3a5fb0', shoes: '#e9e4d8', accent: '#3fb8af', cap: true };
+const PLAYER: Outfit = { skin: '#e7b48f', hair: '#2a1f1a', top: '#2f5fa8', inner: '#f0e2b4', pants: '#4a3a30', shoes: '#241a16', accent: '#c9473a', cap: true };
 const ENEMIES: Outfit[] = [
-  { skin: '#d9a07a', hair: '#15110f', top: '#c8352f', pants: '#c8352f', shoes: '#e9e4d8', accent: '#e9edf2', shades: true },
-  { skin: '#e7b48f', hair: '#3a2a1f', top: '#e9edf2', pants: '#2c3f8f', shoes: '#e9e4d8', accent: '#2c3f8f', cap: true },
-  { skin: '#b9825a', hair: '#0c0a09', top: '#6a4bd1', pants: '#2b2250', shoes: '#f2b134', accent: '#f2b134', shades: true },
-  { skin: '#8a5a3a', hair: '#0c0a09', top: '#f2b134', pants: '#1d1b22', shoes: '#ff2e63', accent: '#ff2e63', cap: true, shades: true },
+  { skin: '#d9a07a', hair: '#15110f', top: '#c8352f', inner: '#14110f', pants: '#2a2630', shoes: '#e9e4d8', accent: '#e9edf2', shades: true },
+  { skin: '#e7b48f', hair: '#3a2a1f', top: '#e9edf2', inner: '#2c3f8f', pants: '#2c3f8f', shoes: '#e9e4d8', accent: '#2c3f8f', cap: true },
+  { skin: '#b9825a', hair: '#0c0a09', top: '#6a4bd1', inner: '#f2b134', pants: '#2b2250', shoes: '#f2b134', accent: '#f2b134', shades: true },
+  { skin: '#8a5a3a', hair: '#0c0a09', top: '#f2b134', inner: '#1d1b22', pants: '#1d1b22', shoes: '#ff2e63', accent: '#ff2e63', cap: true, shades: true },
 ];
 
 interface Fig {
