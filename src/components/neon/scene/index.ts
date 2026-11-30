@@ -1,3 +1,4 @@
+import { installPs2Look, ps2 } from './ps2';
 import * as THREE from 'three';
 import { createParticles } from './particles';
 import { narrowStates, wideStates } from './states';
@@ -14,11 +15,12 @@ import type { Engine, MoveName } from '../arena/engine';
 export function startScene(canvas: HTMLCanvasElement) {
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   } catch {
     document.documentElement.classList.add('no-webgl');
     return;
   }
+  installPs2Look();
   renderer.setClearColor(0x1c1618, 1);
 
   const scene = new THREE.Scene();
@@ -126,12 +128,15 @@ export function startScene(canvas: HTMLCanvasElement) {
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 2 : 1.75);
+    // 低い解像度で描く（1 ドット = 約 3〜4 ピクセル）
+    ps2.pixel = isCoarse ? 2.6 : 3.4;
+    const dpr = 1 / ps2.pixel;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    ps2.res.value.set(Math.round(w * dpr), Math.round(h * dpr));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    particles.material.uniforms.uPixel.value = dpr;
+    particles.material.uniforms.uPixel.value = Math.max(dpr * 1.3, 0.4);
   };
   resize();
   window.addEventListener('resize', resize);

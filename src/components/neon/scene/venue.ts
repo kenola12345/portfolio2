@@ -1,3 +1,4 @@
+import { crisp } from './ps2';
 import * as THREE from 'three';
 import { createPolyRig, type Outfit, type Rig } from './polyRig';
 import { poseCrowd } from './crowdPose';
@@ -51,7 +52,7 @@ export function concreteTexture(base = '#4a4b43', size = 512, lines = false) {
     g.lineWidth = 5;
     g.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
   }
-  const tex = new THREE.CanvasTexture(c);
+  const tex = crisp(new THREE.CanvasTexture(c));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -109,7 +110,7 @@ function wallTexture() {
   }
   };
   paint();
-  const tex = new THREE.CanvasTexture(c);
+  const tex = crisp(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
   // 手書き風の文字は、フォントが読み込まれてから描き直す
   void document.fonts.load("78px 'Permanent Marker'").then(() => {
@@ -169,7 +170,7 @@ export function createVenue(scene: THREE.Scene) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 17.5), lambert(0xffffff, { map: wallTex }));
   wall.position.set(0, 5.4, -10);
   group.add(wall);
-  const floorTex = concreteTexture('#43443c', 512, false);
+  const floorTex = concreteTexture('#43443c', 128, false);
   floorTex.repeat.set(10, 4);
   disposables.push(floorTex);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 28), lambert(0xffffff, { map: floorTex }));

@@ -43,7 +43,7 @@ export function createArena3D(scene: THREE.Scene) {
   const stage = new THREE.Group();
   group.add(stage);
   let stageDispose: (() => void)[] = [];
-  const woodTex = concreteTexture('#3c3d36', 512, true);
+  const woodTex = concreteTexture('#3c3d36', 128, true);
   const darkWood = new THREE.MeshLambertMaterial({ color: '#34322e' });
   const caseMat = new THREE.MeshLambertMaterial({ color: '#25232a' });
   const trimOutline = new THREE.MeshBasicMaterial({ color: 0x14110f, side: THREE.BackSide });
