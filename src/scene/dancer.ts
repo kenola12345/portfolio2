@@ -28,8 +28,10 @@ export interface PoseMemory {
   wasGround: boolean;
   sq: number;
   sqV: number;
+  /** 強攻撃（フレア）のあいだだけ、体の向きを 180° 回す量（クリップが、後ろ向きに動くため） */
+  flipY: number;
 }
-export const newPoseMemory = (face: number): PoseMemory => ({ yaw: face * 1.25, flip: 0, prevVy: 0, wasGround: true, sq: 0, sqV: 0 });
+export const newPoseMemory = (face: number): PoseMemory => ({ yaw: face * 1.25, flip: 0, prevVy: 0, wasGround: true, sq: 0, sqV: 0, flipY: 0 });
 
 /**
  * このサイトのオリジナルのキャラ（public/models/chars/*.glb。scripts/build-characters.mjs が作る）を、
@@ -289,7 +291,7 @@ export function createDancer(name: ModelName = 'hero'): Dancer | null {
     if (clip.name === 'toprock') chainClips.set('toprock', clip.clone()); // 連なりの最初のトップロックは、別の再生（ふつうのトップロックと、重みが混ざらないように）
     const a = mixer.clipAction(clip);
     // 道のクリップ（r123）は、1 回だけ再生する。ほかのクリップ（トップロック・技）は、つなぎ目がなめらかなので、くり返す
-    if (/^[rhv]\d+$/.test(clip.name)) {
+    if (/^[rhv]\d+$/.test(clip.name) || clip.name === 'win') {
       a.setLoop(THREE.LoopOnce, 1);
       a.clampWhenFinished = true;
     }
@@ -308,7 +310,7 @@ export function createDancer(name: ModelName = 'hero'): Dancer | null {
 
 const TOPROCK_LOOP = 4 * (60 / BPM);
 /** いま流すくり返しのクリップ：サイトは、グラフから選んだクリップ（route.loop）。対戦は、選んだ技のクリップ */
-const loopName = (move: ShowName, r: Route | undefined, game: boolean): ClipName => (!game && r?.loop) || MOVE_CLIPS[move].clip;
+const loopName = (move: ShowName, r: Route | undefined, game: boolean, win = false): ClipName => (win ? 'win' : (!game && r?.loop) || MOVE_CLIPS[move].clip);
 
 /** 重みを目標へ近づける（クロスフェード） */
 function blendTo(d: Dancer, target: Map<ClipName, number>, speeds: Map<ClipName, number>, dt: number, rate = 16) {
@@ -591,6 +593,8 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
     d.model.position.set(0, 0, 0);
     d.model.rotation.y = 0;
   }
+  // 対戦に勝ったときのフリーズ：選んだ逆立ちのクリップ（win）を、1 回流して、最後のポーズで止まる
+  const winPose = game && celebrate && f.onGround && !!d.actions.get('win');
   const target = new Map<ClipName, number>();
   const speeds = new Map<ClipName, number>();
   const seq = d.seq;
@@ -630,7 +634,7 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
   }
   if (seq.move) {
     const r = d.set === 'physix' ? routes[seq.move] : undefined;
-    const loopA = act(loopName(seq.move, r, game));
+    const loopA = act(loopName(seq.move, r, game, winPose));
     if (seq.phase === 'in' && r) {
       if (ended(r.in[seq.step])) {
         if (seq.step + 1 < r.in.length) {
@@ -682,8 +686,8 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
   // ---- 重みと速さ ----
   if (seq.move) {
     const r = d.set === 'physix' ? routes[seq.move] : undefined;
-    let name = loopName(seq.move, r, game);
-    let sp = r?.loop && !game ? 1 : MOVE_CLIPS[seq.move].speed;
+    let name = loopName(seq.move, r, game, winPose);
+    let sp = winPose ? 1 : r?.loop && !game ? 1 : MOVE_CLIPS[seq.move].speed;
     if (seq.phase === 'in' && r) {
       name = r.in[seq.step];
       sp = fast;
@@ -739,7 +743,10 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
   // 向き（なめらかに回る）
   const yawTarget = yaw ?? f.face * 1.25;
   mem.yaw += (yawTarget - mem.yaw) * (1 - Math.exp(-dt * 14));
-  d.root.rotation.y = mem.yaw + FACE_OFFSET;
+  // 強攻撃（フレア）のクリップは、後ろ向きに動くので、技のあいだだけ、体を 180° 回して、相手のほうを向かせる
+  const flipTo = game && seq.move === 'flare' ? Math.PI : 0;
+  mem.flipY += (flipTo - mem.flipY) * (1 - Math.exp(-dt * 24));
+  d.root.rotation.y = mem.yaw + FACE_OFFSET + mem.flipY;
 
   // やられ：宙返り（z 軸まわり）
   if (stunned) {

@@ -41,6 +41,12 @@ const all = root.listAnimations();
   if (f < 0) throw new Error('clip 38 が見つからない');
   CLIPS[f] = 'flare';
 }
+// 勝ったときのフリーズ：本人が clip picker で選んだ clip_057_stand_1.0s（handstand var 1。逆立ちのフリーズ）
+{
+  const i = all.findIndex((x) => x.getName().startsWith('clip_057_'));
+  if (i < 0) throw new Error('clip 57 が見つからない');
+  CLIPS[i] = 'win';
+}
 for (const n of []) {
   const i = all.findIndex((a) => a.getName().startsWith(`clip_${String(n).padStart(3, '0')}_`));
   if (i < 0) throw new Error(`clip ${n} が見つからない`);
