@@ -13,7 +13,7 @@ const t = useT(Astro.url);
 const skills = albums.find((a) => a.slug === 'skills')!;
 const known = new Set(skillGroups.flatMap((g) => g.items));
 const cats: { title: L10n; items: string[] }[] = [
-  { title: { en: 'Frontend', ja: 'フロントエンド' }, items: ['JavaScript (ES2015+)', 'TypeScript', 'HTML5', 'CSS3', 'SCSS (Sass)', 'JSX / TSX', 'EJS', 'Tailwind CSS', 'BEM', 'jQuery', 'Responsive design', 'Performance optimization', 'SEO', 'Multilingual sites (7 languages)'] },
+  { title: { en: 'Frontend', ja: 'フロントエンド' }, items: ['JavaScript (ES2015+)', 'TypeScript', 'HTML5', 'CSS3', 'SCSS (Sass)', 'JSX / TSX', 'EJS', 'Tailwind CSS', 'BEM', 'jQuery', 'Responsive design', 'Performance optimization', 'SEO', 'Multilingual sites (7 languages)', 'WordPress', 'Headless CMS', 'Nilto'] },
   { title: { en: 'Backend', ja: 'バックエンド' }, items: ['Node.js', 'REST API design', 'REST API integration'] },
   { title: { en: 'Frameworks and libraries', ja: 'フレームワーク・ライブラリ' }, items: ['React', 'Next.js', 'Astro', 'Vue.js', 'Zustand', 'nanostores', 'GSAP', 'Lenis', 'Three.js (React Three Fiber)', 'Framer Motion', 'Barba.js', 'Swiper', 'Splide'] },
   { title: { en: 'Databases', ja: 'データベース' }, items: ['SQL / relational database design', 'PostgreSQL', 'Prisma', 'Firebase'] },

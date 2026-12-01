@@ -22,7 +22,7 @@ export const skillGroups: SkillGroup[] = [
     items: [
       'JavaScript (ES2015+)', 'TypeScript', 'HTML5', 'CSS3', 'SCSS (Sass)', 'JSX / TSX', 'EJS',
       'React', 'Next.js', 'Astro', 'Zustand', 'nanostores', 'GSAP', 'Lenis', 'Three.js (React Three Fiber)',
-      'Framer Motion', 'Barba.js', 'Swiper', 'Splide', 'Tailwind CSS', 'BEM', 'Vue.js', 'jQuery',
+      'Framer Motion', 'Barba.js', 'Swiper', 'Splide', 'Tailwind CSS', 'BEM', 'Vue.js', 'jQuery', 'WordPress', 'Headless CMS', 'Nilto',
     ],
   },
   {
