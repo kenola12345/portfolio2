@@ -174,7 +174,8 @@ export function startScene(canvas: HTMLCanvasElement) {
     if (!(siteChain.key !== null && targetMove !== siteChain.key)) latchedX = danceXTarget;
     const gap = latchedX - danceXNow;
     const walking = !calm && Math.abs(gap) > 0.12;
-    if (calm || first) danceXNow = latchedX = danceXTarget;
+    if (first) danceXNow = latchedX = danceXTarget;
+    else if (calm) danceXNow = latchedX; // 動きを減らす設定：歩かずに、すぐ移る（踊りは続ける）
     else danceXNow += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
     smooth.lerp(pointer, 1 - Math.exp(-dt * 8));
 
@@ -197,12 +198,18 @@ export function startScene(canvas: HTMLCanvasElement) {
     // ホームのカメラ（カーソルで、ほんの少し動く）と、対戦のカメラを、混ぜる
     const k = arenaT * arenaT * (3 - 2 * arenaT);
     const sitePos = new THREE.Vector3(danceXNow + camNow.x + drift.x + smooth.x * 0.35, camNow.y + drift.y + smooth.y * 0.18, camNow.z + drift.z);
+    // 霧は、対戦のカメラが遠い（細い画面）ほど、遠くまで薄くする（そうしないと、ステージ全体が霧にかくれて、暗くなる）
+    const fog = scene.fog as THREE.Fog | null;
+    if (fog) {
+      fog.near = THREE.MathUtils.lerp(16, Math.max(16, lastArena.pos.z - 4), k);
+      fog.far = THREE.MathUtils.lerp(46, Math.max(46, lastArena.pos.z + 40), k);
+    }
     camera.position.lerpVectors(sitePos, lastArena.pos, k);
     const look = new THREE.Vector3().lerpVectors(lookNow.clone().setX(lookNow.x + danceXNow), lastArena.look, k);
     camera.lookAt(look);
     camera.updateMatrixWorld();
 
-    world.update({ engine, arenaT, dt, show: arenaT < 0.4 && !walking && !calm ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm });
+    world.update({ engine, arenaT, dt, show: arenaT < 0.4 && !walking ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm });
 
     renderer.render(scene, camera);
   };

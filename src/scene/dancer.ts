@@ -562,7 +562,7 @@ function chainTick(d: Dancer, want: ShowName | null, dt: number, canRun: boolean
  *   立っている = トップロック／走る = run／技・見せる技 = 入りの道 → 技のくり返し → 抜けの道／やられ = トップロックのまま宙返り
  */
 export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: number, mem: PoseMemory, opts: PoseOptions = {}) {
-  const { celebrate = false, show = null, yaw, game = false, calm = false } = opts;
+  const { celebrate = false, show = null, yaw, game = false } = opts;
   const stunned = f.hitstun > 0;
   const moving = f.onGround && Math.abs(f.vx) > 0.4;
 
@@ -704,7 +704,7 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
     target.set('run', 1);
     speeds.set('run', Math.min(2, 0.6 + Math.abs(f.vx) * 0.25));
   } else {
-    target.set(game || calm || finished ? 'idle' : 'toprock', 1); // サイトでは、止まらないように、立っているあいだも、空中でも、動き続けるトップロック
+    target.set(game || finished ? 'idle' : 'toprock', 1); // サイトでは、止まらないように、立っているあいだも、空中でも、動き続けるトップロック
   }
   // 対戦：技のクリップの時間を、攻撃のフレームに合わせる。「いちばん前へ出る瞬間」が、当たり判定の持続の真ん中に来て、
   // 構え（発生）→ 打つ（持続）→ 戻る（硬直）が、クリップ 1 周分になる
@@ -732,7 +732,7 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
   }
   d.mixer.update(dt);
   if (siteMode) {
-    chainTick(d, siteWant, dt, !calm && !moving && !stunned);
+    chainTick(d, siteWant, dt, !moving && !stunned); // 動きを減らす設定でも、踊りは止めない（主役なので）
     if (d.chain.w > 0) for (const [n, a] of d.actions) a.setEffectiveWeight((d.weights.get(n) ?? 0) * (1 - d.chain.w));
   }
 

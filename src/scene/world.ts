@@ -254,7 +254,8 @@ export function createWorld(scene: THREE.Scene) {
   /** 対戦のカメラ：ステージ全体が横幅に収まる距離。ふたりの真ん中を、ゆるく追う */
   function arenaCamera(engine: Engine, fov: number, aspect: number) {
     const v = engine.view;
-    const half = 6.9;
+    // ステージの半分の幅（6.9）に、まわりの余白をつけて、細い画面（スマホ）でも、ステージ全体が、両はしまで見えるようにする
+    const half = aspect < 1 ? 8.3 : 6.9;
     const dist = Math.max(15, half / (aspect * Math.tan((fov * Math.PI) / 360)));
     const mid = (wx(v.player.x) + wx(v.cpu.x)) / 2;
     const sh = v.shake * 0.04;

@@ -93,13 +93,8 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
 
   <!-- タッチ端末：画面の操作ボタン -->
   <div class="pad">
-    <div class="dir">
-      <button type="button" data-key="left" aria-label={t(neon.arena.left)}>◀</button>
-      <button type="button" data-key="right" aria-label={t(neon.arena.right)}>▶</button>
-    </div>
+    <div class="stick" data-stick role="group" aria-label={t(home.arcade.stick)}></div>
     <div class="act">
-      <button type="button" data-key="down" aria-label={t(neon.arena.down)}>▼</button>
-      <button type="button" data-key="jump" aria-label={t(neon.arena.jump)}>▲</button>
       <button type="button" data-key="light" class="b-light" aria-label={t(home.arcade.light)}>{t(neon.arena.speed)}</button>
       <button type="button" data-key="heavy" class="b-heavy" aria-label={t(home.arcade.heavy)}>{t(neon.arena.power)}</button>
     </div>
@@ -363,6 +358,39 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       btn.addEventListener('pointerleave', set(false));
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
     });
+
+    // ---- スティック（左）：左右に倒すと移動、上でジャンプ、下で足場から降りる。倒した向きにレバーが傾く ----
+    const stick = root.querySelector<HTMLElement>('[data-stick]');
+    if (stick) {
+      const DIRS = ['left', 'right', 'jump', 'down'] as const;
+      const apply = (e: PointerEvent) => {
+        const r = stick.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const dead = r.width * 0.16;
+        engine?.setInput('left', dx < -dead);
+        engine?.setInput('right', dx > dead);
+        engine?.setInput('jump', dy < -r.height * 0.28);
+        engine?.setInput('down', dy > r.height * 0.28);
+        stick.style.setProperty('--tilt', `${Math.max(-1, Math.min(1, dx / (r.width / 2))) * 28}deg`);
+      };
+      const release = () => {
+        DIRS.forEach((k) => engine?.setInput(k, false));
+        stick.style.setProperty('--tilt', '0deg');
+      };
+      stick.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        stick.setPointerCapture(e.pointerId);
+        apply(e);
+      });
+      stick.addEventListener('pointermove', (e) => {
+        if (stick.hasPointerCapture(e.pointerId)) apply(e);
+      });
+      stick.addEventListener('lostpointercapture', release);
+      stick.addEventListener('pointerup', release);
+      stick.addEventListener('pointercancel', release);
+      stick.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
 
     // ---- ランキング ----
     const renderBoard = (rows: Entry[]) => {
@@ -634,15 +662,39 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       padding: 0 var(--pad);
     }
   }
-  .arena .pad .dir,
   .arena .pad .act {
     display: flex;
     flex-wrap: wrap;
     gap: calc(10 * var(--u));
-  }
-  .arena .pad .act {
     max-width: calc(190 * var(--u));
     justify-content: flex-end;
+  }
+  /* スティック（左）：丸い土台と、倒した向きに傾くレバー */
+  .arena .pad .stick {
+    position: relative;
+    width: calc(96 * var(--u));
+    height: calc(96 * var(--u));
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--hair-2);
+    background: rgba(19, 18, 18, 0.72);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .arena .pad .stick::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 8 * var(--u));
+    bottom: 50%;
+    width: calc(16 * var(--u));
+    height: calc(52 * var(--u));
+    border-radius: calc(10 * var(--u));
+    background: var(--fg);
+    opacity: 0.85;
+    transform-origin: 50% 90%;
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.08s linear;
   }
   .arena .pad button {
     min-width: calc(58 * var(--u));
