@@ -15,7 +15,7 @@ export const neon = {
     langLabel: { en: 'Switch to Japanese', ja: 'Switch to English' },
   },
   hero: {
-    role: { en: 'Software Engineer / Full Stack Developer', ja: 'ソフトウェアエンジニア / フルスタックデベロッパー' },
+    role: { en: 'Professional Web Developer', ja: 'プロフェッショナル Web デベロッパー' },
     line: {
       en: 'Building interactive digital experiences and intelligent software.',
       ja: 'インタラクティブなデジタル体験と、知的なソフトウェアをつくります。',
