@@ -1,0 +1,44 @@
+---
+/**
+ * 連絡先：既存の見出し・メール・SNS をそのまま使う。
+ */
+import { artist } from '../../data/artist';
+import { home } from '../../data/home';
+import { neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const email = artist.socials.find((s) => s.kind === 'email');
+const year = new Date().getFullYear();
+/** 「GOT A PROJECT」のような全部大文字の見出しを、ほかの見出しと同じ、文頭だけ大文字にする（英語のみ） */
+const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase() : s);
+---
+
+<footer class="contact" id="contact" data-scene="contact">
+  <div class="inner">
+    <p class="label" data-reveal><b>06</b> / {t(neon.nav.contact)}</p>
+    <h2 data-reveal style="--d:.05s">{sentence(t(home.contact.kicker))}</h2>
+    {
+      email && (
+        <a class="mail" href={email.href} data-reveal style="--d:.1s">
+          {email.href.replace('mailto:', '')} →
+        </a>
+      )
+    }
+    <ul class="socials" data-reveal style="--d:.15s">
+      {
+        artist.socials.map((s) => (
+          <li>
+            <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
+              {t(s.label)} ↗
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="bottom">
+    <span>© {year} {t(artist.name)}</span>
+    <a href="#home">{t(home.contact.top)}</a>
+  </div>
+</footer>

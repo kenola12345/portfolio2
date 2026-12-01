@@ -1,0 +1,13 @@
+---
+import ProjectView from '../../../views/ProjectView.astro';
+import { albums } from '../../../data/albums';
+
+export function getStaticPaths() {
+  const projects = albums.find((a) => a.slug === 'projects')!;
+  return projects.tracks.map((track) => ({ params: { slug: track.slug }, props: { track } }));
+}
+
+const { track } = Astro.props;
+---
+
+<ProjectView track={track} />

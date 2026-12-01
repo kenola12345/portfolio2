@@ -1,0 +1,44 @@
+---
+/**
+ * スキル：技術を、カテゴリごとに、文字だけですっきり並べる（進捗バーや点数はなし）。
+ * 項目の名前は、albums.ts の Skills と、制作実績・職歴の技術タグにある表記のまま。ここで決めるのは「どのカテゴリに置くか」だけ（新しい技術は足さない）。
+ */
+import { albums } from '../../data/albums';
+import { neon } from '../../data/neon';
+import { skillGroups } from '../../data/skillMap';
+import type { L10n } from '../../data/types';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const skills = albums.find((a) => a.slug === 'skills')!;
+const known = new Set(skillGroups.flatMap((g) => g.items));
+const cats: { title: L10n; items: string[] }[] = [
+  { title: { en: 'Frontend', ja: 'フロントエンド' }, items: ['JavaScript (ES2015+)', 'TypeScript', 'HTML5', 'CSS3', 'SCSS (Sass)', 'JSX / TSX', 'EJS', 'Tailwind CSS', 'BEM', 'jQuery', 'Responsive design', 'Performance optimization', 'SEO', 'Multilingual sites (7 languages)', 'WordPress', 'Headless CMS', 'Nilto'] },
+  { title: { en: 'Backend', ja: 'バックエンド' }, items: ['Node.js', 'REST API design', 'REST API integration'] },
+  { title: { en: 'Frameworks and libraries', ja: 'フレームワーク・ライブラリ' }, items: ['React', 'Next.js', 'Astro', 'Vue.js', 'Zustand', 'nanostores', 'GSAP', 'Lenis', 'Three.js (React Three Fiber)', 'Framer Motion', 'Barba.js', 'Swiper', 'Splide'] },
+  { title: { en: 'Databases', ja: 'データベース' }, items: ['SQL / relational database design', 'PostgreSQL', 'Prisma', 'Firebase'] },
+  { title: { en: 'Development tools', ja: '開発ツール' }, items: ['Git', 'GitHub', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Jest', 'Vitest', 'Testing Library', 'Playwright', 'Docker', 'GitHub Actions', 'Netlify', 'CI/CD', 'Claude Code', 'Google Maps API', 'GTM (Google Tag Manager)', 'reCAPTCHA'] },
+  { title: { en: 'Design and creative tools', ja: 'デザイン・クリエイティブ' }, items: ['Figma', 'Photoshop', 'Adobe XD'] },
+].map((c) => ({ ...c, items: c.items.filter((i) => known.has(i)) }));
+---
+
+<section class="skills" id="skills" data-scene="skills" aria-labelledby="skills-title">
+  <div class="head">
+    <p class="label" data-reveal><b>04</b> / {t(neon.nav.skills)}</p>
+    <h2 class="h2" id="skills-title" data-reveal style="--d:.05s">{t(skills.title)}</h2>
+  </div>
+  <div class="cats">
+    {
+      cats.map((c, i) => (
+        <section class="cat" data-reveal style={`--d:${(i % 2) * 0.06}s`}>
+          <h3>{t(c.title)}</h3>
+          <ul>
+            {c.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</section>

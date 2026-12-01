@@ -1,0 +1,77 @@
+---
+/**
+ * サイトのレイアウト。head・フォント・OG タグ・解析タグと、画面の後ろに常に置く 3D の舞台（Scene）を持つ。
+ */
+import '../styles/site.css';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+import Scene from '../components/site/Scene.astro';
+import { artist } from '../data/artist';
+import { alternatePath, getLang, useT } from '../lib/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const lang = getLang(Astro.url);
+const t = useT(Astro.url);
+const { title = `${t(artist.name)} — ${t(artist.tagline)}`, description = t(artist.tagline) } = Astro.props;
+
+const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : path);
+const ogImage = abs('/og.png');
+const alt = alternatePath(Astro.url);
+const canonical = site ? abs(Astro.url.pathname) : undefined;
+const hrefEn = lang === 'en' ? canonical : site ? abs(alt.href) : undefined;
+const hrefJa = lang === 'ja' ? canonical : site ? abs(alt.href) : undefined;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#131212" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${t(artist.name)} — ${t(artist.tagline)}`} />
+    <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {hrefEn && hrefJa && <link rel="alternate" hreflang="en" href={hrefEn} />}
+    {hrefEn && hrefJa && <link rel="alternate" hreflang="ja" href={hrefJa} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500&family=DM+Mono:wght@400&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Scene />
+    <slot />
+    <Analytics />
+    <SpeedInsights />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

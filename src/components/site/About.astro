@@ -1,0 +1,31 @@
+---
+/**
+ * 自己紹介：既存の bio と facts をそのまま使う。広い画面では、ダンサーが右へ寄るので、文字は左の列に置く。
+ */
+import { artist } from '../../data/artist';
+import { neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+---
+
+<section class="about" id="about" data-scene="about" aria-labelledby="about-title">
+  <div class="col">
+    <p class="label" data-reveal><b>01</b> / {t(neon.about.title)}</p>
+    <h2 class="h2" id="about-title" data-reveal style="--d:.05s">{t(neon.about.title)}</h2>
+    <figure class="photo" data-reveal style="--d:.08s">
+      <img src="/images/about-me.webp" alt={t(neon.about.photoAlt)} width="1000" height="750" loading="lazy" />
+    </figure>
+    <p class="bio" data-reveal style="--d:.1s">{t(artist.bio)}</p>
+    <dl data-reveal style="--d:.15s">
+      {
+        artist.facts.map((f) => (
+          <div>
+            <dt>{t(f.label)}</dt>
+            <dd>{t(f.value)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

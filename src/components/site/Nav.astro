@@ -1,0 +1,84 @@
+---
+/**
+ * 上に固定するナビ。左に名前、中央にセクションへのリンク、右に言語の切り替え。狭い画面ではメニューで開く。
+ * いま見ているセクションに印がつく。
+ */
+import { artist } from '../../data/artist';
+import { neon } from '../../data/neon';
+import { alternatePath, getLang, localePath, useT } from '../../lib/i18n';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const t = useT(Astro.url);
+const lang = getLang(Astro.url);
+const alt = alternatePath(Astro.url);
+const home = localePath('/', lang);
+const links = [
+  { id: 'home', label: t(neon.nav.home) },
+  { id: 'about', label: t(neon.nav.about) },
+  { id: 'experience', label: t(neon.nav.experience) },
+  { id: 'projects', label: t(neon.nav.projects) },
+  { id: 'skills', label: t(neon.nav.skills) },
+  { id: 'contact', label: t(neon.nav.contact) },
+];
+---
+
+<header class="nav" data-nav>
+  <a class="mark" href={`${home}#home`}>{t(artist.name)}</a>
+  <button type="button" class="toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-links">
+    <span class="sr">{t(neon.nav.menu)}</span>
+    <i></i><i></i>
+  </button>
+  <nav id="nav-links" aria-label={t(neon.nav.label)}>
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={`${home}#${l.id}`} data-nav-link={l.id} aria-current={current === l.id ? 'true' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="lang" href={alt.href} hreflang={alt.lang} lang={alt.lang} aria-label={t(neon.nav.langLabel)}>{t(neon.nav.lang)}</a>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = nav?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  if (nav && toggle) {
+    const set = (open: boolean) => {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => set(!nav.classList.contains('open')));
+    nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        set(false);
+        toggle.focus();
+      }
+    });
+    // いま見ているセクションに印をつける
+    const marks = new Map<string, HTMLElement>();
+    nav.querySelectorAll<HTMLElement>('[data-nav-link]').forEach((a) => marks.set(a.dataset.navLink!, a));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          marks.forEach((a) => a.removeAttribute('aria-current'));
+          marks.get(entry.target.id === 'arena' ? 'skills' : entry.target.id)?.setAttribute('aria-current', 'true');
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    [...marks.keys(), 'arena'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+</script>
