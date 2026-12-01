@@ -23,9 +23,6 @@ npm-debug.log*
 # clip picker 用の元データ（12MB・コミットしない）
 public/models/dev/
 
-# ゲーム「B-Boy」から取り出した動きのデータ（再配布しない）。scripts/build-physix.mjs と scripts/build-move-library.mjs で手元で作る
-public/models/physix.glb
-public/models/physix-routes.json
-public/models/physix-chains.json
+# ゲーム「B-Boy」の動きの一覧（ドキュメント）。公開しない
 docs/MOVES.md
 docs/move-library.json
