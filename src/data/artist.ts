@@ -4,8 +4,8 @@ import type { Artist } from './types';
 export const artist: Artist = {
   name: { en: 'Kentaro Oshimoto', ja: '押本 健太郎' },
   tagline: {
-    en: 'Frontend Engineer · Tokyo, Japan',
-    ja: 'フロントエンドエンジニア · 東京',
+    en: 'Professional Web Developer · Tokyo, Japan',
+    ja: 'プロフェッショナル Web デベロッパー · 東京',
   },
   // 履歴書の Professional Summary をもとにした紹介文（電話番号などの連絡先は載せない）
   bio: {

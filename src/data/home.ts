@@ -55,7 +55,7 @@ interface HomeCopy {
  * TODO(owner): 見出し（headline）は仮です。好きな言葉に変えてください。
  */
 export const home: HomeCopy = {
-  eyebrow: { en: 'Frontend Engineer · Tokyo, Japan', ja: 'フロントエンドエンジニア · 東京' },
+  eyebrow: { en: 'Professional Web Developer · Tokyo, Japan', ja: 'プロフェッショナル Web デベロッパー · 東京' },
   headline: {
     line1: { en: 'FRONTEND', ja: 'フロントエンド' },
     line2: { en: 'ENGINEER', ja: 'エンジニア' },

@@ -16,7 +16,12 @@ interface Props {
 
 const lang = getLang(Astro.url);
 const t = useT(Astro.url);
-const { title = `${t(artist.name)} — ${t(artist.tagline)}`, description = t(artist.tagline) } = Astro.props;
+// 検索結果・SNS に出る説明文
+const metaDescription = {
+  en: 'Portfolio of Kentaro Oshimoto, a bilingual professional web developer in Tokyo. React, Next.js, TypeScript and Node.js, with a 3D breakdancer and a small arena game.',
+  ja: '東京で活動する日英バイリンガルのプロフェッショナル Web デベロッパー、押本健太郎のポートフォリオ。React・Next.js・TypeScript・Node.js。3D のブレイクダンサーと、小さな対戦ゲームも。',
+};
+const { title = `${t(artist.name)} — ${t(artist.tagline)}`, description = t(metaDescription) } = Astro.props;
 
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : path);
