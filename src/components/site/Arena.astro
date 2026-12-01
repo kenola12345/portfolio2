@@ -1,0 +1,809 @@
+---
+/**
+ * アリーナ：ホームの最後の見出しと「Enter the Arena」ボタン、押すと全画面で始まる対戦（ブレイクダンスのバトル）の画面。
+ * 3D の舞台は背景の 1 つのシーンを使い、ここは遊ぶための画面（体力・技の表示・操作・結果・ランキング）を受け持つ。
+ * 見た目は、サイトのほかの部分と同じ（同じ書体・色・ボタン）。
+ */
+import { home } from '../../data/home';
+import { moveNames, neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const moves = moveNames;
+/** 全部大文字の文言を、ほかのボタンと同じ、文頭だけ大文字にする（英語のみ） */
+const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase() : s);
+---
+
+<section class="arena-intro" id="arena" data-scene="arena" aria-labelledby="arena-title">
+  <div class="col">
+    <p class="label" data-reveal><b>05</b> / {t(neon.arena.title)}</p>
+    <h2 class="h2" id="arena-title" data-reveal style="--d:.05s">{t(neon.arena.title)}</h2>
+    <p class="text" data-reveal style="--d:.1s">{t(neon.arena.text)}</p>
+    <p class="moves" data-reveal style="--d:.14s">{t(neon.arena.hint)}</p>
+    <div class="cta" data-reveal style="--d:.18s">
+      <button type="button" class="btn solid" data-arena-open aria-label={t(neon.arena.label)}>{t(neon.arena.enter)}</button>
+      <button type="button" class="btn" data-board-open>{sentence(t(home.arcade.showBoard))}</button>
+    </div>
+    <p class="warn" data-arena-warn hidden>{t(neon.arena.noWebgl)}</p>
+  </div>
+</section>
+
+<!-- 対戦の画面 -->
+<div
+  class="arena"
+  data-arena
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label={t(neon.arena.label)}
+  tabindex="-1"
+  data-win={t(home.arcade.win)}
+  data-over={t(home.arcade.over)}
+  data-time={t(home.arcade.time)}
+  data-round={t(neon.arena.round)}
+  data-fight={t(neon.arena.fight)}
+  data-ko={t(neon.arena.ko)}
+  data-saving={t(home.arcade.saving)}
+  data-save={t(home.arcade.save)}
+  data-loading={t(home.arcade.loading)}
+  data-empty={t(home.arcade.empty)}
+  data-load-error={t(home.arcade.loadError)}
+  data-speed={t(neon.arena.speed)}
+  data-power={t(neon.arena.power)}
+  data-m-windmill={t(moves.windmill)}
+  data-m-flare={t(moves.flare)}
+  data-m-headspin={t(moves.headspin)}
+  data-m-freeze={t(moves.freeze)}
+  data-m-airflare={t(moves.airflare)}
+  data-m-airwindmill={t(moves.airwindmill)}
+>
+  <div class="hud">
+    <div class="pill you">
+      <span class="face" aria-hidden="true">{t(neon.arena.you)}</span>
+      <span class="pct" data-p-pct>0%</span>
+      <span class="stocks" data-p-stocks aria-label={t(home.arcade.lives)}></span>
+    </div>
+    <div class="meter" aria-hidden="true">
+      <p class="round" data-round-label></p>
+      <p class="score"><span data-score>000000</span> · <span data-clock>0:00.0</span></p>
+    </div>
+    <div class="pill foe">
+      <span class="stocks" data-c-stocks></span>
+      <span class="pct" data-c-pct>0%</span>
+      <span class="face" data-c-name aria-hidden="true">CPU</span>
+    </div>
+  </div>
+
+  <div class="callout you-call" data-call-you hidden role="status">
+    <small data-call-tag></small>
+    <strong data-call-name></strong>
+    <em data-call-dmg></em>
+  </div>
+  <div class="callout foe-call" data-call-foe hidden>
+    <small data-foe-tag></small>
+    <strong data-foe-name></strong>
+    <em data-foe-dmg></em>
+  </div>
+
+  <p class="banner" data-banner aria-live="polite"></p>
+
+  <button type="button" class="top-btn sound" data-sound aria-pressed="false" aria-label={t(home.arcade.sound)}>♪</button>
+  <button type="button" class="top-btn exit" data-exit aria-label={t(home.arcade.exit)}>✕</button>
+  <p class="keys">{t(home.arcade.controlsKeys)}</p>
+
+  <!-- タッチ端末：画面の操作ボタン -->
+  <div class="pad">
+    <div class="dir">
+      <button type="button" data-key="left" aria-label={t(neon.arena.left)}>◀</button>
+      <button type="button" data-key="right" aria-label={t(neon.arena.right)}>▶</button>
+    </div>
+    <div class="act">
+      <button type="button" data-key="down" aria-label={t(neon.arena.down)}>▼</button>
+      <button type="button" data-key="jump" aria-label={t(neon.arena.jump)}>▲</button>
+      <button type="button" data-key="light" class="b-light" aria-label={t(home.arcade.light)}>{t(neon.arena.speed)}</button>
+      <button type="button" data-key="heavy" class="b-heavy" aria-label={t(home.arcade.heavy)}>{t(neon.arena.power)}</button>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result" data-result hidden>
+    <strong data-result-title></strong>
+    <span data-result-score></span>
+    <form class="entry" data-entry hidden>
+      <label for="arena-name">{t(home.arcade.enterName)}</label>
+      <input id="arena-name" type="text" maxlength="12" autocomplete="nickname" autocapitalize="characters" spellcheck="false" data-name />
+      <p class="error" data-entry-error role="alert" hidden>{t(home.arcade.saveError)}</p>
+      <div class="row">
+        <button type="submit" data-save-btn>{t(home.arcade.save)}</button>
+        <button type="button" data-skip>{t(home.arcade.skip)}</button>
+      </div>
+    </form>
+    <div class="row" data-result-actions>
+      <button type="button" data-again>{t(home.arcade.again)}</button>
+      <button type="button" data-board-open>{t(home.arcade.showBoard)}</button>
+      <button type="button" data-result-exit>{t(home.arcade.exit)}</button>
+    </div>
+  </div>
+</div>
+
+<!-- ランキング（アリーナの外からも、結果の画面からも開ける） -->
+<div class="lb" data-board hidden role="dialog" aria-modal="true" aria-labelledby="arena-board-title">
+  <div class="lb-card">
+    <strong id="arena-board-title">{t(home.arcade.boardTitle)}</strong>
+    <p class="note" data-board-note role="status"></p>
+    <ol data-board-list></ol>
+    <button type="button" data-board-close>{t(home.arcade.close)}</button>
+  </div>
+</div>
+
+<script>
+  import { createEngine, type Engine, type InputKey, type MoveName } from '../../game/engine';
+  import { bridge, type ArenaHost } from '../../scene/bridge';
+  import { isMuted, play, setMuted, unlockAudio } from '../../game/sound';
+  import { cleanName, leaderboardEnabled, submitScore, topEntries, type Entry } from '../../lib/leaderboard';
+
+  const root = document.querySelector<HTMLElement>('[data-arena]');
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (root && board) {
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const d = root.dataset;
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-arena-open]')!;
+    const warn = document.querySelector<HTMLElement>('[data-arena-warn]')!;
+    const pPct = $('[data-p-pct]');
+    const cPct = $('[data-c-pct]');
+    const pStocks = $('[data-p-stocks]');
+    const cStocks = $('[data-c-stocks]');
+    const cName = $('[data-c-name]');
+    const roundLabel = $('[data-round-label]');
+    const scoreEl = $('[data-score]');
+    const clockEl = $('[data-clock]');
+    const banner = $('[data-banner]');
+    const result = $('[data-result]');
+    const resultTitle = $('[data-result-title]');
+    const resultScore = $('[data-result-score]');
+    const entryForm = $<HTMLFormElement>('[data-entry]');
+    const nameInput = $<HTMLInputElement>('[data-name]');
+    const saveBtn = $<HTMLButtonElement>('[data-save-btn]');
+    const entryError = $('[data-entry-error]');
+    const resultActions = $('[data-result-actions]');
+    const callYou = $('[data-call-you]');
+    const callFoe = $('[data-call-foe]');
+    const boardList = board.querySelector<HTMLElement>('[data-board-list]')!;
+    const boardNote = board.querySelector<HTMLElement>('[data-board-note]')!;
+
+    const pad = (n: number) => String(n).padStart(6, '0');
+    const fmtTime = (ms: number) => {
+      const s = Math.round(ms / 100) / 10;
+      const m = Math.floor(s / 60);
+      return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`;
+    };
+
+    let engine: Engine | null = null;
+    let running = false;
+    let pending: Entry | null = null;
+    let lastSaved: Entry | null = null;
+    let boardReturn: HTMLElement | null = null;
+    const timers: Record<string, number> = {};
+
+    // ---- 画面の表示 ----
+    const dots = (el: HTMLElement, n: number) => {
+      if (el.childElementCount !== Math.max(n, 0)) {
+        el.replaceChildren(...Array.from({ length: Math.max(n, 0) }, () => document.createElement('i')));
+      }
+    };
+    const setText = (el: HTMLElement, text: string) => {
+      if (el.textContent !== text) el.textContent = text;
+    };
+    function renderHud() {
+      if (!engine) return;
+      const v = engine.view;
+      setText(pPct, `${Math.floor(v.player.percent)}%`);
+      setText(cPct, `${Math.floor(v.cpu.percent)}%`);
+      pPct.classList.toggle('hot', v.player.percent > 100);
+      cPct.classList.toggle('hot', v.cpu.percent > 100);
+      dots(pStocks, v.player.stocks);
+      dots(cStocks, v.cpu.stocks);
+      setText(cName, v.roundName);
+      setText(roundLabel, `${d.round} ${Math.min(v.round, 3) + 1} · ${v.roundName}`);
+      setText(scoreEl, pad(v.score));
+      setText(clockEl, fmtTime((v.frame * 1000) / 60));
+      const text =
+        v.phase === 'intro' ? (v.phaseT < 50 ? `${d.round} ${v.round + 1}` : d.fight!) : v.phase === 'clear' ? d.ko! : '';
+      setText(banner, text);
+      banner.dataset.on = text ? '' : undefined;
+      if (!text) delete banner.dataset.on;
+    }
+
+    const showCall = (el: HTMLElement, tag: string, name: string, dmg: number, key: string) => {
+      el.querySelector('small')!.textContent = tag;
+      el.querySelector('strong')!.textContent = name;
+      el.querySelector('em')!.textContent = String(dmg);
+      el.hidden = false;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+      window.clearTimeout(timers[key]);
+      timers[key] = window.setTimeout(() => (el.hidden = true), 1400);
+    };
+    const moveLabel = (m: MoveName) => d[`m${m[0].toUpperCase()}${m.slice(1)}`] ?? m.toUpperCase();
+    const heavy = (m: MoveName) => m === 'flare' || m === 'freeze' || m === 'airwindmill';
+
+    function onEnd(kind: 'won' | 'over', score: number, timeMs: number) {
+      resultTitle.textContent = kind === 'won' ? d.win! : d.over!;
+      resultScore.textContent =
+        kind === 'won' ? `SCORE ${pad(score)} · ${d.time} ${fmtTime(timeMs)}` : `SCORE ${pad(score)}`;
+      result.hidden = false;
+      if (kind === 'won' && leaderboardEnabled()) {
+        pending = { name: '', score, timeMs };
+        entryForm.hidden = false;
+        resultActions.hidden = true;
+        entryError.hidden = true;
+        saveBtn.disabled = false;
+        saveBtn.textContent = d.save!;
+        try {
+          nameInput.value = localStorage.getItem('arcade-name') ?? '';
+        } catch {
+          nameInput.value = '';
+        }
+        nameInput.focus();
+        nameInput.select();
+      } else {
+        root!.querySelector<HTMLElement>('[data-again]')?.focus();
+      }
+    }
+
+    const host: ArenaHost = {
+      get engine() {
+        return engine!;
+      },
+      tick() {
+        if (!running || document.hidden || !engine) return;
+        engine.step();
+        renderHud();
+      },
+    };
+
+    function reset() {
+      result.hidden = true;
+      entryForm.hidden = true;
+      resultActions.hidden = false;
+      callYou.hidden = true;
+      callFoe.hidden = true;
+      pending = null;
+      engine!.reset();
+      renderHud();
+    }
+
+    function enter() {
+      if (!bridge.ready) {
+        warn.hidden = false;
+        return;
+      }
+      unlockAudio();
+      engine ??= createEngine({
+        onSound: play,
+        onFx: (fx) => bridge.fx(fx),
+        onHud: renderHud,
+        onMove: (move, dmg, byPlayer) =>
+          showCall(byPlayer ? callYou : callFoe, heavy(move) ? d.power! : d.speed!, moveLabel(move), dmg, byPlayer ? 'you' : 'foe'),
+        onEnd,
+      });
+      reset();
+      document.documentElement.setAttribute('data-in-arena', '');
+      root!.hidden = false;
+      running = true;
+      bridge.enter(host);
+      root!.focus({ preventScroll: true });
+    }
+
+    function exit() {
+      running = false;
+      ALL.forEach((k) => engine?.setInput(k, false));
+      bridge.exit();
+      root!.hidden = true;
+      document.documentElement.removeAttribute('data-in-arena');
+      openBtn.focus({ preventScroll: true });
+    }
+
+    openBtn.addEventListener('click', enter);
+    $('[data-exit]').addEventListener('click', exit);
+    $('[data-result-exit]').addEventListener('click', exit);
+    $('[data-again]').addEventListener('click', reset);
+    const soundBtn = $('[data-sound]');
+    const showSound = () => {
+      soundBtn.classList.toggle('off', isMuted());
+      soundBtn.setAttribute('aria-pressed', String(!isMuted()));
+    };
+    showSound();
+    soundBtn.addEventListener('click', () => {
+      setMuted(!isMuted());
+      showSound();
+    });
+
+    // ---- キーボード ----
+    const KEYS: Record<string, InputKey> = {
+      ArrowLeft: 'left', a: 'left', A: 'left',
+      ArrowRight: 'right', d: 'right', D: 'right',
+      ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump',
+      ArrowDown: 'down', s: 'down', S: 'down',
+      j: 'light', J: 'light', z: 'light', Z: 'light',
+      k: 'heavy', K: 'heavy', x: 'heavy', X: 'heavy',
+    };
+    const ALL: InputKey[] = ['left', 'right', 'jump', 'down', 'light', 'heavy'];
+    const onKey = (down: boolean) => (e: KeyboardEvent) => {
+      if (!board.hidden) {
+        if (e.key === 'Escape' && down) closeBoard();
+        return;
+      }
+      if (!running || e.target instanceof HTMLInputElement) return;
+      if (e.key === 'Escape' && down) {
+        exit();
+        return;
+      }
+      const key = KEYS[e.key];
+      if (!key) return;
+      e.preventDefault();
+      engine?.setInput(key, down);
+    };
+    window.addEventListener('keydown', onKey(true));
+    window.addEventListener('keyup', onKey(false));
+    window.addEventListener('blur', () => ALL.forEach((k) => engine?.setInput(k, false)));
+
+    // ---- 画面のボタン（押している間だけ入力） ----
+    root.querySelectorAll<HTMLElement>('[data-key]').forEach((btn) => {
+      const key = btn.dataset.key as InputKey;
+      const set = (down: boolean) => (e: Event) => {
+        e.preventDefault();
+        btn.classList.toggle('pressed', down);
+        engine?.setInput(key, down);
+      };
+      btn.addEventListener('pointerdown', set(true));
+      btn.addEventListener('pointerup', set(false));
+      btn.addEventListener('pointercancel', set(false));
+      btn.addEventListener('pointerleave', set(false));
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+
+    // ---- ランキング ----
+    const renderBoard = (rows: Entry[]) => {
+      boardList.replaceChildren();
+      const mine = lastSaved ? rows.findIndex((r) => r.name === lastSaved!.name && r.score === lastSaved!.score && r.timeMs === lastSaved!.timeMs) : -1;
+      rows.forEach((r, i) => {
+        const li = document.createElement('li');
+        if (i === mine) li.className = 'me';
+        [String(i + 1), r.name, pad(r.score), fmtTime(r.timeMs)].forEach((text, c) => {
+          const span = document.createElement('span');
+          span.textContent = text;
+          span.className = ['rank', 'who', 'pts', 'clock'][c];
+          li.append(span);
+        });
+        boardList.append(li);
+      });
+    };
+    async function openBoard(from: HTMLElement | null) {
+      boardReturn = from;
+      board!.hidden = false;
+      boardList.replaceChildren();
+      boardNote.textContent = d.loading!;
+      board!.querySelector<HTMLElement>('[data-board-close]')?.focus();
+      try {
+        const rows = await topEntries(10);
+        if (board!.hidden) return;
+        boardNote.textContent = rows.length ? '' : d.empty!;
+        renderBoard(rows);
+      } catch {
+        if (!board!.hidden) boardNote.textContent = d.loadError!;
+      }
+    }
+    function closeBoard() {
+      board!.hidden = true;
+      boardReturn?.focus({ preventScroll: true });
+    }
+    document.querySelectorAll<HTMLElement>('[data-board-open]').forEach((b) =>
+      b.addEventListener('click', () => void openBoard(b)),
+    );
+    board.querySelector('[data-board-close]')?.addEventListener('click', closeBoard);
+
+    const finishEntry = () => {
+      entryForm.hidden = true;
+      resultActions.hidden = false;
+      root.querySelector<HTMLElement>('[data-again]')?.focus();
+    };
+    entryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = cleanName(nameInput.value);
+      if (!pending || !name) {
+        nameInput.focus();
+        return;
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = d.saving!;
+      entryError.hidden = true;
+      try {
+        await submitScore({ ...pending, name });
+        lastSaved = { ...pending, name };
+        pending = null;
+        try {
+          localStorage.setItem('arcade-name', name);
+        } catch {}
+        finishEntry();
+        void openBoard(root.querySelector<HTMLElement>('[data-again]'));
+      } catch {
+        entryError.hidden = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = d.save!;
+      }
+    });
+    root.querySelector('[data-skip]')?.addEventListener('click', () => {
+      pending = null;
+      finishEntry();
+    });
+
+    // 画面が隠れたら、エンジンは止まる（tick が何もしない）。ページを離れるとき
+    window.addEventListener('pagehide', () => {
+      if (running) exit();
+    });
+  }
+</script>
+
+<style is:global>
+  /* ---------- 対戦の画面：サイトと同じ書体・色。暗い面に、細い線 ---------- */
+  .arena,
+  .lb {
+    visibility: visible;
+  }
+  .arena {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    color: var(--fg);
+    font-family: var(--body);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .arena[hidden],
+  .arena [hidden],
+  .lb[hidden] {
+    display: none !important;
+  }
+  .arena .hud {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(16 * var(--u));
+    padding: calc(20 * var(--u)) var(--pad);
+    background: linear-gradient(180deg, rgba(19, 18, 18, 0.85), rgba(19, 18, 18, 0));
+  }
+  .arena .pill {
+    display: flex;
+    align-items: baseline;
+    gap: calc(14 * var(--u));
+  }
+  .arena .face {
+    color: var(--muted);
+    font: 400 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .arena .pct {
+    font: 600 calc(44 * var(--u)) var(--display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .arena .pct {
+        font: 600 calc(28 * var(--u)) var(--display);
+    }
+}
+  .arena .pct.hot {
+    color: var(--accent);
+  }
+  .arena .stocks {
+    display: flex;
+    gap: calc(6 * var(--u));
+  }
+  .arena .stocks i {
+    width: calc(9 * var(--u));
+    height: calc(9 * var(--u));
+    border: 1px solid var(--fg);
+    border-radius: 50%;
+    background: var(--fg);
+  }
+  .arena .meter {
+    text-align: center;
+  }
+  .arena .round,
+  .arena .score {
+    color: var(--muted);
+    font: 400 calc(12 * var(--u))/1.6 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .arena .score {
+    color: var(--fg);
+  }
+  .arena .callout {
+    position: absolute;
+    top: calc(96 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: calc(10 * var(--u)) calc(16 * var(--u));
+    border-left: 2px solid var(--accent);
+    background: rgba(19, 18, 18, 0.82);
+  }
+  .arena .you-call {
+    left: var(--pad);
+  }
+  .arena .foe-call {
+    right: var(--pad);
+    border-left: 0;
+    border-right: 2px solid var(--fg);
+    text-align: right;
+  }
+  .arena .callout small {
+    color: var(--muted);
+    font: 400 calc(11 * var(--u)) var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .arena .callout strong {
+    font: 600 calc(18 * var(--u)) var(--display);
+    letter-spacing: -0.01em;
+  }
+  .arena .callout em {
+    color: var(--accent);
+    font: 500 calc(14 * var(--u)) var(--mono);
+    font-style: normal;
+  }
+  .arena .callout.pop {
+    animation: arena-pop 0.3s var(--ease);
+  }
+  @keyframes arena-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .arena .banner {
+    position: absolute;
+    inset: 38% 0 auto 0;
+    text-align: center;
+    font: 600 calc(128 * var(--u)) var(--display);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .arena .banner {
+        font: 600 calc(48 * var(--u)) var(--display);
+    }
+}
+  .arena .banner[data-on] {
+    opacity: 1;
+    animation: arena-pop 0.4s var(--ease);
+  }
+  .arena .top-btn {
+    position: absolute;
+    top: calc(64 * var(--u));
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    border: 1px solid var(--hair-2);
+    border-radius: 50%;
+    background: rgba(19, 18, 18, 0.7);
+    font-size: calc(14 * var(--u));
+  }
+  .arena .top-btn:hover {
+    border-color: var(--fg);
+  }
+  .arena .sound {
+    right: calc(var(--pad) + calc(52 * var(--u)));
+  }
+  .arena .exit {
+    right: var(--pad);
+  }
+  .arena .sound.off {
+    color: var(--faint);
+    text-decoration: line-through;
+  }
+  .arena .keys {
+    position: absolute;
+    inset: auto 0 calc(18 * var(--u)) 0;
+    text-align: center;
+    color: var(--faint);
+    font: 400 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.06em;
+  }
+  .arena .pad {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .arena .keys {
+      display: none;
+    }
+    .arena .pad {
+      position: absolute;
+      inset: auto 0 calc(20 * var(--u)) 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 var(--pad);
+    }
+  }
+  .arena .pad .dir,
+  .arena .pad .act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(10 * var(--u));
+  }
+  .arena .pad .act {
+    max-width: calc(190 * var(--u));
+    justify-content: flex-end;
+  }
+  .arena .pad button {
+    min-width: calc(58 * var(--u));
+    height: calc(58 * var(--u));
+    padding: 0 calc(14 * var(--u));
+    border: 1px solid var(--hair-2);
+    border-radius: 999px;
+    background: rgba(19, 18, 18, 0.72);
+    font: 500 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .arena .pad button.pressed {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .arena .result {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(16 * var(--u));
+    padding: var(--pad);
+    background: rgba(19, 18, 18, 0.88);
+    text-align: center;
+  }
+  .arena .result > strong {
+    font: 600 calc(96 * var(--u)) var(--display);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  @media (max-width: 760px) {
+    .arena .result > strong {
+        font: 600 calc(40 * var(--u)) var(--display);
+    }
+}
+  .arena .result > span {
+    color: var(--muted);
+    font: 400 calc(13 * var(--u)) var(--mono);
+    letter-spacing: 0.06em;
+  }
+  .arena .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(12 * var(--u));
+    margin-top: calc(12 * var(--u));
+  }
+  .arena .row button,
+  .lb-card button {
+    padding: calc(12 * var(--u)) calc(22 * var(--u));
+    border: 1px solid var(--hair-2);
+    border-radius: 999px;
+    font: 500 calc(14 * var(--u)) var(--body);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .arena .row button:hover,
+  .lb-card button:hover {
+    border-color: var(--fg);
+  }
+  .arena .row button[type='submit'],
+  .arena .row button[data-again] {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .arena .entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(10 * var(--u));
+  }
+  .arena .entry label {
+    color: var(--muted);
+    font: 400 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.08em;
+  }
+  .arena .entry input {
+    width: 14em;
+    padding: calc(12 * var(--u)) calc(4 * var(--u));
+    border: 0;
+    border-bottom: 1px solid var(--hair-2);
+    background: none;
+    color: var(--fg);
+    font: 600 calc(24 * var(--u)) var(--display);
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .arena .entry input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .arena .error {
+    color: var(--accent);
+    font-size: calc(14 * var(--u));
+  }
+
+  /* ランキング */
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pad);
+    background: rgba(19, 18, 18, 0.9);
+  }
+  .lb-card {
+    width: min(100%, calc(448 * var(--u)));
+    max-height: 90svh;
+    overflow: auto;
+    padding: calc(32 * var(--u));
+    border: 1px solid var(--hair-2);
+    background: var(--bg-2);
+  }
+  .lb-card > strong {
+    font: 600 calc(28 * var(--u)) var(--display);
+    letter-spacing: -0.03em;
+  }
+  .lb-card .note {
+    min-height: 1.5em;
+    margin-top: calc(8 * var(--u));
+    color: var(--muted);
+    font-size: calc(14 * var(--u));
+  }
+  .lb-card ol {
+    margin: calc(12 * var(--u)) 0 calc(24 * var(--u));
+  }
+  .lb-card li {
+    display: grid;
+    grid-template-columns: 2.2em 1fr auto auto;
+    gap: calc(14 * var(--u));
+    padding: calc(11 * var(--u)) 0;
+    border-top: 1px solid var(--hair);
+    font: 400 calc(13 * var(--u)) var(--mono);
+  }
+  .lb-card li.me {
+    color: var(--accent);
+  }
+  .lb-card li .rank {
+    color: var(--faint);
+  }
+  .lb-card li .who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-card li .clock {
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .arena .callout {
+      top: calc(84 * var(--u));
+    }
+    .arena .meter {
+      display: none;
+    }
+  }
+</style>

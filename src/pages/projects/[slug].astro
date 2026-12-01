@@ -1,5 +1,5 @@
 ---
-import NeonProjectView from '../../views/NeonProjectView.astro';
+import ProjectView from '../../views/ProjectView.astro';
 import { albums } from '../../data/albums';
 
 export function getStaticPaths() {
@@ -10,4 +10,4 @@ export function getStaticPaths() {
 const { track } = Astro.props;
 ---
 
-<NeonProjectView track={track} />
+<ProjectView track={track} />

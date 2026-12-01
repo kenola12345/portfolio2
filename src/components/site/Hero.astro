@@ -1,0 +1,41 @@
+---
+/**
+ * ヒーロー：名前・肩書き・開発への向き合い方の一文・2 つのボタン。右側の 3D のダンサーが主役になるよう、文字は左下に置く。
+ */
+import { artist } from '../../data/artist';
+import { home } from '../../data/home';
+import { neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const [first, ...rest] = t(artist.name).split(' ');
+---
+
+<section class="hero" id="home" data-scene="hero">
+  <p class="label top" data-reveal><b>●</b> {t(neon.hero.location)}</p>
+  <h1>
+    <span>{first}</span>
+    <span>{rest.join(' ')}</span>
+  </h1>
+  <div class="foot">
+    <div class="intro">
+      <p class="role" data-reveal>
+        {
+          t(neon.hero.role)
+            .split(' / ')
+            .map((part, i) => (
+              <>
+                {i > 0 && <i>/</i>}
+                {part}
+              </>
+            ))
+        }
+      </p>
+      <p class="line" data-reveal style="--d:.08s">{t(home.intro)}</p>
+    </div>
+    <div class="actions" data-reveal style="--d:.16s">
+      <a class="btn solid" href="#projects">{t(neon.hero.projects)}</a>
+      <a class="btn" href="#contact">{t(neon.nav.contact)}</a>
+    </div>
+  </div>
+</section>

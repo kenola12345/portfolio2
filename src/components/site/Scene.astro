@@ -1,0 +1,17 @@
+---
+/**
+ * 画面の後ろに固定する 3D の舞台。ページ全体で 1 つだけ作り、スクロールで状態（カメラ・ダンサーの位置と技）だけを変える。
+ * WebGL が使えないときは、背景の絵（CSS）だけになる。
+ */
+---
+
+<div class="stage" aria-hidden="true">
+  <canvas data-stage-canvas></canvas>
+</div>
+
+<script>
+  import { startScene } from '../../scene';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  if (canvas) startScene(canvas);
+</script>

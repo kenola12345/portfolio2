@@ -1,0 +1,78 @@
+---
+/**
+ * 経歴：右側に、会社ごとの行を、時間の新しい順に並べる。内容は albums.ts の Work（職歴・学歴）をそのまま使う。
+ */
+import { albums } from '../../data/albums';
+import { neon } from '../../data/neon';
+import { useT } from '../../lib/i18n';
+
+const t = useT(Astro.url);
+const work = albums.find((a) => a.slug === 'work')!;
+const jobs = work.tracks.filter((track) => (track.disc ?? 1) === 1);
+const schools = work.tracks.filter((track) => track.disc === 2);
+
+/** 「役職 · 会社」を分ける。「 · 」がなければ全部を役職にする */
+const split = (title: string) => {
+  const i = title.indexOf(' · ');
+  return i < 0 ? { role: title, company: '' } : { role: title.slice(0, i), company: title.slice(i + 3) };
+};
+---
+
+<section class="exp" id="experience" data-scene="experience" aria-labelledby="exp-title">
+  <div class="head">
+    <p class="label" data-reveal><b>02</b> / {t(neon.nav.experience)}</p>
+    <h2 class="h2" id="exp-title" data-reveal style="--d:.05s">{t(work.title)}</h2>
+  </div>
+
+  <ol class="list">
+    {
+      jobs.map((job, i) => {
+        const { role, company } = split(t(job.title));
+        return (
+          <li class="job" data-reveal>
+            <header>
+              <h3>{company || role}</h3>
+              {job.meta && <p class="when">{t(job.meta)}</p>}
+            </header>
+            {company && <p class="role">{role}</p>}
+            {job.description && <p class="desc">{t(job.description)}</p>}
+            {job.tags && (
+              <ul class="tags" aria-label="Technologies">
+                {job.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            )}
+            {job.bullets && (
+              <details open={i === 0}>
+                <summary>{t(neon.experience.details)}</summary>
+                <ul class="bullets">
+                  {job.bullets.map((b) => (
+                    <li>{t(b)}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <div class="edu" data-reveal>
+    <h3>{t(neon.experience.education)}</h3>
+    <ul>
+      {
+        schools.map((s) => (
+          <li>
+            <header>
+              <h4>{t(s.title)}</h4>
+              {s.meta && <p class="when">{t(s.meta)}</p>}
+            </header>
+            {s.description && <p class="desc">{t(s.description)}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

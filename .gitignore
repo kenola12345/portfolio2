@@ -19,3 +19,13 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# clip picker 用の元データ（12MB・コミットしない）
+public/models/dev/
+
+# ゲーム「B-Boy」から取り出した動きのデータ（再配布しない）。scripts/build-physix.mjs と scripts/build-move-library.mjs で手元で作る
+public/models/physix.glb
+public/models/physix-routes.json
+public/models/physix-chains.json
+docs/MOVES.md
+docs/move-library.json

@@ -29,6 +29,7 @@ export const neon = {
     eyebrow: { en: '01 / About', ja: '01 / 紹介' },
     title: { en: 'About', ja: '紹介' },
     full: { en: 'Full story', ja: '詳しい自己紹介' },
+    photoAlt: { en: 'Kentaro Oshimoto smiling at a restaurant table', ja: 'レストランのテーブルで笑顔の押本健太郎' },
   },
   experience: {
     eyebrow: { en: '02 / Experience', ja: '02 / 経歴' },

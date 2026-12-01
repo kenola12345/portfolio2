@@ -1,23 +1,28 @@
 ---
 /**
- * ホーム（SIDE B デザイン）。ナビ → ヒーロー（3D ターンテーブル）→ 代表的な制作実績 → 自己紹介 → 連絡先 の順に、
- * それぞれ components/home/ のコンポーネントを並べるだけ。文言は data/home.ts と、プロフィール・アルバムのデータから来る。
+ * ホーム：背景に常駐する 3D の舞台の上に、ナビ → ヒーロー → 自己紹介 → 経歴 → 制作実績 → スキル → アリーナ → 連絡先 を重ねる。
+ * 文言は data/ のもの（プロフィール・経歴・制作実績）をそのまま使う。
  */
-import SideBLayout from '../layouts/SideBLayout.astro';
-import SiteNav from '../components/home/SiteNav.astro';
-import Hero from '../components/home/Hero.astro';
-import FeaturedReleases from '../components/home/FeaturedReleases.astro';
-import AboutSection from '../components/home/AboutSection.astro';
-import ContactFooter from '../components/home/ContactFooter.astro';
-import { pageNavLinks } from '../lib/navLinks';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Nav from '../components/site/Nav.astro';
+import Hero from '../components/site/Hero.astro';
+import About from '../components/site/About.astro';
+import Experience from '../components/site/Experience.astro';
+import Projects from '../components/site/Projects.astro';
+import Skills from '../components/site/Skills.astro';
+import Arena from '../components/site/Arena.astro';
+import Contact from '../components/site/Contact.astro';
 ---
 
-<SideBLayout>
-  <main>
-    <SiteNav links={pageNavLinks(Astro.url)} />
+<SiteLayout>
+  <Nav />
+  <main id="main">
     <Hero />
-    <FeaturedReleases />
-    <AboutSection />
+    <About />
+    <Experience />
+    <Projects />
+    <Skills />
+    <Arena />
   </main>
-  <ContactFooter />
-</SideBLayout>
+  <Contact />
+</SiteLayout>
