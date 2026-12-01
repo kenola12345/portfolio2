@@ -104,6 +104,12 @@ export function startScene(canvas: HTMLCanvasElement) {
     const k = raw * raw * (3 - 2 * raw);
     targetCam.lerpVectors(a.state.cam, b.state.cam, k);
     targetLook.lerpVectors(a.state.look, b.state.look, k);
+    // 横長の画面では、画面の「幅」に合わせて（基準 1440×900 = 縦横比 1.6）、カメラの距離を変える：幅が広いほど近づく。
+    // こうすると、見える世界の横幅が一定になり、ダンサーの大きさは画面の幅に比例して、左右の位置も、画面の中で同じになる（切れない）
+    if (states === wideStates) {
+      const dz = THREE.MathUtils.clamp(1.6 / (window.innerWidth / window.innerHeight), 0.6, 1.5);
+      targetCam.z *= dz;
+    }
     danceXTarget = THREE.MathUtils.lerp(a.state.x, b.state.x, k);
     // 見せる技は、近いほうのセクションのもの
     targetMove = (k < 0.5 ? a : b).state.move;
