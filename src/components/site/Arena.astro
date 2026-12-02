@@ -573,7 +573,9 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
         boardList.replaceChildren();
         boardNote.textContent = d.loading!;
       }
-      board!.querySelector<HTMLElement>('[data-board-close]')?.focus();
+      // 閉じるボタンへ移すとき、スクロールさせない（カードが下まで動いて、「TOP 10」が切れないように）。開いたときは、いちばん上から
+      if (wasHidden) board!.querySelector<HTMLElement>('.lb-card')?.scrollTo(0, 0);
+      board!.querySelector<HTMLElement>('[data-board-close]')?.focus({ preventScroll: true });
       try {
         const rows = await topEntries(lv, 10);
         if (board!.hidden || boardLevel !== lv) return;
@@ -591,6 +593,10 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       b.addEventListener('click', () => void openBoard(b)),
     );
     board.querySelector('[data-board-close]')?.addEventListener('click', closeBoard);
+    // 枠の外（暗い背景）をクリックしても閉じる。カードの中のクリックは、そのまま
+    board.addEventListener('click', (e) => {
+      if (e.target === board) closeBoard();
+    });
     tabs.forEach((b) => b.addEventListener('click', () => void openBoard(null, b.dataset.boardTab as Level)));
 
     const finishEntry = () => {
