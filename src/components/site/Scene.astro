@@ -9,8 +9,52 @@
   <canvas data-stage-canvas></canvas>
 </div>
 
+<noscript><style>.boot{display:none}</style></noscript>
+<div class="boot" data-boot role="status" aria-live="polite">
+  <p class="boot__label">Loading</p>
+  <div class="boot__track"><span class="boot__bar" data-boot-bar></span></div>
+  <p class="boot__pct" data-boot-pct>0%</p>
+  <div class="boot__dancer" aria-hidden="true">
+    <div class="bd__body">
+      <i class="bd__arm bd__arm--l"></i>
+      <i class="bd__arm bd__arm--r"></i>
+      <i class="bd__torso"></i>
+      <i class="bd__head"></i>
+      <i class="bd__leg bd__leg--l"></i>
+      <i class="bd__leg bd__leg--r"></i>
+    </div>
+    <span class="bd__shadow"></span>
+  </div>
+</div>
+
 <script>
   import { startScene } from '../../scene';
+  import { loadDancer, loadFraction, onLoadProgress } from '../../scene/dancer';
+
+  // 読み込み画面：ダンサー（モデル＋動き）が読めたら、消える。読み込みに失敗しても、消える（背景だけで、サイトは使える）
+  const boot = document.querySelector<HTMLElement>('[data-boot]');
+  const bar = document.querySelector<HTMLElement>('[data-boot-bar]');
+  const pct = document.querySelector<HTMLElement>('[data-boot-pct]');
+  let shown = 0;
+  const paint = () => {
+    const v = Math.max(shown, loadFraction());
+    shown = v;
+    if (bar) bar.style.transform = `scaleX(${v})`;
+    if (pct) pct.textContent = `${Math.round(v * 100)}%`;
+  };
+  const done = () => {
+    shown = 1;
+    paint();
+    window.setTimeout(() => {
+      boot?.classList.add('is-done');
+      window.setTimeout(() => boot?.remove(), 700);
+    }, 250);
+  };
+  if (boot) {
+    onLoadProgress(paint);
+    loadDancer('hero').then(done, done);
+    window.setTimeout(done, 15000); // 遅すぎても、ずっとは塞がない
+  }
 
   const canvas = document.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
   if (canvas) startScene(canvas);
