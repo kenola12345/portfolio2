@@ -1,0 +1,154 @@
+---
+/**
+ * CV：履歴書をそのままサイト内で読めるページ。紙のような白い面に、左に見出し・右に中身。
+ * 英語と日本語は、右上のスイッチで入れ替わる（URL は /cv と /ja/cv）。印刷とダウンロードもできる。
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { cv } from '../data/cv';
+import { alternatePath, getLang, localePath, useT } from '../lib/i18n';
+import '../styles/cv.css';
+
+const t = useT(Astro.url);
+const lang = getLang(Astro.url);
+const alt = alternatePath(Astro.url);
+const H = {
+  summary: { en: 'Profile', ja: '職務要約' },
+  experience: { en: 'Experience', ja: '職務経歴' },
+  skills: { en: 'Skills', ja: '活かせる技術' },
+  projects: { en: 'Projects', ja: '制作物' },
+  strengths: { en: 'Strengths', ja: '自己PR' },
+  education: { en: 'Education', ja: '学歴' },
+  languages: { en: 'Languages', ja: '語学' },
+  print: { en: 'Print', ja: '印刷' },
+  pdf: { en: 'Download PDF', ja: 'PDF をダウンロード' },
+  home: { en: 'Back to site', ja: 'サイトへ戻る' },
+  toggle: { en: 'Language', ja: '言語' },
+};
+const title = `${t(cv.name)} — CV`;
+---
+
+<SiteLayout title={title} description={t(cv.summary).slice(0, 150)} bare>
+  <div class="cv-page">
+    <header class="cv-bar">
+      <a class="cv-home" href={localePath('/', lang)}>← {t(H.home)}</a>
+      <div class="cv-actions">
+        <div class="cv-lang" role="group" aria-label={t(H.toggle)}>
+          <a href={lang === 'en' ? undefined : alt.href} aria-current={lang === 'en' ? 'true' : undefined} lang="en" hreflang="en">EN</a>
+          <a href={lang === 'ja' ? undefined : alt.href} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja" hreflang="ja">日本語</a>
+        </div>
+        <button type="button" class="cv-btn" data-print>{t(H.print)}</button>
+        <a class="cv-btn solid" href={t(cv.pdf)} download>{t(H.pdf)}</a>
+      </div>
+    </header>
+
+    <main id="main" class="cv-sheet">
+      <div class="cv-head">
+        <div>
+          <h1>{t(cv.name)}</h1>
+          <p class="cv-title">{t(cv.title)}</p>
+        </div>
+        <ul class="cv-contact">
+          {
+            cv.contact.map((c) => (
+              <li>{c.href ? <a href={c.href}>{t(c.label)}</a> : t(c.label)}</li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <section class="cv-sec">
+        <h2>{t(H.summary)}</h2>
+        <div class="cv-body"><p>{t(cv.summary)}</p></div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.experience)}</h2>
+        <div class="cv-body">
+          {
+            cv.experience.map((r) => (
+              <article class="cv-role">
+                <header>
+                  <h3>
+                    <b>{r.org}</b> <span>· {t(r.role)}</span>
+                  </h3>
+                  <p class="cv-period">{t(r.period)}</p>
+                </header>
+                {r.note && <p class="cv-note">{t(r.note)}</p>}
+                {r.bullets.length > 0 && (
+                  <ul>
+                    {r.bullets.map((b) => (
+                      <li>{t(b)}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.skills)}</h2>
+        <div class="cv-body">
+          <dl class="cv-skills">
+            {
+              cv.skills.map((s) => (
+                <>
+                  <dt>{t(s.label)}</dt>
+                  <dd>{s.items}</dd>
+                </>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.projects)}</h2>
+        <div class="cv-body">
+          {
+            cv.projects.map((p) => (
+              <article class="cv-role">
+                <h3>
+                  <b>{t(p.name)}</b> <span class="cv-stack">{p.stack}</span>
+                </h3>
+                <p>{t(p.text)}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.strengths)}</h2>
+        <div class="cv-body"><p class="cv-quote">{t(cv.strengths)}</p></div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.education)}</h2>
+        <div class="cv-body">
+          {
+            cv.education.map((e) => (
+              <article class="cv-role">
+                <header>
+                  <h3><b>{t(e.name)}</b></h3>
+                  <p class="cv-period">{e.period}</p>
+                </header>
+                <p>{t(e.text)}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{t(H.languages)}</h2>
+        <div class="cv-body"><p>{t(cv.languages)}</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  </script>
+</SiteLayout>

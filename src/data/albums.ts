@@ -19,6 +19,7 @@ export const albums: Album[] = [
     tracks: [
       {
         slug: 'oshimoto-net',
+        summary: { en: 'Portfolio site for a professional photographer.', ja: 'プロカメラマンのポートフォリオサイト。' },
         title: { en: 'oshimoto.net', ja: 'oshimoto.net' },
         // TODO(owner): 公開年。説明と使用技術は履歴書と制作したサイトの構成をもとにしたもの
         tags: ['Astro', 'React', 'Tailwind CSS', 'GSAP'],
@@ -38,6 +39,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'seta-tei',
+        summary: { en: 'Website for a French restaurant in Hayama.', ja: '葉山のフレンチレストランの公式サイト。' },
         title: { en: 'seta-tei.jp', ja: 'seta-tei.jp' },
         // TODO(owner): 公開年。説明と使用技術は履歴書をもとにしたもの
         tags: ['React', 'Tailwind CSS', 'Firebase'],
@@ -57,6 +59,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'ecommerce-site',
+        summary: { en: 'E-commerce site: product pages and cart API.', ja: 'EC サイト：商品詳細ページとカート API。' },
         title: { en: 'E-commerce site', ja: 'EC サイト' },
         // 守秘のため、店名・スクリーンショット・リンクは載せない
         tags: ['React', 'Node.js', 'PostgreSQL', 'Prisma'],
@@ -68,6 +71,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'real-estate-brand-site',
+        summary: { en: 'Brand site for a major developer’s housing brand.', ja: '大手デベロッパーの住宅ブランドサイト。' },
         title: { en: 'Real estate brand site', ja: '不動産ブランドサイト' },
         // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
         tags: ['Next.js','TypeScript','React Three Fiber','GSAP','Framer Motion','Jest'],
@@ -79,6 +83,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'resort-hotel-site',
+        summary: { en: 'Multilingual website for a resort hotel.', ja: 'リゾートホテルの多言語公式サイト。' },
         title: { en: 'Resort hotel site', ja: 'リゾートホテル公式サイト' },
         // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
         tags: ['Astro','TypeScript','Tailwind CSS','GitHub Actions','reCAPTCHA'],
@@ -90,6 +95,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'housing-gallery-site',
+        summary: { en: 'Site for a housing gallery in Tokyo.', ja: '東京の住まいのギャラリーのサイト。' },
         title: { en: 'Housing gallery site', ja: '住まいのギャラリーサイト' },
         // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
         tags: ['Astro','Swiper','Panzoom','Vitest'],
@@ -101,6 +107,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'luxury-rental-site',
+        summary: { en: 'Brand site for luxury rental residences.', ja: '高級賃貸レジデンスのブランドサイト。' },
         title: { en: 'Luxury rental residence site', ja: '高級賃貸レジデンスのブランドサイト' },
         // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
         tags: ['EJS','SCSS','Barba.js','Google Maps'],
@@ -133,6 +140,7 @@ export const albums: Album[] = [
     tracks: [
       {
         slug: 'axr',
+        summary: { en: 'Learning backend engineering in an AI-driven team.', ja: 'AI を活用するチームで、バックエンドを学び実践中。' },
         title: { en: 'Full Stack Engineer · AXR', ja: 'フルスタックエンジニア · AXR' },
         meta: { en: 'Nov 2026 — Present', ja: '2026年11月 — 現在' },
         tags: ['Node.js', 'REST API', 'SQL', 'Docker', 'Claude Code'],
@@ -165,6 +173,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'holon',
+        summary: { en: '10+ client web apps at a web agency.', ja: 'Web 制作会社で、10 件以上のクライアント案件を担当。' },
         title: { en: 'Frontend Developer · Holon Inc.', ja: 'フロントエンドデベロッパー · Holon Inc.' },
         meta: { en: 'Jun 2023 — Oct 2026', ja: '2023年6月 — 2026年10月' },
         tags: ['Next.js', 'Astro', 'TypeScript', 'React Three Fiber', 'GSAP', 'Tailwind CSS', 'Playwright'],
@@ -201,6 +210,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'freelance',
+        summary: { en: 'E-commerce site and a restaurant website.', ja: 'EC サイトとレストラン公式サイトの開発。' },
         title: { en: 'Freelance Web Engineer', ja: 'フリーランス（Web エンジニア）' },
         meta: { en: 'Jan 2023 — May 2023', ja: '2023年1月 — 2023年5月' },
         tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Firebase'],
@@ -221,6 +231,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'digital-hearts',
+        summary: { en: 'Game and trading card game linguistic testing.', ja: 'ゲーム・カードゲームの言語テスト。' },
         title: { en: 'Linguistic Game Tester · DIGITAL Hearts Holdings', ja: 'ゲーム言語テスター · DIGITAL Hearts Holdings' },
         meta: { en: 'Jan 2021 — Apr 2023', ja: '2021年1月 — 2023年4月' },
         description: {
@@ -244,6 +255,7 @@ export const albums: Album[] = [
       },
       {
         slug: 'willworks',
+        summary: { en: 'HR internship in Tokyo.', ja: '人事のインターンシップ。' },
         title: { en: 'Human Resources Assistant · Willworks', ja: '人事アシスタント · Willworks' },
         meta: { en: 'Jan 2020 — Apr 2020', ja: '2020年1月 — 2020年4月' },
         description: {

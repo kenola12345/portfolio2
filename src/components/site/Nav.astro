@@ -17,11 +17,12 @@ const alt = alternatePath(Astro.url);
 const home = localePath('/', lang);
 const links = [
   { id: 'home', label: t(neon.nav.home) },
-  { id: 'about', label: t(neon.nav.about) },
-  { id: 'experience', label: t(neon.nav.experience) },
   { id: 'projects', label: t(neon.nav.projects) },
+  { id: 'experience', label: t(neon.nav.experience) },
   { id: 'skills', label: t(neon.nav.skills) },
+  { id: 'about', label: t(neon.nav.about) },
   { id: 'contact', label: t(neon.nav.contact) },
+  { id: 'cv', label: 'CV', href: localePath('/cv', lang) },
 ];
 ---
 
@@ -36,7 +37,7 @@ const links = [
       {
         links.map((l) => (
           <li>
-            <a href={`${home}#${l.id}`} data-nav-link={l.id} aria-current={current === l.id ? 'true' : undefined}>
+            <a href={l.href ?? `${home}#${l.id}`} data-nav-link={l.id} aria-current={current === l.id ? 'true' : undefined}>
               {l.label}
             </a>
           </li>

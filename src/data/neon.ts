@@ -24,9 +24,10 @@ export const neon = {
     about: { en: 'About Me', ja: '自己紹介' },
     scroll: { en: 'Scroll', ja: 'スクロール' },
     location: { en: 'Tokyo, Japan', ja: '日本・東京' },
+    open: { en: 'Open for work', ja: 'お仕事募集中' },
   },
   about: {
-    eyebrow: { en: '01 / About', ja: '01 / 紹介' },
+    eyebrow: { en: '04 / About', ja: '04 / 紹介' },
     title: { en: 'About', ja: '紹介' },
     full: { en: 'Full story', ja: '詳しい自己紹介' },
     photoAlt: { en: 'Kentaro Oshimoto smiling at a restaurant table', ja: 'レストランのテーブルで笑顔の押本健太郎' },
@@ -34,11 +35,12 @@ export const neon = {
   experience: {
     eyebrow: { en: '02 / Experience', ja: '02 / 経歴' },
     present: { en: 'Present', ja: '現在' },
+    cv: { en: 'View full CV', ja: '職務経歴書（CV）を見る' },
     details: { en: 'Responsibilities and achievements', ja: '担当内容と成果' },
     education: { en: 'Education', ja: '学歴' },
   },
   projects: {
-    eyebrow: { en: '03 / Projects', ja: '03 / 制作実績' },
+    eyebrow: { en: '01 / Projects', ja: '01 / 制作実績' },
     details: { en: 'Details', ja: '詳細' },
     anonymous: { en: 'Anonymous', ja: '匿名' },
     visit: { en: 'Visit site', ja: 'サイトを見る' },
@@ -62,7 +64,7 @@ export const neon = {
     nav: { en: 'Other projects', ja: 'ほかの制作実績' },
   },
   skills: {
-    eyebrow: { en: '04 / Skills', ja: '04 / スキル' },
+    eyebrow: { en: '03 / Skills', ja: '03 / スキル' },
     hint: {
       en: 'Hover or focus a technology to see where it connects.',
       ja: '技術にカーソルを合わせる（フォーカスする）と、つながりが見えます。',

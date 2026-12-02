@@ -12,6 +12,8 @@ import { alternatePath, getLang, useT } from '../lib/i18n';
 interface Props {
   title?: string;
   description?: string;
+  /** 3D の舞台と動きの仕組みを使わない、軽いページ（CV など） */
+  bare?: boolean;
 }
 
 const lang = getLang(Astro.url);
@@ -21,7 +23,7 @@ const metaDescription = {
   en: 'Portfolio of Kentaro Oshimoto, a bilingual professional web developer in Tokyo. React, Next.js, TypeScript and Node.js, with a 3D breakdancer and a small arena game.',
   ja: '東京で活動する日英バイリンガルのプロフェッショナル Web デベロッパー、押本健太郎のポートフォリオ。React・Next.js・TypeScript・Node.js。3D のブレイクダンサーと、小さな対戦ゲームも。',
 };
-const { title = `${t(artist.name)} — ${t(artist.tagline)}`, description = t(metaDescription) } = Astro.props;
+const { title = `${t(artist.name)} — ${t(artist.tagline)}`, description = t(metaDescription), bare = false } = Astro.props;
 
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : path);
@@ -69,14 +71,18 @@ const hrefJa = lang === 'ja' ? canonical : site ? abs(alt.href) : undefined;
     </script>
     <title>{title}</title>
   </head>
-  <body>
+  <body class={bare ? 'bare' : undefined}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Scene />
+    {!bare && <Scene />}
     <slot />
     <Analytics />
     <SpeedInsights />
-    <script>
-      import '../scripts/motion';
-    </script>
+    {
+      !bare && (
+        <script>
+          import '../scripts/motion';
+        </script>
+      )
+    }
   </body>
 </html>

@@ -12,7 +12,7 @@ const [first, ...rest] = t(artist.name).split(' ');
 ---
 
 <section class="hero" id="home" data-scene="hero">
-  <p class="label top" data-reveal><b>●</b> {t(neon.hero.location)}</p>
+  <p class="label top" data-reveal><b>●</b> {t(neon.hero.location)} <span class="open">· {t(neon.hero.open)}</span></p>
   <h1>
     <span>{first}</span>
     <span>{rest.join(' ')}</span>
