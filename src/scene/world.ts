@@ -218,7 +218,7 @@ export function createWorld(scene: THREE.Scene) {
     return t;
   });
   const NOTE_LIFE = 4.5;
-  const notes = Array.from({ length: 7 }, (_, i) => {
+  const notes = Array.from({ length: 4 }, (_, i) => {
     const mat = new THREE.SpriteMaterial({ map: noteTex[i % 2], transparent: true, opacity: 0, depthWrite: false, fog: false });
     const sp = new THREE.Sprite(mat);
     sp.scale.set(0.2, 0.25, 1);
@@ -230,7 +230,7 @@ export function createWorld(scene: THREE.Scene) {
   const radioPos = new THREE.Vector3(-2.4, 0.5, -1.45);
   function updateNotes(dt: number) {
     noteClock += dt;
-    if (noteClock > 0.65) {
+    if (noteClock > 1.5) {
       noteClock = 0;
       const n = notes.find((q) => q.age >= NOTE_LIFE);
       if (n) {
