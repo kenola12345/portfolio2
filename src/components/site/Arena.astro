@@ -45,13 +45,13 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   aria-label={t(neon.arena.label)}
   data-win={t(home.arcade.win)}
   data-over={t(home.arcade.over)}
-  data-time={t(home.arcade.time)}
   data-saving={t(home.arcade.saving)}
   data-save={t(home.arcade.save)}
   data-loading={t(home.arcade.loading)}
   data-empty={t(home.arcade.empty)}
   data-load-error={t(home.arcade.loadError)}
   data-ready={t(neon.arena.ready)}
+  data-failed={t(neon.arena.failed)}
   data-playing={t(neon.arena.play)}
   data-combo-label={t(neon.arena.combo)}
   data-accuracy={t(neon.arena.accuracy)}
@@ -63,10 +63,12 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 >
   <div class="hud">
     <div class="meter" aria-hidden="true">
-      <p class="round" data-acc></p>
-      <p class="score"><span data-score>000000</span> · <span data-clock>0:00.0</span></p>
+      <p class="score"><span data-score>000000</span> · <span data-acc>0%</span></p>
     </div>
   </div>
+
+  <!-- ライフ：譜面のすぐ上に、幅いっぱいで置く（目に入りやすい） -->
+  <div class="life" data-life aria-hidden="true"><i data-life-bar></i></div>
 
   <p class="banner" data-banner aria-live="polite"></p>
   <p class="judge" data-judge aria-hidden="true"></p>
@@ -144,8 +146,9 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     const openBtn = document.querySelector<HTMLButtonElement>('[data-arena-open]')!;
     const warn = document.querySelector<HTMLElement>('[data-arena-warn]')!;
     const accEl = $('[data-acc]');
+    const lifeEl = $('[data-life]');
+    const lifeBar = $('[data-life-bar]');
     const scoreEl = $('[data-score]');
-    const clockEl = $('[data-clock]');
     const banner = $('[data-banner]');
     const judgeEl = $('[data-judge]');
     const comboBox = $('[data-combo-box]');
@@ -164,11 +167,6 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     const boardNote = board.querySelector<HTMLElement>('[data-board-note]')!;
 
     const pad = (n: number) => String(n).padStart(6, '0');
-    const fmtTime = (ms: number) => {
-      const s = Math.round(ms / 100) / 10;
-      const m = Math.floor(s / 60);
-      return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`;
-    };
 
     let game: Rhythm | null = null;
     let lastShown: Rhythm['view']['last'] = null;
@@ -276,9 +274,10 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     function render() {
       if (!game) return;
       const v = game.view;
+      lifeBar.style.transform = `scaleX(${v.health})`;
+      lifeEl.classList.toggle('low', v.health < 0.25);
       setText(scoreEl, pad(v.score));
-      setText(clockEl, fmtTime(Math.max(v.now, 0) * 1000));
-      setText(accEl, v.last || v.score ? `${d.accuracy} ${Math.round(v.accuracy * 100)}%` : '');
+      setText(accEl, `${Math.round(v.accuracy * 100)}%`);
       setText(comboEl, String(v.combo));
       comboBox.classList.toggle('idle', v.combo === 0);
       comboBox.classList.toggle('hot', v.combo >= 10);
@@ -301,13 +300,13 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       drawNotes();
     }
 
-    function onEnd(kind: 'won' | 'over', score: number, timeMs: number) {
+    function onEnd(kind: 'won' | 'over', score: number) {
       const v = game!.view;
-      resultTitle.textContent = kind === 'won' ? d.win! : d.over!;
+      resultTitle.textContent = v.failed ? d.failed! : kind === 'won' ? d.win! : d.over!;
       resultScore.textContent = `SCORE ${pad(score)} · ${d.accuracy} ${Math.round(v.accuracy * 100)}% · ${d.maxCombo} ${v.maxCombo}`;
       result.hidden = false;
       if (kind === 'won' && leaderboardEnabled()) {
-        pending = { name: '', score, timeMs };
+        pending = { name: '', score, accuracy: Math.round(v.accuracy * 100) };
         entryForm.hidden = false;
         resultActions.hidden = true;
         entryError.hidden = true;
@@ -505,11 +504,11 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     // ---- ランキング ----
     const renderBoard = (rows: Entry[]) => {
       boardList.replaceChildren();
-      const mine = lastSaved ? rows.findIndex((r) => r.name === lastSaved!.name && r.score === lastSaved!.score && r.timeMs === lastSaved!.timeMs) : -1;
+      const mine = lastSaved ? rows.findIndex((r) => r.name === lastSaved!.name && r.score === lastSaved!.score && r.accuracy === lastSaved!.accuracy) : -1;
       rows.forEach((r, i) => {
         const li = document.createElement('li');
         if (i === mine) li.className = 'me';
-        [String(i + 1), r.name, pad(r.score), fmtTime(r.timeMs)].forEach((text, c) => {
+        [String(i + 1), r.name, pad(r.score), `${r.accuracy}%`].forEach((text, c) => {
           const span = document.createElement('span');
           span.textContent = text;
           span.className = ['rank', 'who', 'pts', 'clock'][c];
@@ -627,6 +626,39 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   .arena .meter p {
     margin: 0;
   }
+  /* ライフ：譜面のすぐ上。太く、枠つき。減ると赤くなり、ピンチのときは脈打つ */
+  .arena .life {
+    position: absolute;
+    left: 50%;
+    bottom: var(--lanes-h);
+    width: min(calc(100vw - 2 * var(--pad)), calc(480 * var(--u)));
+    height: 18px;
+    translate: -50% 0;
+    border: 1px solid rgba(241, 236, 227, 0.5);
+    background: rgba(19, 18, 18, 0.85);
+    pointer-events: none;
+  }
+  .arena .life i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(140, 191, 155, 0.6);
+    transform-origin: left;
+    transition: transform 0.15s ease-out, background 0.2s;
+  }
+  .arena .life.low {
+    border-color: #e0645c;
+  }
+  .arena .life.low i {
+    background: #e0645c;
+    box-shadow: 0 0 12px rgba(224, 100, 92, 0.7);
+    animation: arena-life 0.5s ease-in-out infinite;
+  }
+  @keyframes arena-life {
+    50% {
+      opacity: 0.45;
+    }
+  }
   .arena .score {
     font-size: calc(20 * var(--u));
     color: var(--fg);
@@ -653,7 +685,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     pointer-events: none;
   }
   .arena .judge {
-    bottom: calc(var(--lanes-h) + calc(24 * var(--u)));
+    bottom: calc(var(--lanes-h) + 18px + calc(20 * var(--u)));
     font: 600 calc(28 * var(--u)) var(--display);
     letter-spacing: 0.04em;
     color: var(--fg);
@@ -824,7 +856,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   }
   .arena .keys {
     position: absolute;
-    inset: auto 0 calc(var(--lanes-h) + calc(8 * var(--u))) 0;
+    inset: auto 0 calc(var(--lanes-h) + 18px + calc(4 * var(--u))) 0;
     text-align: center;
     color: var(--faint);
     font: 400 calc(12 * var(--u)) var(--mono);

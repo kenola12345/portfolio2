@@ -5,16 +5,16 @@ service cloud.firestore {
     match /{board}/{entry} {
       allow read: if board in ['leaderboard_easy', 'leaderboard_medium', 'leaderboard_hard'];
       allow create: if board in ['leaderboard_easy', 'leaderboard_medium', 'leaderboard_hard']
-        && request.resource.data.keys().hasOnly(['name', 'score', 'timeMs', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'score', 'accuracy', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 12
         && request.resource.data.score is int
         && request.resource.data.score >= 0
         && request.resource.data.score <= 400000
-        && request.resource.data.timeMs is int
-        && request.resource.data.timeMs >= 10000
-        && request.resource.data.timeMs <= 3600000
+        && request.resource.data.accuracy is int
+        && request.resource.data.accuracy >= 0
+        && request.resource.data.accuracy <= 100
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
