@@ -52,6 +52,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   data-load-error={t(home.arcade.loadError)}
   data-ready={t(neon.arena.ready)}
   data-failed={t(neon.arena.failed)}
+  data-full-combo={t(neon.arena.fullCombo)}
   data-playing={t(neon.arena.play)}
   data-combo-label={t(neon.arena.combo)}
   data-accuracy={t(neon.arena.accuracy)}
@@ -72,7 +73,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 
   <p class="banner" data-banner aria-live="polite"></p>
   <p class="judge" data-judge aria-hidden="true"></p>
-  <p class="combo" data-combo-box aria-hidden="true"><strong data-combo>0</strong><small>{t(neon.arena.combo)}</small></p>
+  <p class="combo" data-combo-box data-tier="1" aria-hidden="true"><span class="combo__row"><strong data-combo>0</strong><b class="mult" data-mult>1x</b></span><small>{t(neon.arena.combo)}</small><i class="combo__prog"><u data-mult-prog></u></i></p>
 
   <button type="button" class="top-btn sound" data-sound aria-pressed="false" aria-label={t(home.arcade.sound)}>♪</button>
   <button type="button" class="top-btn exit" data-exit aria-label={t(home.arcade.exit)}>✕</button>
@@ -131,7 +132,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 </div>
 
 <script>
-  import { createRhythm, LANES, LEVELS, TRACK_FOR, type Judge, type Level, type Rhythm } from '../../game/rhythm';
+  import { createRhythm, LANES, LEVELS, TRACK_FOR, multiplier, type Judge, type Level, type Rhythm } from '../../game/rhythm';
   import { bridge, type ArenaHost } from '../../scene/bridge';
   import type { ShowName } from '../../scene/dancer';
   import { isMuted, setMuted, unlockAudio } from '../../game/sound';
@@ -152,6 +153,9 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     const judgeEl = $('[data-judge]');
     const comboBox = $('[data-combo-box]');
     const comboEl = $('[data-combo]');
+    const multEl = $('[data-mult]');
+    const multProg = $('[data-mult-prog]');
+    let lastMult = 1;
     const lanesEl = $('[data-lanes]');
     const canvas = $<HTMLCanvasElement>('[data-notes]');
     const result = $('[data-result]');
@@ -278,6 +282,19 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       setText(scoreEl, pad(v.score));
       setText(accEl, `${Math.round(v.accuracy * 100)}%`);
       setText(comboEl, String(v.combo));
+      // 倍率（1x〜4x）：大きなバッジで見せる。上がった瞬間にはじけ、次の倍率までの進み具合を、細い線で見せる
+      const mult = multiplier(v.combo);
+      setText(multEl, `${mult}x`);
+      comboBox.dataset.tier = String(mult);
+      multProg.style.transform = `scaleX(${mult >= 4 ? 1 : (v.combo % 10) / 10})`;
+      if (mult !== lastMult) {
+        if (mult > lastMult) {
+          multEl.classList.remove('tierup');
+          void multEl.offsetWidth;
+          multEl.classList.add('tierup');
+        }
+        lastMult = mult;
+      }
       comboBox.classList.toggle('idle', v.combo === 0);
       comboBox.classList.toggle('hot', v.combo >= 10);
       const fresh = v.last && v.now - v.last.at < 0.45;
@@ -301,7 +318,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 
     function onEnd(kind: 'won' | 'over', score: number) {
       const v = game!.view;
-      resultTitle.textContent = v.failed ? d.failed! : kind === 'won' ? d.win! : d.over!;
+      resultTitle.textContent = v.failed ? d.failed! : kind === 'won' ? (v.fullCombo ? d.fullCombo! : d.win!) : d.over!;
       resultScore.textContent = `SCORE ${pad(score)} · ${d.accuracy} ${Math.round(v.accuracy * 100)}% · ${d.maxCombo} ${v.maxCombo}`;
       result.hidden = false;
       if (kind === 'won' && leaderboardEnabled()) {
@@ -729,19 +746,87 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   .arena .combo.idle {
     opacity: 0.35;
   }
-  .arena .combo.hot strong {
-    color: var(--accent);
-  }
   .arena .combo strong.milestone {
     animation: arena-milestone 0.6s var(--ease);
   }
   @keyframes arena-milestone {
     30% {
       transform: scale(1.5);
-      text-shadow: 0 0 calc(24 * var(--u)) var(--accent);
+      text-shadow: 0 0 calc(24 * var(--u)) var(--tier);
+    }
+  }
+  /* 倍率バッジ（1x〜4x）：コンボの数字の右。段が上がるほど、色が変わって光る */
+  .arena .combo__row {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+  }
+  .arena .combo .mult {
+    padding: calc(4 * var(--u)) calc(14 * var(--u));
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    color: var(--faint);
+    font: 700 calc(28 * var(--u)) var(--display);
+    letter-spacing: 0;
+    line-height: 1.1;
+    transition: color 0.2s;
+  }
+  /* 色は、ギターヒーロー 3 と同じ：1x 白、2x 黄、3x 緑、4x 紫 */
+  .arena .combo {
+    --tier: var(--fg);
+  }
+  .arena .combo[data-tier='2'] {
+    --tier: #f2c94c;
+  }
+  .arena .combo[data-tier='3'] {
+    --tier: #5fd068;
+  }
+  .arena .combo[data-tier='4'] {
+    --tier: #a96bff;
+  }
+  .arena .combo .mult {
+    color: var(--tier);
+  }
+  .arena .combo:not([data-tier='1']) .mult {
+    box-shadow: 0 0 calc(16 * var(--u)) color-mix(in srgb, var(--tier) 55%, transparent);
+  }
+  .arena .combo:not([data-tier='1']) strong {
+    color: var(--tier);
+  }
+  .arena .combo .mult.tierup {
+    animation: arena-tier 0.5s var(--ease);
+  }
+  @keyframes arena-tier {
+    30% {
+      transform: scale(1.5);
+    }
+  }
+  .arena .combo__prog {
+    display: block;
+    width: min(calc(160 * var(--u)), 40vw);
+    min-width: 90px;
+    height: 3px;
+    margin: calc(8 * var(--u)) auto 0;
+    background: rgba(241, 236, 227, 0.16);
+    overflow: hidden;
+  }
+  .arena .combo__prog u {
+    display: block;
+    height: 100%;
+    background: var(--tier);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.12s ease-out;
+  }
+
+  @media (max-width: 760px) {
+    .arena .combo .mult {
+      font-size: 18px;
+      padding: 2px 10px;
     }
   }
   .arena .combo small {
+    display: block;
     font: 500 calc(12 * var(--u)) var(--mono);
     letter-spacing: 0.16em;
     color: var(--faint);
