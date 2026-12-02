@@ -248,15 +248,30 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       }
       const nh = Math.max(10, ch * 0.035);
       for (const n of v.notes) {
-        if (n.judged) continue;
+        const held = n.hold === 'on';
+        if (n.judged && !held) continue;
         const dt = n.t - v.now;
         if (dt > v.travel) break;
-        const y = hitY - (dt / v.travel) * hitY;
+        const x = n.lane * lw + lw * 0.1;
+        const y = held ? hitY : hitY - (dt / v.travel) * hitY;
+        if (n.len > 0) {
+          // 長押し：頭から、しっぽ（終わり）までの帯。押している間は、明るく光る
+          const tail = Math.max(hitY - ((n.t + n.len - v.now) / v.travel) * hitY, -nh);
+          ctx.globalAlpha = held ? 0.85 : 0.45;
+          ctx.fillStyle = COLORS[n.lane];
+          ctx.fillRect(x + lw * 0.2, tail, lw * 0.4, y - tail);
+          ctx.globalAlpha = 1;
+          ctx.fillRect(x + lw * 0.2, tail - 3, lw * 0.4, 3);
+        }
         ctx.fillStyle = COLORS[n.lane];
-        ctx.fillRect(n.lane * lw + lw * 0.1, y - nh / 2, lw * 0.8, nh);
+        ctx.fillRect(x, y - nh / 2, lw * 0.8, nh);
+        if (n.len > 0) {
+          ctx.strokeStyle = held ? '#fff' : 'rgba(241,236,227,0.7)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y - nh / 2, lw * 0.8, nh);
+        }
       }
     }
-
     // ---- 画面の表示 ----
     function render() {
       if (!game) return;
