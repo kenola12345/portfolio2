@@ -3,6 +3,7 @@
  * 上に固定するナビ。左に名前、中央にセクションへのリンク、右に言語の切り替え。狭い画面ではメニューで開く。
  * いま見ているセクションに印がつく。
  */
+import MiniDancer from './MiniDancer.astro';
 import { artist } from '../../data/artist';
 import { neon } from '../../data/neon';
 import { alternatePath, getLang, localePath, useT } from '../../lib/i18n';
@@ -27,7 +28,7 @@ const links = [
 ---
 
 <header class="nav" data-nav>
-  <a class="mark" href={`${home}#home`}>{t(artist.name)}</a>
+  <a class="mark" href={`${home}#home`} aria-label={t(artist.name)}><span class="logo" aria-hidden="true"><MiniDancer /></span><span class="ko" aria-hidden="true">KO</span></a>
   <button type="button" class="toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-links">
     <span class="sr">{t(neon.nav.menu)}</span>
     <i></i><i></i>

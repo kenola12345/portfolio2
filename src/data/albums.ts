@@ -117,6 +117,18 @@ export const albums: Album[] = [
         },
         cover: { src: '/projects/anon-luxury-rental.webp', alt: { en: 'Abstract illustration of overlapping rooflines', ja: '重なる屋根の抽象的なイラスト' } },
       },
+      {
+        slug: 'landing-pages',
+        summary: { en: 'Landing pages for a clinic, a cosmetics brand and an app.', ja: 'クリニック・化粧品・アプリのランディングページ。' },
+        title: { en: 'Landing pages', ja: 'ランディングページ' },
+        // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
+        tags: ['Astro', 'EJS', 'TypeScript', 'GSAP', 'Playwright', 'Netlify'],
+        description: {
+          en: 'Landing pages for a clinic, a cosmetics brand and a shopping-center app. Per-clinic pricing is generated at build time from URL parameters, with redirects for multiple clinics, noindex control and Playwright tests. I built the app landing page from scratch in Astro and TypeScript.',
+          ja: 'クリニック、化粧品ブランド、ショッピングセンターアプリのランディングページです。URL パラメータからクリニックごとの料金をビルド時に生成し、複数クリニックへのリダイレクト、noindex の制御、Playwright でのテストを備えています。アプリのランディングページは、Astro と TypeScript でゼロから構築しました。',
+        },
+        cover: { src: '/projects/anon-landing-pages.svg', alt: { en: 'Abstract illustration of a landing page layout', ja: 'ランディングページのレイアウトの抽象的なイラスト' } },
+      },
     ],
   },
   {

@@ -387,8 +387,57 @@ footer[data-scene]::before {
   background: linear-gradient(180deg, rgba(19, 18, 18, 0.96) 55%, rgba(19, 18, 18, 0));
 }
 .nav .mark {
-  font: 600 calc(15 * var(--u))/1 var(--display);
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  line-height: 0;
+}
+/* 「KO」（Kentaro Oshimoto）：筆記体の頭文字 */
+.nav .mark .ko {
+  font: 700 max(19px, calc(22 * var(--u))) / 1 'Dancing Script', cursive;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  transition: color 0.3s var(--ease);
+}
+.nav .mark:hover .ko,
+.nav .mark:focus-visible .ko {
+  color: var(--accent);
+}
+/* ナビのロゴ：読み込み画面と同じダンサーを、小さくして回す（--u を小さくするだけで、全部が縮む） */
+.nav .logo {
+  --u: max(calc(100vw / 1440 * 0.5), 0.42px);
+  position: relative;
+  display: block;
+  width: calc(64 * var(--u));
+  height: calc(88 * var(--u));
+  perspective: calc(400 * var(--u));
+}
+.nav .logo i {
+  position: absolute;
+  display: block;
+}
+/* ふだんは、ポーズのまま止まっている。カーソルをのせると（とキーボードで選ぶと）、ほんの少し傾いて、はなすと、なめらかに戻る */
+.nav .logo .bd__body {
+  animation: none;
+  transform: rotate(180deg) rotateY(0deg);
+  transition: transform 0.5s var(--ease);
+}
+.nav .mark:hover .logo .bd__body,
+.nav .mark:focus-visible .logo .bd__body {
+  transform: rotate(168deg) rotateY(22deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav .logo .bd__body {
+    transition: none;
+  }
+  .nav .mark:hover .logo .bd__body,
+  .nav .mark:focus-visible .logo .bd__body {
+    transform: rotate(180deg);
+  }
+  .boot__dancer .bd__body {
+    animation: none;
+    transform: rotate(180deg);
+  }
 }
 .nav ul {
   display: flex;
