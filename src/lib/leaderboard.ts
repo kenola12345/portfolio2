@@ -17,8 +17,10 @@ const config = {
   appId: env.PUBLIC_FIREBASE_APP_ID,
 };
 
-const COLLECTION = 'leaderboard';
-const MOCK_KEY = 'arcade-leaderboard-mock';
+/** 難易度ごとに、別のランキング */
+export type BoardLevel = 'easy' | 'medium' | 'hard';
+const collectionOf = (lv: BoardLevel) => `leaderboard_${lv}`;
+const mockKey = (lv: BoardLevel) => `arcade-leaderboard-mock-${lv}`;
 /** 開発中だけ、?lbmock を付けると Firebase の代わりにブラウザ内の保存で試せる */
 const useMock = () => import.meta.env.DEV && new URLSearchParams(location.search).has('lbmock');
 
@@ -49,23 +51,23 @@ function getDb() {
   return dbPromise;
 }
 
-function readMock(): Entry[] {
+function readMock(lv: BoardLevel): Entry[] {
   try {
-    return JSON.parse(localStorage.getItem(MOCK_KEY) ?? '[]') as Entry[];
+    return JSON.parse(localStorage.getItem(mockKey(lv)) ?? '[]') as Entry[];
   } catch {
     return [];
   }
 }
 
-export async function submitScore(entry: Entry): Promise<void> {
+export async function submitScore(entry: Entry, lv: BoardLevel): Promise<void> {
   const name = cleanName(entry.name);
   if (!name) throw new Error('name');
   if (useMock()) {
-    localStorage.setItem(MOCK_KEY, JSON.stringify([...readMock(), { ...entry, name }]));
+    localStorage.setItem(mockKey(lv), JSON.stringify([...readMock(lv), { ...entry, name }]));
     return;
   }
   const { db, fs } = await getDb();
-  await fs.addDoc(fs.collection(db, COLLECTION), {
+  await fs.addDoc(fs.collection(db, collectionOf(lv)), {
     name,
     score: entry.score,
     timeMs: entry.timeMs,
@@ -74,12 +76,12 @@ export async function submitScore(entry: Entry): Promise<void> {
 }
 
 /** 上位 10 件。同点の並びをそろえるため、点数の上位 50 件を取ってから、時間で並べ直す */
-export async function topEntries(count = 10): Promise<Entry[]> {
-  if (useMock()) return readMock().sort(byRank).slice(0, count);
+export async function topEntries(lv: BoardLevel, count = 10): Promise<Entry[]> {
+  if (useMock()) return readMock(lv).sort(byRank).slice(0, count);
   // 設定がないときは、記録がないものとして空のランキングを見せる
   if (!leaderboardEnabled()) return [];
   const { db, fs } = await getDb();
-  const snap = await fs.getDocs(fs.query(fs.collection(db, COLLECTION), fs.orderBy('score', 'desc'), fs.limit(50)));
+  const snap = await fs.getDocs(fs.query(fs.collection(db, collectionOf(lv)), fs.orderBy('score', 'desc'), fs.limit(50)));
   return snap.docs
     .map((d) => d.data())
     .filter((d) => typeof d.name === 'string' && typeof d.score === 'number' && typeof d.timeMs === 'number')

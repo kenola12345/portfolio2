@@ -137,6 +137,56 @@ export function createWorld(scene: THREE.Scene) {
   shadow.rotation.x = -Math.PI / 2;
   group.add(shadow);
 
+  // ---- ラジオ（ブームボックス）：部屋の左手前に置く。ゲーム中は、叩くたびに、スピーカーが脈打つ ----
+  const radio = new THREE.Group();
+  const radioDispose: (() => void)[] = [];
+  const rm = (color: string, rough = 0.6, metal = 0) => {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+    radioDispose.push(() => m.dispose());
+    return m;
+  };
+  const shellMat = rm('#26231f', 0.75);
+  const trimMat = rm('#b8a99a', 0.4, 0.5);
+  const coneMat = rm('#141211', 0.9);
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0x8cbf9b });
+  radioDispose.push(() => glowMat.dispose());
+  const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    radioDispose.push(() => geo.dispose());
+    radio.add(m);
+    return m;
+  };
+  part(new THREE.BoxGeometry(1.5, 0.78, 0.46), shellMat, 0, 0, 0);
+  // 持ち手
+  part(new THREE.BoxGeometry(1.0, 0.05, 0.06), trimMat, 0, 0.5, 0);
+  part(new THREE.BoxGeometry(0.05, 0.14, 0.06), trimMat, -0.5, 0.43, 0);
+  part(new THREE.BoxGeometry(0.05, 0.14, 0.06), trimMat, 0.5, 0.43, 0);
+  // スピーカー（左右）
+  const speakers: THREE.Mesh[] = [];
+  for (const x of [-0.46, 0.46]) {
+    const ring = part(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 28), trimMat, x, -0.02, 0.235);
+    ring.rotation.x = Math.PI / 2;
+    const cone = part(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 28), coneMat, x, -0.02, 0.25);
+    cone.rotation.x = Math.PI / 2;
+    const dust = part(new THREE.SphereGeometry(0.07, 16, 12), trimMat, x, -0.02, 0.265);
+    speakers.push(cone, dust);
+  }
+  // 真ん中：周波数の窓（光る）と、つまみ
+  part(new THREE.BoxGeometry(0.3, 0.1, 0.02), glowMat, 0, 0.2, 0.235);
+  for (const x of [-0.1, 0.1]) {
+    const knob = part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), trimMat, x, -0.12, 0.24);
+    knob.rotation.x = Math.PI / 2;
+  }
+  // アンテナ
+  const ant = part(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 6), trimMat, 0.55, 0.78, -0.1);
+  ant.rotation.z = -0.5;
+  const RADIO = 0.55; // 小さめ（ダンサーの腰より低い）
+  radio.position.set(-2.4, 0.39 * RADIO, -1.5);
+  radio.rotation.y = 0.45;
+  radio.scale.setScalar(RADIO);
+  group.add(radio);
+
   // ---- 当たりの火花 ----
   const MAX = 120;
   const sPos = new Float32Array(MAX * 3);
@@ -187,9 +237,13 @@ export function createWorld(scene: THREE.Scene) {
     siteX?: number;
     walk?: number;
     calm?: boolean;
+    /** ラジオの脈打ち（0〜1） */
+    pulse?: number;
   }
 
-  function update({ engine, arenaT, dt, show, look, siteX = 0, walk = 0, calm = false }: UpdateParams) {
+  function update({ engine, arenaT, dt, show, look, siteX = 0, walk = 0, calm = false, pulse = 0 }: UpdateParams) {
+    for (const sp of speakers) sp.scale.setScalar(1 + pulse * 0.16);
+    radio.scale.setScalar(RADIO * (1 + pulse * 0.03));
     const v = engine?.view ?? null;
     setLayout(v ? v.plats : []);
 
@@ -279,6 +333,7 @@ export function createWorld(scene: THREE.Scene) {
       disposeFig(player);
       disposeFig(enemy);
       stageDispose.forEach((d) => d());
+      radioDispose.forEach((d) => d());
       poolTex.dispose();
     },
   };
