@@ -198,7 +198,9 @@ export function createWorld(scene: THREE.Scene) {
   radio.scale.setScalar(RADIO);
   group.add(radio);
   // 足もとの影と同じ、うすい丸い影（ラジオの下に、横に長く）
-  const radioShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), discMat);
+  const radioShadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false });
+  radioDispose.push(() => radioShadowMat.dispose());
+  const radioShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), radioShadowMat);
   radioShadow.rotation.x = -Math.PI / 2;
   radioShadow.rotation.z = radio.rotation.y; // ラジオの向きに合わせる
   radioShadow.scale.set(0.78, 0.46, 1);
