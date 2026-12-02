@@ -198,6 +198,62 @@ export function createWorld(scene: THREE.Scene) {
   radio.scale.setScalar(RADIO);
   group.add(radio);
 
+  // ---- ラジオから、音符がふわっと出て、ゆっくり消える（ドット絵の音符）----
+  const noteArt = [
+    ['...####.', '...#..##', '...#....', '...#....', '...#....', '..##....', '.###....', '.###....', '..#.....'],
+    ['..######', '..#....#', '..#....#', '..#....#', '.##...##', '###..###', '###..##.', '.#...#..'],
+  ];
+  const noteTex = noteArt.map((rows) => {
+    const c = document.createElement('canvas');
+    c.width = 8;
+    c.height = 10;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#8cbf9b';
+    rows.forEach((r, y) => [...r].forEach((ch, x) => ch === '#' && g.fillRect(x, y, 1, 1)));
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    return t;
+  });
+  const NOTE_LIFE = 4.5;
+  const notes = Array.from({ length: 7 }, (_, i) => {
+    const mat = new THREE.SpriteMaterial({ map: noteTex[i % 2], transparent: true, opacity: 0, depthWrite: false, fog: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(0.2, 0.25, 1);
+    sp.visible = false;
+    group.add(sp);
+    return { sp, mat, age: NOTE_LIFE + i, sway: 0, vx: 0, x0: 0 };
+  });
+  let noteClock = 0;
+  const radioPos = new THREE.Vector3(-2.4, 0.5, -1.45);
+  function updateNotes(dt: number) {
+    noteClock += dt;
+    if (noteClock > 0.65) {
+      noteClock = 0;
+      const n = notes.find((q) => q.age >= NOTE_LIFE);
+      if (n) {
+        n.age = 0;
+        n.x0 = radioPos.x + (Math.random() - 0.5) * 0.5;
+        n.sway = Math.random() * 6;
+        n.vx = (Math.random() - 0.5) * 0.12;
+        n.mat.map = noteTex[Math.random() < 0.5 ? 0 : 1];
+      }
+    }
+    for (const n of notes) {
+      if (n.age >= NOTE_LIFE) {
+        n.sp.visible = false;
+        continue;
+      }
+      n.age += dt;
+      const k = n.age / NOTE_LIFE;
+      n.sp.visible = true;
+      n.sp.position.set(n.x0 + n.vx * n.age + Math.sin(n.sway + n.age * 1.6) * 0.12, radioPos.y + n.age * 0.32, radioPos.z);
+      n.mat.opacity = Math.min(1, k * 8) * Math.pow(1 - k, 1.4) * 0.9;
+    }
+  }
+
   // ---- 当たりの火花 ----
   const MAX = 120;
   const sPos = new Float32Array(MAX * 3);
@@ -254,6 +310,7 @@ export function createWorld(scene: THREE.Scene) {
 
   function update({ engine, arenaT, dt, show, look, siteX = 0, walk = 0, calm = false, pulse = 0 }: UpdateParams) {
     for (const sp of speakers) sp.scale.setScalar(1 + pulse * 0.16);
+    updateNotes(dt);
     radio.scale.setScalar(RADIO * (1 + pulse * 0.03));
     const v = engine?.view ?? null;
     setLayout(v ? v.plats : []);
@@ -345,6 +402,8 @@ export function createWorld(scene: THREE.Scene) {
       disposeFig(enemy);
       stageDispose.forEach((d) => d());
       radioDispose.forEach((d) => d());
+      notes.forEach((n) => (group.remove(n.sp), n.mat.dispose()));
+      noteTex.forEach((t) => t.dispose());
       poolTex.dispose();
     },
   };
