@@ -49,6 +49,8 @@ const BARS = 34;
 /** 譜面が始まる前の、前奏（小節） */
 const LEAD_BARS = 2;
 export const LANES = 4;
+/** コンボによる、点数の倍率：10 コンボごとに 1 倍ずつ上がって、4 倍まで（1x 2x 3x 4x） */
+export const multiplier = (combo: number) => Math.min(4, 1 + Math.floor(combo / 10));
 /** 音符が、画面の上から判定の線まで落ちる秒数 */
 
 export type Judge = 'perfect' | 'great' | 'ok' | 'miss';
@@ -252,6 +254,8 @@ export interface RhythmView {
   /** ライフ（0〜1）。0 になると、そこで失敗 */
   health: number;
   failed: boolean;
+  /** フルコンボ：曲のあいだ、一度もコンボが切れていない（ミスも、的外れな押しも、なし） */
+  fullCombo: boolean;
 }
 
 export interface RhythmEvents {
@@ -279,6 +283,7 @@ export function createRhythm(events: RhythmEvents) {
     travel: LEVEL_CFG.medium.travel,
     health: 0.5,
     failed: false,
+    fullCombo: true,
   };
   let drain = 1;
   let win = LEVEL_CFG.medium.win;
@@ -364,6 +369,7 @@ export function createRhythm(events: RhythmEvents) {
     view.combo = view.maxCombo = view.score = view.level = 0;
     view.health = 0.5;
     view.failed = false;
+    view.fullCombo = true;
     view.accuracy = 0;
     view.last = null;
     pressed.fill(false);
@@ -450,12 +456,13 @@ export function createRhythm(events: RhythmEvents) {
     if (view.fx.length > 12) view.fx.shift();
     if (j === 'miss') {
       view.combo = 0;
+      view.fullCombo = false;
       heal(-0.08);
     } else {
       view.combo++;
       view.maxCombo = Math.max(view.maxCombo, view.combo);
       const base = j === 'perfect' ? 300 : j === 'great' ? 200 : 100;
-      view.score += Math.round(base * (1 + Math.min(view.combo, 40) / 20));
+      view.score += Math.round(base * multiplier(view.combo));
       heal(j === 'perfect' ? 0.035 : j === 'great' ? 0.022 : 0.006); // 遅い・早いだけの OK は、ほとんど増えない
     }
     const done = counts.perfect + counts.great + counts.ok + counts.miss;
@@ -465,6 +472,7 @@ export function createRhythm(events: RhythmEvents) {
   /** 音符がないのに押した：コンボが切れて、ライフが減る（判定の数には入れない） */
   const stray = () => {
     view.combo = 0;
+    view.fullCombo = false;
     view.last = { judge: 'miss', at: view.now };
     heal(-0.04);
     setLevel();
@@ -521,12 +529,12 @@ export function createRhythm(events: RhythmEvents) {
           // 最後まで（8 割以上）押せたら、ボーナス。途中で離しても、ミスにはならない
           const to = Math.min(view.now, n.t + n.len);
           const from = n.tick ?? n.t;
-          if (pressed[n.lane] && to > from) view.score += Math.round(200 * (to - from) * (1 + Math.min(view.combo, 40) / 20));
+          if (pressed[n.lane] && to > from) view.score += Math.round(200 * (to - from) * multiplier(view.combo));
           n.tick = to;
           if (view.now >= n.t + n.len || !pressed[n.lane]) {
             n.hold = 'done';
             const held = Math.min(1, (to - n.t) / n.len);
-            if (held >= 0.8) view.score += Math.round(150 * (1 + Math.min(view.combo, 40) / 20));
+            if (held >= 0.8) view.score += Math.round(150 * multiplier(view.combo));
             if (held >= 0.5) {
               heal(0.03 * held);
               view.fx.push({ lane: n.lane, judge: 'perfect', at: view.now });
