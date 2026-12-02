@@ -311,7 +311,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
         }
         comboEl.classList.toggle('milestone', v.combo > 0 && v.combo % 10 === 0);
       }
-      const text = v.phase === 'play' && v.now < 3 ? d.ready! : '';
+      const text = '';
       setText(banner, text);
       if (text) banner.dataset.on = '';
       else delete banner.dataset.on;
@@ -914,17 +914,18 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   }
   .arena .banner {
     position: absolute;
-    inset: 38% 0 auto 0;
+    inset: 22% 0 auto 0;
     text-align: center;
-    font: 600 calc(128 * var(--u)) var(--display);
-    letter-spacing: -0.045em;
+    font: 500 calc(20 * var(--u)) var(--mono, var(--display));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     line-height: 1;
     opacity: 0;
     pointer-events: none;
   }
   @media (max-width: 760px) {
     .arena .banner {
-        font: 600 calc(48 * var(--u)) var(--display);
+        font: 500 calc(14 * var(--u)) var(--mono, var(--display));
     }
 }
   .arena .banner[data-on] {

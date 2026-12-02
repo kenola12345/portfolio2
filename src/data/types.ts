@@ -18,6 +18,8 @@ export interface Track {
   meta?: L10n;
   /** 技術名など。翻訳しない */
   tags?: string[];
+  /** 一覧の 1 行に出す、ごく短い説明（なければ description） */
+  summary?: L10n;
   description?: L10n;
   bullets?: L10n[];
   /** width / height は実寸。開閉アニメーションが画像の高さを先に知るために必須 */

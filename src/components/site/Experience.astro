@@ -4,9 +4,10 @@
  */
 import { albums } from '../../data/albums';
 import { neon } from '../../data/neon';
-import { useT } from '../../lib/i18n';
+import { getLang, localePath, useT } from '../../lib/i18n';
 
 const t = useT(Astro.url);
+const cvHref = localePath('/cv', getLang(Astro.url));
 const work = albums.find((a) => a.slug === 'work')!;
 const jobs = work.tracks.filter((track) => (track.disc ?? 1) === 1);
 const schools = work.tracks.filter((track) => track.disc === 2);
@@ -22,37 +23,47 @@ const split = (title: string) => {
   <div class="head">
     <p class="label" data-reveal><b>02</b> / {t(neon.nav.experience)}</p>
     <h2 class="h2" id="exp-title" data-reveal style="--d:.05s">{t(work.title)}</h2>
+    <p class="cv-link" data-reveal style="--d:.1s">
+      <a class="btn" href={cvHref}>{t(neon.experience.cv)} →</a>
+    </p>
   </div>
 
   <ol class="list">
     {
-      jobs.map((job, i) => {
+      jobs.map((job) => {
         const { role, company } = split(t(job.title));
         return (
           <li class="job" data-reveal>
-            <header>
-              <h3>{company || role}</h3>
-              {job.meta && <p class="when">{t(job.meta)}</p>}
-            </header>
-            {company && <p class="role">{role}</p>}
-            {job.description && <p class="desc">{t(job.description)}</p>}
-            {job.tags && (
-              <ul class="tags" aria-label="Technologies">
-                {job.tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            )}
-            {job.bullets && (
-              <details open={i === 0}>
-                <summary>{t(neon.experience.details)}</summary>
-                <ul class="bullets">
-                  {job.bullets.map((b) => (
-                    <li>{t(b)}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <details>
+              <summary>
+                <span class="top">
+                  <h3>{company || role}</h3>
+                  {job.meta && <span class="when">{t(job.meta)}</span>}
+                </span>
+                <span class="line">
+                  {company && <span class="role">{role}</span>}
+                  {(job.summary || job.description) && <span class="sum">{job.summary ? t(job.summary) : t(job.description!)}</span>}
+                </span>
+                <span class="chev" aria-hidden="true"></span>
+              </summary>
+              <div class="more">
+                {job.description && <p class="desc">{t(job.description)}</p>}
+                {job.tags && (
+                  <ul class="tags" aria-label="Technologies">
+                    {job.tags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                )}
+                {job.bullets && (
+                  <ul class="bullets">
+                    {job.bullets.map((b) => (
+                      <li>{t(b)}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
           </li>
         );
       })

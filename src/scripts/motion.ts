@@ -50,7 +50,7 @@ if (!reduce) {
   // スクリプトが動かないときは、素の <details> のまま開閉する
   document.querySelectorAll<HTMLDetailsElement>('.exp details').forEach((d) => {
     const summary = d.querySelector('summary');
-    const body = d.querySelector<HTMLElement>('.bullets');
+    const body = d.querySelector<HTMLElement>('.more');
     if (!summary || !body) return;
     if (d.open) d.classList.add('is-open');
     let tween: gsap.core.Tween | null = null;

@@ -1,6 +1,6 @@
 ---
 /**
- * ホーム：背景に常駐する 3D の舞台の上に、ナビ → ヒーロー → 自己紹介 → 経歴 → 制作実績 → スキル → アリーナ → 連絡先 を重ねる。
+ * ホーム：背景に常駐する 3D の舞台の上に、ナビ → ヒーロー → 制作実績 → 経歴 → スキル → 自己紹介 → ダンスバトル → 連絡先 を重ねる。
  * 文言は data/ のもの（プロフィール・経歴・制作実績）をそのまま使う。
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -18,10 +18,10 @@ import Contact from '../components/site/Contact.astro';
   <Nav />
   <main id="main">
     <Hero />
-    <About />
-    <Experience />
     <Projects />
+    <Experience />
     <Skills />
+    <About />
     <Arena />
   </main>
   <Contact />

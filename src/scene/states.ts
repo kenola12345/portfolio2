@@ -29,7 +29,7 @@ const s = (
 /** 広い画面（横長） */
 export const wideStates: Record<string, SceneState> = {
   hero: s([0, 1.5, 5.8], [0, 1.1, 0], 'elbowspin', [0, 0, 0], 0),
-  about: s([-3.0, 2.1, 6.2], [-1.4, 1.8, 0], 'windmill', [0.6, 0, 0], 2.6),
+  about: s([2.0, 2.1, 6.2], [2.8, 1.8, 0], 'windmill', [-0.6, 0, 0], -2.6),
   experience: s([2.0, 2.1, 6.2], [2.8, 1.8, 0], 'headspin', [-0.8, 0.1, 0], -2.6),
   projects: s([0, 3.4, 12], [0, 1.4, 0], 'flare', [0.8, 0, 0.4], 0),
   skills: s([-3.2, 2.2, 6.8], [-2.2, 1.8, 0], 'airflare', [0.7, 0, 0], 2.6),
