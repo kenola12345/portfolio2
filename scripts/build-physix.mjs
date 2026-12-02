@@ -217,8 +217,8 @@ for (const [site, names] of Object.entries(SITE)) {
       // viewer と同じ：この技のクリップは、入ってくるつなぎが渡すクリップ（と、その時間）
       let clip = st.clip, start = 0;
       if (ein && ein.via != null && ein.enter_clip != null) { clip = ein.enter_clip; start = ein.enter ?? 0; }
-      // move viewer と同じ「合わせ」：入りを渡せるクリップのうち、次の技の始まりにも近い形で終わるものを選ぶ（state 54 などが、正しいクリップになる）
-      if (ein && ein.via != null && ein.enter_clip != null && ein.enters && e && e.exits) {
+      // move viewer と同じ「合わせ」：入りを渡せるクリップのうち、次の技の始まりにも近い形で終わるものを選ぶ（state 53 / 54 だけ。ほかの技は、元のクリップのまま）
+      if (/^state (53|54)$/.test(st.name) && ein && ein.via != null && ein.enter_clip != null && ein.enters && e && e.exits) {
         const cost = (c) => { const a = ein.enters[c], b = e.exits[c]; if (!a || !b) return 9; return a[1] + b[1] + (b[0] - a[0] < 0.2 ? 0.5 : 0); };
         let bc = String(clip), bs = cost(bc);
         for (const c in ein.enters) { const k = cost(c); if (k < bs - 0.1) { bs = k; bc = c; } }
