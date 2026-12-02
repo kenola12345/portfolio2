@@ -74,22 +74,10 @@
   "finale": false,
   "steps": [
    {
-    "clip": "toprock",
+    "clip": "c213",
     "start": 0,
-    "cut": 2.167,
-    "fade": 0.4
-   },
-   {
-    "clip": "c130",
-    "start": 0,
-    "cut": null,
+    "cut": 1.833,
     "fade": 0.15
-   },
-   {
-    "clip": "c191",
-    "start": 0,
-    "cut": 1.2,
-    "fade": 0.33
    },
    {
     "clip": "c102",
@@ -112,8 +100,74 @@
    {
     "clip": "c191",
     "start": 0,
-    "cut": 1.2,
-    "fade": 0.33
+    "cut": 1.5,
+    "fade": 0.4
+   },
+   {
+    "clip": "c164",
+    "start": 0,
+    "cut": null,
+    "fade": 0.15
+   },
+   {
+    "clip": "c255",
+    "start": 0,
+    "cut": 0.042,
+    "fade": 0.15
+   },
+   {
+    "clip": "c259",
+    "start": 0,
+    "cut": null,
+    "fade": 0.15
+   },
+   {
+    "clip": "c283",
+    "start": 0,
+    "cut": 0.075,
+    "fade": 0.15
+   },
+   {
+    "clip": "c99",
+    "start": 0,
+    "cut": null,
+    "fade": 0.15
+   },
+   {
+    "clip": "c203",
+    "start": 0.675,
+    "cut": 1,
+    "fade": 0.15
+   },
+   {
+    "clip": "c284",
+    "start": 0,
+    "cut": 1.5,
+    "fade": 0.15
+   },
+   {
+    "clip": "c105",
+    "start": 0,
+    "cut": null,
+    "fade": 0.15
+   },
+   {
+    "clip": "c255",
+    "start": 0,
+    "cut": 0.042,
+    "fade": 0.15
+   },
+   {
+    "clip": "c252",
+    "start": 0,
+    "cut": null,
+    "fade": 0.15
+   },
+   {
+    "clip": "c1",
+    "start": 0,
+    "cut": 0,
+    "fade": 0.15
    },
    {
     "clip": "c102",

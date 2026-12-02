@@ -173,7 +173,7 @@ const chainName = (n) => { const i = numIdx(n); if (!(i in CLIPS)) CLIPS[i] = `c
 // 節ごとの「連なり」：本人が move viewer のコンボビルダーで作った並び（スクリーンショット）。最後が top rock のものは、くり返す。最後が idlestand のものは、フィニッシュ（立って終わる）
 const SITE = {
   elbowspin: ['top rock', 'airflare (var 1)', 'airflare (var 1)', 'reverse 1990', 'six step', 'idlestand', 'top rock'],
-  windmill: ['top rock', 'windmill', 'top rock', 'windmill', 'top rock'],
+  windmill: ['idlestand', 'top rock', 'windmill', 'baby freeze', 'shoulder freeze', 'forearm freeze', 'headstand', 'baby freeze', 'idlestand', 'top rock'],
   headspin: ['top rock', 'headspin', 'reverse 1990', 'hollow reverse 1990', 'idlestand', 'top rock'],
   flare: ['top rock', 'zulu spin', 'elbowtrack', 'idlestand', 'top rock'],
   airflare: ['top rock', 'turtle', '1990', '2000', '1990', 'idlestand', 'top rock'],
