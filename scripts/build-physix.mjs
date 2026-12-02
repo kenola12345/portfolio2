@@ -177,6 +177,10 @@ const SITE = {
   headspin: ['top rock', 'headspin', 'reverse 1990', 'hollow reverse 1990', 'idlestand', 'top rock'],
   flare: ['top rock', 'zulu spin', 'elbowtrack', 'idlestand', 'top rock'],
   airflare: ['top rock', 'turtle', '1990', '2000', '1990', 'idlestand', 'top rock'],
+  // ゲームで、ランダムに選ばれる連なり（ホームの節には使わない）
+  comboA: ['idlestand', 'top rock', 'headstand', 'handhop (var 1)', 'airbaby', 'elbowtrack', 'idlestand', 'top rock'],
+  comboB: ['idlestand', 'top rock', 'headspin', 'shoulderspin', 'windmill', 'hollow reverse 1990', 'idlestand', 'top rock'],
+  comboC: ['idlestand', 'top rock', 'elbowtrack', '2000', '1990', 'idlestand', 'top rock'],
   freeze: ['top rock', 'hollowback (var 1)', 'hollowback (var 5)', 'forearm freeze', 'idlestand', 'top rock'],
 };
 const CHAINS = {};

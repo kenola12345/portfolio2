@@ -7,7 +7,9 @@ import { MOVES, type Fighter, type MoveName } from '../game/engine';
 export const BPM = 98;
 
 /** サイトで見せる技：対戦の技に、ホームだけの技（エルボースピン）を足したもの */
-export type ShowName = MoveName | 'elbowspin' | 'heromove';
+export type ShowName = MoveName | 'elbowspin' | 'heromove' | ComboName;
+/** リズムゲームで、ランダムに選ばれる、技の連なり（scripts/build-physix.mjs の SITE） */
+export type ComboName = 'comboA' | 'comboB' | 'comboC';
 export interface ShowMove {
   move: ShowName;
   env: number;
@@ -52,6 +54,10 @@ export type ClipName = string;
 /** 技 → クリップ。speed = 再生の速さ（回る技は、元のままだと速すぎるので落とす） */
 export const MOVE_CLIPS: Record<ShowName, { clip: ClipName; speed: number }> = {
   windmill: { clip: 'windmill', speed: 1 },
+  // ゲームのランダムな連なり：連なり（chains）が使えないときだけの、代わり
+  comboA: { clip: 'windmill', speed: 1 },
+  comboB: { clip: 'windmill', speed: 1 },
+  comboC: { clip: 'windmill', speed: 1 },
   flare: { clip: 'flare', speed: 0.8 },
   elbowspin: { clip: 'elbowspin', speed: 0.6 },
   heromove: { clip: 'idle', speed: 1 }, // 連なり（入りの道）を 1 回流したあと、立って待つ

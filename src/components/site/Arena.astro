@@ -182,7 +182,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 
     // コンボが長いほど、大きな技（0 = トップロックだけ）。曲が終わったら、フリーズで決める
     // コンボが続いてノリの段階が上がるたびに、この中から、前とは別の技の連なりを、ランダムに選ぶ（ミスして 0 に戻ったら、また選び直す）
-    const COMBO_MOVES: ShowName[] = ['elbowspin', 'windmill', 'headspin', 'flare', 'airflare'];
+    const COMBO_MOVES: ShowName[] = ['elbowspin', 'windmill', 'headspin', 'flare', 'airflare', 'comboA', 'comboB', 'comboC'];
     let pickedMove: ShowName | null = null;
     let pickedLevel = 0;
     const moveForLevel = (level: number): ShowName | null => {
