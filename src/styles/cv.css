@@ -159,6 +159,9 @@ body.bare {
   font: 400 12px var(--mono);
   white-space: nowrap;
 }
+.cv-edu-text {
+  margin-top: 8px;
+}
 .cv-note {
   color: var(--faint);
   font-size: 13.5px;

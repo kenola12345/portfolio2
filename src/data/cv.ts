@@ -50,10 +50,10 @@ export const cv = {
       bullets: [
         { en: 'Built and maintained client web apps in Next.js, React, TypeScript and Astro, including CMS-driven sites on WordPress and headless CMS: 10+ projects, from the first build through release and later updates.', ja: 'Next.js・React・TypeScript・Astro で Web アプリケーション・サイトを実装し、WordPress・ヘッドレス CMS と連携したサイトも開発・運用。10 件以上の案件で、実装から公開、公開後の更新までを担当しました。' },
         { en: 'Housing brand site for a major developer (Next.js SSG, TypeScript): connected external APIs for listings, access rankings, new listings, open houses and sold-out properties, built property search, and built a click-tracking API for property cards. Tests with Jest and Testing Library.', ja: '不動産ブランドサイト（大手デベロッパー）：Next.js（SSG）・TypeScript で物件検索を実装し、物件一覧・アクセスランキング・新着・オープンハウス・完売物件の外部 API と連携。物件カードのクリック計測 API も実装し、Jest・Testing Library でテストを書きました。' },
-        { en: 'Resort hotel site in 7 languages (Astro, TypeScript, Tailwind CSS, headless CMS): forms with reCAPTCHA and validation, GTM tags moved off Universal Analytics, staging and production deploys with GitHub Actions.', ja: 'リゾートホテル公式サイト（7 言語）：Astro・TypeScript・Tailwind CSS・ヘッドレス CMS で構築。reCAPTCHA 付きフォームとバリデーション、GTM のユニバーサルアナリティクスからの移行、GitHub Actions でのステージング・本番デプロイを担当しました。' },
+        { en: 'Resort hotel site in 7 languages (Astro, TypeScript, Tailwind CSS, headless CMS): built the site on a headless CMS, added the forms (reCAPTCHA, validation), moved GTM tags off Universal Analytics, and set up staging and production deploys with GitHub Actions.', ja: 'リゾートホテル公式サイト（7 言語）：Astro・TypeScript・Tailwind CSS・ヘッドレス CMS でコンテンツを管理できる構成で構築。reCAPTCHA 付きフォームとバリデーション、GTM のユニバーサルアナリティクスからの移行、GitHub Actions でのステージング・本番デプロイを担当しました。' },
         { en: 'Condominium and rental sites (EJS, SCSS, Astro): 20+ property pages, a Google Maps property map, and a lineup fed by an external API with a fallback for build failures. Vitest tests.', ja: '分譲マンション・賃貸物件サイト（EJS・SCSS・Astro）：20 ページ以上の物件ページ、Google Maps の物件マップ、ビルド失敗に備えたフォールバック付きの外部 API ラインナップ表示を実装し、Vitest でテストしました。' },
-        { en: 'Landing pages (Astro, EJS, Playwright, Netlify): per-clinic pricing generated at build time from URL parameters, redirects for multiple clinics, noindex control. Built the app landing page from scratch in Astro and TypeScript.', ja: 'ランディングページ（Astro・EJS・Playwright・Netlify）：URL パラメータからクリニックごとの料金をビルド時に生成し、複数クリニックへのリダイレクトと noindex を制御。アプリの LP は Astro・TypeScript でゼロから構築しました。' },
-        { en: 'Reusable components (BEM / SCSS), mobile-first pages from Figma, Photoshop and Adobe XD designs, SEO and accessibility (WCAG). Page load speed improved by up to 30%. 3D and scroll animation with React Three Fiber, GSAP and Framer Motion.', ja: '再利用しやすいコンポーネント構成（BEM/SASS）と、Figma・Photoshop・Adobe XD のデザインのモバイルファースト実装、SEO・アクセシビリティ（WCAG）への対応。読み込み速度を最大 30% 改善し、React Three Fiber・GSAP・Framer Motion で 3D・スクロールアニメーションも実装しました。' },
+        { en: 'Landing pages (Astro, EJS, Playwright, Netlify): per-clinic pricing generated at build time from URL parameters, redirects for multiple clinics, noindex control, Playwright tests. Built the app landing page from scratch in Astro and TypeScript.', ja: 'ランディングページ（Astro・EJS・Playwright・Netlify）：URL パラメータからクリニックごとの料金をビルド時に生成し、複数クリニックへのリダイレクトと noindex を制御。アプリの LP は Astro・TypeScript でゼロから構築し、GTM・OGP、GitHub Actions・Netlify でのデプロイも設定しました。' },
+        { en: 'Reusable components (BEM / SCSS), mobile-first pages built from Figma, Photoshop and Adobe XD designs, SEO setup and accessibility (WCAG best practices). Page load speed improved by up to 30%. Also built 3D and scroll animation with React Three Fiber, GSAP and Framer Motion.', ja: '再利用しやすいコンポーネント構成（BEM/SASS）と、Figma・Photoshop・Adobe XD のデザインのモバイルファースト実装、SEO・アクセシビリティ（WCAG）への対応。読み込み速度を最大 30% 改善し、React Three Fiber・GSAP・Framer Motion で 3D・スクロールアニメーションも実装しました。' },
         { en: 'Mentored 2–3 junior developers with code reviews and best-practice workshops.', ja: '2〜3 名のジュニアデベロッパーを、コードレビューとベストプラクティスの勉強会でメンタリングしました。' },
       ],
     },
@@ -86,10 +86,10 @@ export const cv = {
   skills: [
     { label: { en: 'Frontend', ja: 'フロントエンド' }, items: 'TypeScript, JavaScript (ES2015+), React, Next.js, Astro, HTML5, CSS3, Tailwind CSS, SCSS, BEM' },
     { label: { en: 'Backend (built in projects)', ja: 'バックエンド（案件で実装）' }, items: 'Node.js (REST API), PostgreSQL, Firebase' },
-    { label: { en: 'Currently learning (AXR)', ja: 'バックエンド（学習中）' }, items: 'REST API design, relational database design, authentication, backend system design, Docker, Prisma' },
+    { label: { en: 'Currently learning (AXR)', ja: 'バックエンド（学習中）' }, items: 'REST API design, relational database design (schema, indexes, transactions), authentication, backend system design, Docker, Prisma' },
     { label: { en: 'Testing / Delivery', ja: 'テスト・開発プロセス' }, items: 'Jest, Testing Library, Vitest, Playwright, Git, GitHub Actions (CI/CD), Netlify' },
     { label: { en: 'APIs / Web', ja: 'API・Web 全般' }, items: 'REST API integration, Google Maps API, SEO, accessibility (WCAG), performance, multilingual sites (7 languages), GTM, reCAPTCHA' },
-    { label: { en: 'CMS', ja: 'CMS' }, items: 'WordPress, headless CMS' },
+    { label: { en: 'CMS', ja: 'CMS' }, items: 'WordPress, headless CMS (CMS-driven sites and content integration)' },
     { label: { en: 'Animation / 3D', ja: 'アニメーション・3D' }, items: 'GSAP, Framer Motion, React Three Fiber (Three.js), Lenis' },
     { label: { en: 'Tools', ja: 'ツール' }, items: 'Figma, Claude Code, Cursor, Vite, webpack, Biome, ESLint' },
     { label: { en: 'Also used', ja: 'そのほか' }, items: 'Vue.js (basic), jQuery, Gulp, Zustand, nanostores, Barba.js, Swiper, Splide' },
@@ -107,14 +107,22 @@ export const cv = {
     },
   ],
   strengths: {
-    en: 'Three years of frontend work in React, Next.js and TypeScript, plus backend pieces I built myself in freelance work: the screen, the API and the database. At Holon I handled external API integration, testing and deployment setup. Native in both Japanese and English, comfortable working with designers and overseas members, and I led code reviews and workshops for junior developers. Next, I want to build real backend and database design experience in a team, learning while contributing to the product.',
-    ja: 'フロントエンド（React・Next.js・TypeScript）の約 3 年の実務経験に加えて、フリーランスの案件では、Node.js・PostgreSQL のカート追加 API、Node.js・Firebase の予約システムを自分で実装しました。画面から、API、データベースまでの流れを一通り作った経験です。ホロンでは、外部 API との連携、テスト、デプロイの設定まで担当してきました。日本語と英語の両方が母語で、デザイナーや海外のメンバーともやり取りができます。ジュニアデベロッパーのコードレビューや勉強会も担当しました。今後は、フロントエンドの経験を活かしながら、バックエンドとデータベース設計の実務経験を積み、チームの中で学びながらプロダクトの改善に貢献したいと考えています。',
+    en: 'Three years of frontend work in React, Next.js and TypeScript, plus backend pieces I built myself in freelance work: the screen, the API and the database. That base started with the Udemy full-stack course I took when moving from localization into engineering. At Holon I handled external API integration, testing and deployment setup. Native in both Japanese and English, comfortable working with designers and overseas members, and I led code reviews and workshops for junior developers. Next, I want to build real backend and database design experience in a team. I am learning REST API design, database design, Docker and authentication at AXR, with AI tools (Claude Code, Cursor). I do not have much experience running a backend in production yet, so I want to keep learning inside a team while contributing to the product.',
+    ja: 'フロントエンド（React・Next.js・TypeScript）の約 3 年の実務経験に加えて、フリーランスの案件では、Node.js・PostgreSQL のカート追加 API、Node.js・Firebase の予約システムを自分で実装しました。画面から、API、データベースまでの流れを一通り作った経験です。この土台は、翻訳業からエンジニアへ転向する際に、Udemy のフルスタック開発講座で独学したことから始まっています。ホロンでは、外部 API との連携、テスト、デプロイの設定まで担当してきました。日本語と英語の両方が母語で、デザイナーや海外のメンバーともやり取りができます。ジュニアデベロッパーのコードレビューや勉強会も担当しました。今後は、フロントエンドの経験を活かしながら、バックエンドとデータベース設計の実務経験を積み上げていきたいと考えています。現在は株式会社 AXR で、REST API 設計、DB 設計、Docker、認証などを、AI ツール（Claude Code・Cursor）も使いながら学び、実践しています。バックエンドを本番で運用した経験はまだ多くないため、チームの中で学びながら、プロダクトの改善に貢献したいです。',
   } as L10n,
   education: [
     {
       name: { en: 'Temple University, Japan Campus', ja: 'テンプル大学ジャパンキャンパス' } as L10n,
       text: { en: 'Bachelor of Arts in Economics · Behavioral Economics study', ja: '経済学士（BA）· 行動経済学を学ぶ' } as L10n,
       period: '2020',
+    },
+    {
+      name: { en: 'The Complete Full-Stack Web Development Bootcamp · Udemy (Dr. Angela Yu)', ja: 'The Complete Full-Stack Web Development Bootcamp · Udemy' } as L10n,
+      text: {
+        en: 'Self-study in full-stack web development (HTML, CSS, JavaScript, Node.js, Express, React, MongoDB, REST APIs). This course was my move from localization into software engineering, and led directly to my freelance full-stack projects.',
+        ja: 'HTML・CSS・JavaScript から Node.js・Express・React・MongoDB まで、フルスタック開発を独学で学習。翻訳業からエンジニアへのキャリアチェンジのきっかけとなり、受講後はフリーランスとして Web 開発案件に従事しました。',
+      } as L10n,
+      period: '2022/11 – 2023/01',
     },
   ],
   languages: {
