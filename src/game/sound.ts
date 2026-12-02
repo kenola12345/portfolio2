@@ -28,6 +28,8 @@ export function unlockAudio() {
 }
 
 export const isMuted = () => muted;
+/** リズムゲームの曲が使う、音の時計と出口（unlockAudio のあとだけ） */
+export const getAudio = () => ctx;
 
 export function setMuted(value: boolean) {
   muted = value;

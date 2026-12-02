@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { narrowStates, wideStates } from './states';
 import { createWorld } from './world';
 import { bridge, type ArenaHost } from './bridge';
-import type { Engine } from '../game/engine';
 import { siteChain, type ShowName } from './dancer';
 
 /**
@@ -29,21 +28,15 @@ export function startScene(canvas: HTMLCanvasElement) {
 
   // ---- アリーナ：エンジンを受け取ると、カメラが対戦の位置へ動いて、エンジンを進め始める ----
   let arenaHost: ArenaHost | null = null;
-  let lastEngine: Engine | null = null;
   let arenaT = 0;
-  let acc = 0;
-  const STEP = 1 / 60;
-  const lastArena = { pos: new THREE.Vector3(0, 3, 17), look: new THREE.Vector3(0, 2.1, 0) };
+  const lastArena = { pos: new THREE.Vector3(0, 2.4, 8.2), look: new THREE.Vector3(0, 1.1, 0) };
   bridge.enter = (host) => {
     arenaHost = host;
-    lastEngine = host.engine;
     world.reset();
-    acc = 0;
   };
   bridge.exit = () => {
     arenaHost = null;
   };
-  bridge.fx = (e) => world.fx(e);
   bridge.ready = true;
 
   // ---- 入力：カーソル（なめらかに追う）----
@@ -143,7 +136,12 @@ export function startScene(canvas: HTMLCanvasElement) {
   };
 
   // ---- ダンサーが見せる技：いまの節の技。連なり（トップロック → 技 → トップロック）は、ダンサー（dancer.ts）が、終わるまで流してから、替える ----
-  const showEnv = () => (targetMove ? { move: targetMove, env: 1 } : null);
+  // リズムゲーム中は、ゲームが決めた技（コンボが続くほど大きな技）。そうでなければ、いまの節の技
+  const wantMove = () => (arenaHost ? arenaHost.move : targetMove);
+  const showEnv = () => {
+    const m = wantMove();
+    return m ? { move: m, env: 1 } : null;
+  };
   // 立ち位置が替わるのも、いまの連なりが終わってから（そのあと、次の節の位置まで走る）
   let latchedX = 0;
 
@@ -177,7 +175,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     lookNow.lerp(targetLook, damp);
     drift.lerp(driftNow, damp);
     // ダンサーは、次の節の立ち位置まで、走って移る（着いたら、その節の技を見せる）
-    if (!(siteChain.key !== null && targetMove !== siteChain.key)) latchedX = danceXTarget;
+    if (!(siteChain.key !== null && wantMove() !== siteChain.key)) latchedX = arenaHost ? 0 : danceXTarget;
     const gap = latchedX - danceXNow;
     const walking = !calm && Math.abs(gap) > 0.12;
     if (first) danceXNow = latchedX = danceXTarget;
@@ -185,20 +183,14 @@ export function startScene(canvas: HTMLCanvasElement) {
     else danceXNow += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
     smooth.lerp(pointer, 1 - Math.exp(-dt * 8));
 
-    // アリーナへの切り替わり（約 1.1 秒）。入りきってから、エンジンを進める
+    // ゲームへの切り替わり（約 1.1 秒）。入りきってから、ゲームを進める（音の時計で動くので、毎フレーム呼ぶだけ）
     arenaT = THREE.MathUtils.clamp(arenaT + (arenaHost ? 1 : -1) * (dt / 1.1), 0, 1);
-    if (arenaHost && arenaT > 0.55) {
-      acc += dt;
-      while (acc >= STEP) {
-        arenaHost.tick(STEP);
-        acc -= STEP;
-      }
-    }
-    const engine = arenaHost ? arenaHost.engine : arenaT > 0 ? lastEngine : null;
+    if (arenaHost && arenaT > 0.55) arenaHost.tick(dt);
     if (arenaHost) {
-      const c = world.arenaCamera(arenaHost.engine, camera.fov, camera.aspect);
-      lastArena.pos.copy(c.pos);
-      lastArena.look.copy(c.look);
+      // 細い画面（スマホ）では、ダンサーが両はしまで見えるよう、引いて見る。譜面は画面の下半分なので、ダンサーは上のほうに置く
+      const portrait = camera.aspect < 0.95;
+      lastArena.pos.set(0, portrait ? 2.5 : 2.3, portrait ? 11.5 : 8.6);
+      lastArena.look.set(0, portrait ? -0.3 : 0.3, 0);
     }
 
     // ホームのカメラ（カーソルで、ほんの少し動く）と、対戦のカメラを、混ぜる
@@ -215,7 +207,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     camera.lookAt(look);
     camera.updateMatrixWorld();
 
-    world.update({ engine, arenaT, dt, show: arenaT < 0.4 && !walking ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm });
+    world.update({ engine: null, arenaT, dt, show: (arenaT < 0.4 || arenaHost) && !walking ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm, pulse: arenaHost ? arenaHost.pulse : 0 });
 
     renderer.render(scene, camera);
   };

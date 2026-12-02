@@ -1,17 +1,24 @@
 ---
 /**
- * アリーナ：ホームの最後の見出しと「Enter the Arena」ボタン、押すと全画面で始まる対戦（ブレイクダンスのバトル）の画面。
- * 3D の舞台は背景の 1 つのシーンを使い、ここは遊ぶための画面（体力・技の表示・操作・結果・ランキング）を受け持つ。
- * 見た目は、サイトのほかの部分と同じ（同じ書体・色・ボタン）。
+ * ダンスバトル（リズムゲーム）：ホームの最後の見出しと「Start the beat」ボタン、押すと全画面で始まる、音楽に合わせて 4 つのレーンを叩くゲーム。
+ * 3D のダンサーは、背景の 1 つのシーンで、曲に合わせて踊る。コンボがつながるほど、大きな技を見せる。ここは、遊ぶための画面（譜面・判定・結果・ランキング）。
+ * 曲は、Web Audio で作った自作のもの（音源ファイルなし）。見た目は、サイトのほかの部分と同じ（同じ書体・色・ボタン）。
  */
 import { home } from '../../data/home';
-import { moveNames, neon } from '../../data/neon';
+import { neon } from '../../data/neon';
 import { useT } from '../../lib/i18n';
 
 const t = useT(Astro.url);
-const moves = moveNames;
 /** 全部大文字の文言を、ほかのボタンと同じ、文頭だけ大文字にする（英語のみ） */
 const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase() : s);
+const KEYS = ['D', 'F', 'J', 'K'];
+/** 難易度と、その曲の名前（曲は難易度で決まる） */
+const PICKS = [
+  ['easy', neon.arena.easy, neon.arena.trackChill],
+  ['medium', neon.arena.medium, neon.arena.trackOldSchool],
+  ['hard', neon.arena.hard, neon.arena.trackStylish],
+] as const;
+const LEVELS = ['easy', 'medium', 'hard'] as const;
 ---
 
 <section class="arena-intro" id="arena" data-scene="arena" aria-labelledby="arena-title">
@@ -28,79 +35,66 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
   </div>
 </section>
 
-<!-- 対戦の画面 -->
+<!-- ゲームの画面 -->
 <div
   class="arena"
   data-arena
   hidden
-  role="dialog"
-  aria-modal="true"
-  aria-label={t(neon.arena.label)}
   tabindex="-1"
+  role="dialog"
+  aria-label={t(neon.arena.label)}
   data-win={t(home.arcade.win)}
   data-over={t(home.arcade.over)}
   data-time={t(home.arcade.time)}
-  data-round={t(neon.arena.round)}
-  data-fight={t(neon.arena.fight)}
-  data-ko={t(neon.arena.ko)}
   data-saving={t(home.arcade.saving)}
   data-save={t(home.arcade.save)}
   data-loading={t(home.arcade.loading)}
   data-empty={t(home.arcade.empty)}
   data-load-error={t(home.arcade.loadError)}
-  data-speed={t(neon.arena.speed)}
-  data-power={t(neon.arena.power)}
-  data-m-windmill={t(moves.windmill)}
-  data-m-flare={t(moves.flare)}
-  data-m-headspin={t(moves.headspin)}
-  data-m-freeze={t(moves.freeze)}
-  data-m-airflare={t(moves.airflare)}
-  data-m-airwindmill={t(moves.airwindmill)}
+  data-ready={t(neon.arena.ready)}
+  data-playing={t(neon.arena.play)}
+  data-combo-label={t(neon.arena.combo)}
+  data-accuracy={t(neon.arena.accuracy)}
+  data-max-combo={t(neon.arena.maxCombo)}
+  data-j-perfect={t(neon.arena.perfect)}
+  data-j-great={t(neon.arena.great)}
+  data-j-ok={t(neon.arena.ok)}
+  data-j-miss={t(neon.arena.miss)}
 >
   <div class="hud">
-    <div class="pill you">
-      <span class="face" aria-hidden="true">{t(neon.arena.you)}</span>
-      <span class="pct" data-p-pct>0%</span>
-      <span class="stocks" data-p-stocks aria-label={t(home.arcade.lives)}></span>
-    </div>
     <div class="meter" aria-hidden="true">
-      <p class="round" data-round-label></p>
+      <p class="round" data-acc></p>
       <p class="score"><span data-score>000000</span> · <span data-clock>0:00.0</span></p>
     </div>
-    <div class="pill foe">
-      <span class="stocks" data-c-stocks></span>
-      <span class="pct" data-c-pct>0%</span>
-      <span class="face" data-c-name aria-hidden="true">CPU</span>
-    </div>
-  </div>
-
-  <div class="callout you-call" data-call-you hidden role="status">
-    <small data-call-tag></small>
-    <strong data-call-name></strong>
-    <em data-call-dmg></em>
-  </div>
-  <div class="callout foe-call" data-call-foe hidden>
-    <small data-foe-tag></small>
-    <strong data-foe-name></strong>
-    <em data-foe-dmg></em>
   </div>
 
   <p class="banner" data-banner aria-live="polite"></p>
+  <p class="judge" data-judge aria-hidden="true"></p>
+  <p class="combo" data-combo-box aria-hidden="true"><strong data-combo>0</strong><small>{t(neon.arena.combo)}</small></p>
 
   <button type="button" class="top-btn sound" data-sound aria-pressed="false" aria-label={t(home.arcade.sound)}>♪</button>
   <button type="button" class="top-btn exit" data-exit aria-label={t(home.arcade.exit)}>✕</button>
   <p class="keys">{t(home.arcade.controlsKeys)}</p>
 
-  <!-- タッチ端末：画面の操作ボタン -->
-  <div class="pad">
-    <div class="stick" data-stick role="group" aria-label={t(home.arcade.stick)}></div>
-    <div class="act">
-      <button type="button" data-key="light" class="b-light" aria-label={t(home.arcade.light)}>{t(neon.arena.speed)}</button>
-      <button type="button" data-key="heavy" class="b-heavy" aria-label={t(home.arcade.heavy)}>{t(neon.arena.power)}</button>
+  <!-- 4 つのレーン：音符が上から落ちてくる。キー（D F J K / 矢印）か、レーンをタップで叩く -->
+  <div class="lanes" data-lanes role="group" aria-label={t(neon.arena.lanes)}>
+    <canvas data-notes></canvas>
+    {KEYS.map((k, i) => <button type="button" class="lane" data-lane={i} tabindex="-1" aria-label={`${t(neon.arena.lane)} ${i + 1}`}><span>{k}</span></button>)}
+  </div>
+
+  <div class="menu" data-menu hidden>
+    <strong>{t(neon.arena.title)}</strong>
+    <div class="pick" role="group" aria-label={t(neon.arena.level)}>
+      <span class="pick__label">{t(neon.arena.level)}</span>
+      {PICKS.map(([lv, name, song]) => <button type="button" data-level={lv} aria-pressed="false"><b>{t(name)}</b><small>{t(song)}</small></button>)}
+    </div>
+    <div class="row">
+      <button type="button" data-play>{t(neon.arena.play)}</button>
+      <button type="button" data-board-open>{t(home.arcade.showBoard)}</button>
+      <button type="button" data-menu-exit>{t(home.arcade.exit)}</button>
     </div>
   </div>
 
-  <!-- 結果 -->
   <div class="result" data-result hidden>
     <strong data-result-title></strong>
     <span data-result-score></span>
@@ -115,16 +109,20 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
     </form>
     <div class="row" data-result-actions>
       <button type="button" data-again>{t(home.arcade.again)}</button>
+      <button type="button" data-change>{t(neon.arena.change)}</button>
       <button type="button" data-board-open>{t(home.arcade.showBoard)}</button>
       <button type="button" data-result-exit>{t(home.arcade.exit)}</button>
     </div>
   </div>
 </div>
 
-<!-- ランキング（アリーナの外からも、結果の画面からも開ける） -->
+<!-- ランキング（ゲームの外からも、結果の画面からも開ける） -->
 <div class="lb" data-board hidden role="dialog" aria-modal="true" aria-labelledby="arena-board-title">
   <div class="lb-card">
     <strong id="arena-board-title">{t(home.arcade.boardTitle)}</strong>
+    <div class="lb-tabs" role="group" aria-label={t(neon.arena.level)}>
+      {LEVELS.map((lv) => <button type="button" data-board-tab={lv} aria-pressed="false">{t(neon.arena[lv])}</button>)}
+    </div>
     <p class="note" data-board-note role="status"></p>
     <ol data-board-list></ol>
     <button type="button" data-board-close>{t(home.arcade.close)}</button>
@@ -132,9 +130,10 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
 </div>
 
 <script>
-  import { createEngine, type Engine, type InputKey, type MoveName } from '../../game/engine';
+  import { createRhythm, LANES, LEVELS, TRACK_FOR, type Judge, type Level, type Rhythm } from '../../game/rhythm';
   import { bridge, type ArenaHost } from '../../scene/bridge';
-  import { isMuted, play, setMuted, unlockAudio } from '../../game/sound';
+  import type { ShowName } from '../../scene/dancer';
+  import { isMuted, setMuted, unlockAudio } from '../../game/sound';
   import { cleanName, leaderboardEnabled, submitScore, topEntries, type Entry } from '../../lib/leaderboard';
 
   const root = document.querySelector<HTMLElement>('[data-arena]');
@@ -144,15 +143,15 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
     const d = root.dataset;
     const openBtn = document.querySelector<HTMLButtonElement>('[data-arena-open]')!;
     const warn = document.querySelector<HTMLElement>('[data-arena-warn]')!;
-    const pPct = $('[data-p-pct]');
-    const cPct = $('[data-c-pct]');
-    const pStocks = $('[data-p-stocks]');
-    const cStocks = $('[data-c-stocks]');
-    const cName = $('[data-c-name]');
-    const roundLabel = $('[data-round-label]');
+    const accEl = $('[data-acc]');
     const scoreEl = $('[data-score]');
     const clockEl = $('[data-clock]');
     const banner = $('[data-banner]');
+    const judgeEl = $('[data-judge]');
+    const comboBox = $('[data-combo-box]');
+    const comboEl = $('[data-combo]');
+    const lanesEl = $('[data-lanes]');
+    const canvas = $<HTMLCanvasElement>('[data-notes]');
     const result = $('[data-result]');
     const resultTitle = $('[data-result-title]');
     const resultScore = $('[data-result-score]');
@@ -161,8 +160,6 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
     const saveBtn = $<HTMLButtonElement>('[data-save-btn]');
     const entryError = $('[data-entry-error]');
     const resultActions = $('[data-result-actions]');
-    const callYou = $('[data-call-you]');
-    const callFoe = $('[data-call-foe]');
     const boardList = board.querySelector<HTMLElement>('[data-board-list]')!;
     const boardNote = board.querySelector<HTMLElement>('[data-board-note]')!;
 
@@ -173,60 +170,126 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`;
     };
 
-    let engine: Engine | null = null;
+    let game: Rhythm | null = null;
+    let lastShown: Rhythm['view']['last'] = null;
     let running = false;
     let pending: Entry | null = null;
     let lastSaved: Entry | null = null;
     let boardReturn: HTMLElement | null = null;
-    const timers: Record<string, number> = {};
 
-    // ---- 画面の表示 ----
-    const dots = (el: HTMLElement, n: number) => {
-      if (el.childElementCount !== Math.max(n, 0)) {
-        el.replaceChildren(...Array.from({ length: Math.max(n, 0) }, () => document.createElement('i')));
-      }
-    };
+    // コンボが長いほど、大きな技（0 = トップロックだけ）。曲が終わったら、フリーズで決める
+    const LEVEL_MOVES: (ShowName | null)[] = [null, 'elbowspin', 'windmill', 'headspin', 'flare', 'airflare'];
+
     const setText = (el: HTMLElement, text: string) => {
       if (el.textContent !== text) el.textContent = text;
     };
-    function renderHud() {
-      if (!engine) return;
-      const v = engine.view;
-      setText(pPct, `${Math.floor(v.player.percent)}%`);
-      setText(cPct, `${Math.floor(v.cpu.percent)}%`);
-      pPct.classList.toggle('hot', v.player.percent > 100);
-      cPct.classList.toggle('hot', v.cpu.percent > 100);
-      dots(pStocks, v.player.stocks);
-      dots(cStocks, v.cpu.stocks);
-      setText(cName, v.roundName);
-      setText(roundLabel, `${d.round} ${Math.min(v.round, 3) + 1} · ${v.roundName}`);
-      setText(scoreEl, pad(v.score));
-      setText(clockEl, fmtTime((v.frame * 1000) / 60));
-      const text =
-        v.phase === 'intro' ? (v.phaseT < 50 ? `${d.round} ${v.round + 1}` : d.fight!) : v.phase === 'clear' ? d.ko! : '';
-      setText(banner, text);
-      banner.dataset.on = text ? '' : undefined;
-      if (!text) delete banner.dataset.on;
+    const JUDGE_TEXT: Record<Judge, string> = { perfect: d.jPerfect!, great: d.jGreat!, ok: d.jOk!, miss: d.jMiss! };
+
+    // ---- 譜面の描画（canvas）----
+    const ctx = canvas.getContext('2d')!;
+    const COLORS = ['#8cbf9b', '#f1ece3', '#b8a99a', '#d9a066'];
+    let cw = 0;
+    let ch = 0;
+    const fit = () => {
+      const r = lanesEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = r.width;
+      ch = r.height;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    function drawNotes() {
+      if (!game) return;
+      const v = game.view;
+      ctx.clearRect(0, 0, cw, ch);
+      const lw = cw / LANES;
+      const hitY = ch * 0.84;
+      // レーンの線と、判定の線
+      ctx.strokeStyle = 'rgba(241,236,227,0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= LANES; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * lw, 0);
+        ctx.lineTo(i * lw, ch);
+        ctx.stroke();
+      }
+      for (let i = 0; i < LANES; i++) {
+        if (v.pressed[i]) {
+          ctx.fillStyle = `${COLORS[i]}33`;
+          ctx.fillRect(i * lw, 0, lw, ch);
+        }
+      }
+      ctx.strokeStyle = 'rgba(241,236,227,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, hitY);
+      ctx.lineTo(cw, hitY);
+      ctx.stroke();
+      // 叩けたときの演出：判定の線から、光の柱と、広がる輪（判定のよさで、色と大きさが変わる）
+      for (const f of v.fx) {
+        const age = v.now - f.at;
+        if (age < 0 || age > 0.45 || f.judge === 'miss') continue;
+        const p = age / 0.45;
+        const cx = f.lane * lw + lw / 2;
+        const col = f.judge === 'perfect' ? '#8cbf9b' : f.judge === 'great' ? '#f1ece3' : '#b8a99a';
+        const g = ctx.createLinearGradient(0, hitY, 0, hitY - ch * 0.55);
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = (1 - p) * (f.judge === 'perfect' ? 0.5 : 0.3);
+        ctx.fillStyle = g;
+        ctx.fillRect(f.lane * lw, hitY - ch * 0.55, lw, ch * 0.55);
+        ctx.globalAlpha = 1 - p;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3 * (1 - p) + 1;
+        ctx.beginPath();
+        ctx.arc(cx, hitY, lw * (0.18 + 0.5 * p) * (f.judge === 'perfect' ? 1.25 : 1), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      const nh = Math.max(10, ch * 0.035);
+      for (const n of v.notes) {
+        if (n.judged) continue;
+        const dt = n.t - v.now;
+        if (dt > v.travel) break;
+        const y = hitY - (dt / v.travel) * hitY;
+        ctx.fillStyle = COLORS[n.lane];
+        ctx.fillRect(n.lane * lw + lw * 0.1, y - nh / 2, lw * 0.8, nh);
+      }
     }
 
-    const showCall = (el: HTMLElement, tag: string, name: string, dmg: number, key: string) => {
-      el.querySelector('small')!.textContent = tag;
-      el.querySelector('strong')!.textContent = name;
-      el.querySelector('em')!.textContent = String(dmg);
-      el.hidden = false;
-      el.classList.remove('pop');
-      void el.offsetWidth;
-      el.classList.add('pop');
-      window.clearTimeout(timers[key]);
-      timers[key] = window.setTimeout(() => (el.hidden = true), 1400);
-    };
-    const moveLabel = (m: MoveName) => d[`m${m[0].toUpperCase()}${m.slice(1)}`] ?? m.toUpperCase();
-    const heavy = (m: MoveName) => m === 'flare' || m === 'freeze' || m === 'airwindmill';
+    // ---- 画面の表示 ----
+    function render() {
+      if (!game) return;
+      const v = game.view;
+      setText(scoreEl, pad(v.score));
+      setText(clockEl, fmtTime(Math.max(v.now, 0) * 1000));
+      setText(accEl, v.last || v.score ? `${d.accuracy} ${Math.round(v.accuracy * 100)}%` : '');
+      setText(comboEl, String(v.combo));
+      comboBox.classList.toggle('idle', v.combo === 0);
+      comboBox.classList.toggle('hot', v.combo >= 10);
+      const fresh = v.last && v.now - v.last.at < 0.45;
+      setText(judgeEl, fresh ? JUDGE_TEXT[v.last!.judge] : '');
+      judgeEl.dataset.j = fresh ? v.last!.judge : '';
+      if (v.last !== lastShown) {
+        lastShown = v.last;
+        for (const el of [judgeEl, comboEl]) {
+          el.classList.remove('pop');
+          void el.offsetWidth; // アニメーションをやり直す
+          el.classList.add('pop');
+        }
+        comboEl.classList.toggle('milestone', v.combo > 0 && v.combo % 10 === 0);
+      }
+      const text = v.phase === 'play' && v.now < 3 ? d.ready! : '';
+      setText(banner, text);
+      if (text) banner.dataset.on = '';
+      else delete banner.dataset.on;
+      drawNotes();
+    }
 
     function onEnd(kind: 'won' | 'over', score: number, timeMs: number) {
+      const v = game!.view;
       resultTitle.textContent = kind === 'won' ? d.win! : d.over!;
-      resultScore.textContent =
-        kind === 'won' ? `SCORE ${pad(score)} · ${d.time} ${fmtTime(timeMs)}` : `SCORE ${pad(score)}`;
+      resultScore.textContent = `SCORE ${pad(score)} · ${d.accuracy} ${Math.round(v.accuracy * 100)}% · ${d.maxCombo} ${v.maxCombo}`;
       result.hidden = false;
       if (kind === 'won' && leaderboardEnabled()) {
         pending = { name: '', score, timeMs };
@@ -248,13 +311,21 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
     }
 
     const host: ArenaHost = {
-      get engine() {
-        return engine!;
+      get move() {
+        if (!game) return null;
+        const v = game.view;
+        if (v.phase === 'done') return v.accuracy >= 0.5 ? 'freeze' : null;
+        return LEVEL_MOVES[v.level];
+      },
+      get pulse() {
+        const v = game?.view;
+        const f = v?.fx[v.fx.length - 1];
+        return v && f && f.judge !== 'miss' ? Math.exp(-(v.now - f.at) * 9) : 0;
       },
       tick() {
-        if (!running || document.hidden || !engine) return;
-        engine.step();
-        renderHud();
+        if (!running || !game) return;
+        game.step();
+        render();
       },
     };
 
@@ -262,11 +333,51 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       result.hidden = true;
       entryForm.hidden = true;
       resultActions.hidden = false;
-      callYou.hidden = true;
-      callFoe.hidden = true;
       pending = null;
-      engine!.reset();
-      renderHud();
+      fit();
+      game!.reset();
+      render();
+    }
+
+    // ---- 曲と難易度の選択（前回の選択を覚えておく）----
+    const store = {
+      get: (k: string) => {
+        try {
+          return localStorage.getItem(k);
+        } catch {
+          return null;
+        }
+      },
+      set: (k: string, v: string) => {
+        try {
+          localStorage.setItem(k, v);
+        } catch {
+          /* 保存できなくても、遊べる */
+        }
+      },
+    };
+    const savedLevel = store.get('rhythm-level');
+    let level: Level = LEVELS.includes(savedLevel as Level) ? (savedLevel as Level) : 'medium';
+    const menu = $('[data-menu]');
+    const levelBtns = Array.from(menu.querySelectorAll<HTMLElement>('[data-level]'));
+    const showPicks = () => levelBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
+    levelBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        level = b.dataset.level as Level;
+        store.set('rhythm-level', level);
+        showPicks();
+      }),
+    );
+    showPicks();
+
+    function showMenu() {
+      running = false;
+      game?.stop();
+      bridge.exit();
+      result.hidden = true;
+      banner.removeAttribute('data-on');
+      menu.hidden = false;
+      menu.querySelector<HTMLElement>('[data-play]')?.focus();
     }
 
     function enter() {
@@ -275,32 +386,42 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
         return;
       }
       unlockAudio();
-      engine ??= createEngine({
-        onSound: play,
-        onFx: (fx) => bridge.fx(fx),
-        onHud: renderHud,
-        onMove: (move, dmg, byPlayer) =>
-          showCall(byPlayer ? callYou : callFoe, heavy(move) ? d.power! : d.speed!, moveLabel(move), dmg, byPlayer ? 'you' : 'foe'),
-        onEnd,
-      });
-      reset();
+      game ??= createRhythm({ onEnd });
       document.documentElement.setAttribute('data-in-arena', '');
       root!.hidden = false;
+      showMenu();
+    }
+
+    let starting = false;
+    async function start() {
+      if (starting || !game) return;
+      starting = true;
+      menu.hidden = true;
+      setText(banner, d.loading!);
+      banner.dataset.on = '';
+      await game.load(TRACK_FOR[level], level); // 曲を読んで、譜面を作る（初回だけ、少し待つ）
+      starting = false;
+      if (root!.hidden || !menu.hidden) return;
       running = true;
+      reset();
       bridge.enter(host);
       root!.focus({ preventScroll: true });
     }
 
     function exit() {
       running = false;
-      ALL.forEach((k) => engine?.setInput(k, false));
+      game?.stop();
       bridge.exit();
+      menu.hidden = true;
       root!.hidden = true;
       document.documentElement.removeAttribute('data-in-arena');
       openBtn.focus({ preventScroll: true });
     }
 
     openBtn.addEventListener('click', enter);
+    $('[data-play]').addEventListener('click', () => void start());
+    $('[data-menu-exit]').addEventListener('click', exit);
+    $('[data-change]').addEventListener('click', showMenu);
     $('[data-exit]').addEventListener('click', exit);
     $('[data-result-exit]').addEventListener('click', exit);
     $('[data-again]').addEventListener('click', reset);
@@ -314,20 +435,23 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       setMuted(!isMuted());
       showSound();
     });
+    window.addEventListener('resize', () => running && fit());
 
-    // ---- キーボード ----
-    const KEYS: Record<string, InputKey> = {
-      ArrowLeft: 'left', a: 'left', A: 'left',
-      ArrowRight: 'right', d: 'right', D: 'right',
-      ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump',
-      ArrowDown: 'down', s: 'down', S: 'down',
-      j: 'light', J: 'light', z: 'light', Z: 'light',
-      k: 'heavy', K: 'heavy', x: 'heavy', X: 'heavy',
+    // ---- キーボード：D F J K と、矢印（← ↓ ↑ →）----
+    const KEYS: Record<string, number> = {
+      d: 0, D: 0, ArrowLeft: 0,
+      f: 1, F: 1, ArrowDown: 1,
+      j: 2, J: 2, ArrowUp: 2,
+      k: 3, K: 3, ArrowRight: 3,
     };
-    const ALL: InputKey[] = ['left', 'right', 'jump', 'down', 'light', 'heavy'];
+    const lanes = Array.from(root.querySelectorAll<HTMLElement>('[data-lane]'));
     const onKey = (down: boolean) => (e: KeyboardEvent) => {
       if (!board.hidden) {
         if (e.key === 'Escape' && down) closeBoard();
+        return;
+      }
+      if (!root!.hidden && !menu.hidden && e.key === 'Escape' && down) {
+        exit();
         return;
       }
       if (!running || e.target instanceof HTMLInputElement) return;
@@ -335,62 +459,33 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
         exit();
         return;
       }
-      const key = KEYS[e.key];
-      if (!key) return;
+      const lane = KEYS[e.key];
+      if (lane === undefined) return;
       e.preventDefault();
-      engine?.setInput(key, down);
+      if (down) {
+        if (!e.repeat) game?.press(lane);
+      } else game?.release(lane);
     };
     window.addEventListener('keydown', onKey(true));
     window.addEventListener('keyup', onKey(false));
-    window.addEventListener('blur', () => ALL.forEach((k) => engine?.setInput(k, false)));
+    window.addEventListener('blur', () => lanes.forEach((_, i) => game?.release(i)));
 
-    // ---- 画面のボタン（押している間だけ入力） ----
-    root.querySelectorAll<HTMLElement>('[data-key]').forEach((btn) => {
-      const key = btn.dataset.key as InputKey;
-      const set = (down: boolean) => (e: Event) => {
+    // ---- レーンをタップ（スマホ）。指ごとに、押した瞬間を判定する ----
+    lanes.forEach((el, i) => {
+      el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        btn.classList.toggle('pressed', down);
-        engine?.setInput(key, down);
+        el.classList.add('pressed');
+        game?.press(i);
+      });
+      const up = () => {
+        el.classList.remove('pressed');
+        game?.release(i);
       };
-      btn.addEventListener('pointerdown', set(true));
-      btn.addEventListener('pointerup', set(false));
-      btn.addEventListener('pointercancel', set(false));
-      btn.addEventListener('pointerleave', set(false));
-      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('pointerleave', up);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
     });
-
-    // ---- スティック（左）：左右に倒すと移動、上でジャンプ、下で足場から降りる。倒した向きにレバーが傾く ----
-    const stick = root.querySelector<HTMLElement>('[data-stick]');
-    if (stick) {
-      const DIRS = ['left', 'right', 'jump', 'down'] as const;
-      const apply = (e: PointerEvent) => {
-        const r = stick.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const dead = r.width * 0.16;
-        engine?.setInput('left', dx < -dead);
-        engine?.setInput('right', dx > dead);
-        engine?.setInput('jump', dy < -r.height * 0.28);
-        engine?.setInput('down', dy > r.height * 0.28);
-        stick.style.setProperty('--tilt', `${Math.max(-1, Math.min(1, dx / (r.width / 2))) * 28}deg`);
-      };
-      const release = () => {
-        DIRS.forEach((k) => engine?.setInput(k, false));
-        stick.style.setProperty('--tilt', '0deg');
-      };
-      stick.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        stick.setPointerCapture(e.pointerId);
-        apply(e);
-      });
-      stick.addEventListener('pointermove', (e) => {
-        if (stick.hasPointerCapture(e.pointerId)) apply(e);
-      });
-      stick.addEventListener('lostpointercapture', release);
-      stick.addEventListener('pointerup', release);
-      stick.addEventListener('pointercancel', release);
-      stick.addEventListener('contextmenu', (e) => e.preventDefault());
-    }
 
     // ---- ランキング ----
     const renderBoard = (rows: Entry[]) => {
@@ -408,15 +503,19 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
         boardList.append(li);
       });
     };
-    async function openBoard(from: HTMLElement | null) {
-      boardReturn = from;
+    let boardLevel: Level = level;
+    const tabs = Array.from(board.querySelectorAll<HTMLElement>('[data-board-tab]'));
+    async function openBoard(from: HTMLElement | null, lv: Level = level) {
+      boardReturn = from ?? boardReturn;
+      boardLevel = lv;
+      tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.boardTab === lv)));
       board!.hidden = false;
       boardList.replaceChildren();
       boardNote.textContent = d.loading!;
       board!.querySelector<HTMLElement>('[data-board-close]')?.focus();
       try {
-        const rows = await topEntries(10);
-        if (board!.hidden) return;
+        const rows = await topEntries(lv, 10);
+        if (board!.hidden || boardLevel !== lv) return;
         boardNote.textContent = rows.length ? '' : d.empty!;
         renderBoard(rows);
       } catch {
@@ -431,6 +530,7 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       b.addEventListener('click', () => void openBoard(b)),
     );
     board.querySelector('[data-board-close]')?.addEventListener('click', closeBoard);
+    tabs.forEach((b) => b.addEventListener('click', () => void openBoard(null, b.dataset.boardTab as Level)));
 
     const finishEntry = () => {
       entryForm.hidden = true;
@@ -448,7 +548,7 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       saveBtn.textContent = d.saving!;
       entryError.hidden = true;
       try {
-        await submitScore({ ...pending, name });
+        await submitScore({ ...pending, name }, level);
         lastSaved = { ...pending, name };
         pending = null;
         try {
@@ -467,7 +567,10 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
       finishEntry();
     });
 
-    // 画面が隠れたら、エンジンは止まる（tick が何もしない）。ページを離れるとき
+    // タブが隠れたら、音の時計だけ進んでしまうので、ゲームを終える。ページを離れるときも
+    document.addEventListener('visibilitychange', () => {
+      if (running && document.hidden) exit();
+    });
     window.addEventListener('pagehide', () => {
       if (running) exit();
     });
@@ -497,103 +600,169 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
   }
   .arena .hud {
     position: absolute;
-    inset: 0 0 auto 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: calc(16 * var(--u));
-    padding: calc(20 * var(--u)) var(--pad);
-    background: linear-gradient(180deg, rgba(19, 18, 18, 0.85), rgba(19, 18, 18, 0));
-  }
-  .arena .pill {
-    display: flex;
-    align-items: baseline;
-    gap: calc(14 * var(--u));
-  }
-  .arena .face {
-    color: var(--muted);
-    font: 400 calc(12 * var(--u)) var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .arena .pct {
-    font: 600 calc(44 * var(--u)) var(--display);
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-  @media (max-width: 760px) {
-    .arena .pct {
-        font: 600 calc(28 * var(--u)) var(--display);
-    }
-}
-  .arena .pct.hot {
-    color: var(--accent);
-  }
-  .arena .stocks {
-    display: flex;
-    gap: calc(6 * var(--u));
-  }
-  .arena .stocks i {
-    width: calc(9 * var(--u));
-    height: calc(9 * var(--u));
-    border: 1px solid var(--fg);
-    border-radius: 50%;
-    background: var(--fg);
+    inset: calc(64 * var(--u)) 0 auto 0;
+    padding: 0 var(--pad);
+    pointer-events: none;
   }
   .arena .meter {
-    text-align: center;
-  }
-  .arena .round,
-  .arena .score {
-    color: var(--muted);
-    font: 400 calc(12 * var(--u))/1.6 var(--mono);
+    text-align: left;
+    font: 500 calc(14 * var(--u)) var(--mono);
     letter-spacing: 0.06em;
-    text-transform: uppercase;
+  }
+  .arena .meter p {
+    margin: 0;
   }
   .arena .score {
+    font-size: calc(20 * var(--u));
     color: var(--fg);
   }
-  .arena .callout {
+  .arena .round {
+    color: var(--faint);
+  }
+  @media (max-width: 760px) {
+    .arena .meter {
+      font-size: 12px;
+    }
+    .arena .score {
+      font-size: 16px;
+    }
+  }
+  /* 判定と、コンボ：ダンサーの上、譜面の上に出る */
+  .arena .judge,
+  .arena .combo {
     position: absolute;
-    top: calc(96 * var(--u));
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: calc(10 * var(--u)) calc(16 * var(--u));
-    border-left: 2px solid var(--accent);
-    background: rgba(19, 18, 18, 0.82);
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    pointer-events: none;
   }
-  .arena .you-call {
-    left: var(--pad);
+  .arena .judge {
+    bottom: calc(var(--lanes-h) + calc(24 * var(--u)));
+    font: 600 calc(28 * var(--u)) var(--display);
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    text-shadow: 0 0 calc(12 * var(--u)) rgba(0, 0, 0, 0.6);
   }
-  .arena .foe-call {
-    right: var(--pad);
-    border-left: 0;
-    border-right: 2px solid var(--fg);
-    text-align: right;
+  .arena .judge.pop {
+    animation: arena-judge 0.38s var(--ease);
   }
-  .arena .callout small {
-    color: var(--muted);
-    font: 400 calc(11 * var(--u)) var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .arena .combo strong.pop {
+    animation: arena-bump 0.22s var(--ease);
   }
-  .arena .callout strong {
-    font: 600 calc(18 * var(--u)) var(--display);
-    letter-spacing: -0.01em;
-  }
-  .arena .callout em {
-    color: var(--accent);
-    font: 500 calc(14 * var(--u)) var(--mono);
-    font-style: normal;
-  }
-  .arena .callout.pop {
-    animation: arena-pop 0.3s var(--ease);
-  }
-  @keyframes arena-pop {
+  @keyframes arena-judge {
     from {
+      transform: scale(1.6);
       opacity: 0;
-      transform: translateY(8px);
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes arena-bump {
+    40% {
+      transform: scale(1.18);
+    }
+  }
+  .arena .judge[data-j='perfect'] {
+    color: var(--accent);
+  }
+  .arena .judge[data-j='miss'] {
+    color: var(--faint);
+  }
+  .arena .combo {
+    top: calc(64 * var(--u));
+  }
+  .arena .combo strong {
+    display: block;
+    font: 600 calc(72 * var(--u)) var(--display);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .arena .combo.idle {
+    opacity: 0.35;
+  }
+  .arena .combo.hot strong {
+    color: var(--accent);
+  }
+  .arena .combo strong.milestone {
+    animation: arena-milestone 0.6s var(--ease);
+  }
+  @keyframes arena-milestone {
+    30% {
+      transform: scale(1.5);
+      text-shadow: 0 0 calc(24 * var(--u)) var(--accent);
+    }
+  }
+  .arena .combo small {
+    font: 500 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.16em;
+    color: var(--faint);
+  }
+  @media (max-width: 760px) {
+    .arena .judge {
+      font-size: 20px;
+    }
+    .arena .combo strong {
+      font-size: 44px;
+    }
+    .arena .combo small {
+      font-size: 11px;
+    }
+  }
+  /* 譜面：下に置く。幅は、画面が狭いときは、ほぼ全幅 */
+  .arena {
+    --lanes-h: min(46vh, calc(430 * var(--u)));
+  }
+  .arena .lanes {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(calc(100vw - 2 * var(--pad)), calc(480 * var(--u)));
+    height: var(--lanes-h);
+    translate: -50% 0;
+    background: linear-gradient(to top, rgba(19, 18, 18, 0.82), rgba(19, 18, 18, 0.35));
+  }
+  .arena .lanes canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .arena .lane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 25%;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    font: 500 calc(14 * var(--u)) var(--mono);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: calc(var(--lanes-h) * 0.05);
+  }
+  .arena .lane:nth-of-type(1) { left: 0; }
+  .arena .lane:nth-of-type(2) { left: 25%; }
+  .arena .lane:nth-of-type(3) { left: 50%; }
+  .arena .lane:nth-of-type(4) { left: 75%; }
+  .arena .lane.pressed span {
+    color: var(--accent);
+  }
+  @media (pointer: coarse) {
+    .arena .keys {
+      display: none;
+    }
+    .arena .lane span {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .arena .lane {
+      font-size: 12px;
     }
   }
   .arena .banner {
@@ -640,78 +809,14 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
   }
   .arena .keys {
     position: absolute;
-    inset: auto 0 calc(18 * var(--u)) 0;
+    inset: auto 0 calc(var(--lanes-h) + calc(8 * var(--u))) 0;
     text-align: center;
     color: var(--faint);
     font: 400 calc(12 * var(--u)) var(--mono);
     letter-spacing: 0.06em;
   }
-  .arena .pad {
-    display: none;
-  }
-  @media (pointer: coarse) {
-    .arena .keys {
-      display: none;
-    }
-    .arena .pad {
-      position: absolute;
-      inset: auto 0 calc(20 * var(--u)) 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 0 var(--pad);
-    }
-  }
-  .arena .pad .act {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc(10 * var(--u));
-    max-width: calc(190 * var(--u));
-    justify-content: flex-end;
-  }
-  /* スティック（左）：丸い土台と、倒した向きに傾くレバー */
-  .arena .pad .stick {
-    position: relative;
-    width: calc(96 * var(--u));
-    height: calc(96 * var(--u));
-    flex: none;
-    border-radius: 50%;
-    border: 1px solid var(--hair-2);
-    background: rgba(19, 18, 18, 0.72);
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .arena .pad .stick::after {
-    content: '';
-    position: absolute;
-    left: calc(50% - 8 * var(--u));
-    bottom: 50%;
-    width: calc(16 * var(--u));
-    height: calc(52 * var(--u));
-    border-radius: calc(10 * var(--u));
-    background: var(--fg);
-    opacity: 0.85;
-    transform-origin: 50% 90%;
-    transform: rotate(var(--tilt, 0deg));
-    transition: transform 0.08s linear;
-  }
-  .arena .pad button {
-    min-width: calc(58 * var(--u));
-    height: calc(58 * var(--u));
-    padding: 0 calc(14 * var(--u));
-    border: 1px solid var(--hair-2);
-    border-radius: 999px;
-    background: rgba(19, 18, 18, 0.72);
-    font: 500 calc(12 * var(--u)) var(--mono);
-    letter-spacing: 0.04em;
-  }
-  .arena .pad button.pressed {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--bg);
-  }
-  .arena .result {
+  .arena .result,
+  .arena .menu {
     position: absolute;
     inset: 0;
     display: flex;
@@ -723,7 +828,8 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
     background: rgba(19, 18, 18, 0.88);
     text-align: center;
   }
-  .arena .result > strong {
+  .arena .result > strong,
+  .arena .menu > strong {
     font: 600 calc(96 * var(--u)) var(--display);
     letter-spacing: -0.04em;
     line-height: 1;
@@ -757,6 +863,64 @@ const sentence = (s: string) => (s === s.toUpperCase() && /[A-Z]/.test(s) ? s.ch
   .lb-card button:hover {
     border-color: var(--fg);
   }
+  .arena .menu > strong {
+    font: 600 calc(56 * var(--u)) var(--display);
+    letter-spacing: -0.03em;
+  }
+  @media (max-width: 760px) {
+    .arena .menu > strong {
+      font-size: 32px;
+    }
+  }
+  .arena .pick {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    max-width: calc(640 * var(--u));
+  }
+  .arena .pick__label {
+    flex-basis: 100%;
+    color: var(--faint);
+    font: 500 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .arena .pick button,
+  .lb-tabs button {
+    padding: calc(12 * var(--u)) calc(24 * var(--u));
+    border: 1px solid var(--hair-2);
+    border-radius: calc(18 * var(--u));
+    font: 500 calc(14 * var(--u)) var(--body);
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .arena .pick button b {
+    display: block;
+    font-weight: 600;
+  }
+  .arena .pick button small {
+    display: block;
+    margin-top: calc(4 * var(--u));
+    color: var(--faint);
+    font: 400 calc(12 * var(--u)) var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .arena .pick button:hover,
+  .lb-tabs button:hover {
+    border-color: var(--fg);
+  }
+  .arena .pick button[aria-pressed='true'],
+  .lb-tabs button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .lb-tabs {
+    display: flex;
+    gap: calc(8 * var(--u));
+    margin-top: calc(12 * var(--u));
+  }
+  .arena .row button[data-play],
   .arena .row button[type='submit'],
   .arena .row button[data-again] {
     border-color: var(--fg);
