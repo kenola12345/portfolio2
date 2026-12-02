@@ -17,10 +17,23 @@ export const LEVELS: Level[] = ['easy', 'medium', 'hard'];
 /** 難易度ごとに、曲が決まっている */
 export const TRACK_FOR: Record<Level, TrackId> = { easy: 'chill', medium: 'old-school', hard: 'stylish' };
 /** 難易度：音符の多さ（1 秒あたりの上限）、音符どうしの最小の間隔、判定のきびしさ、音符が落ちる速さ */
-const LEVEL_CFG: Record<Level, { perSec: number; gap: number; win: { perfect: number; great: number; ok: number }; travel: number }> = {
-  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9 },
-  medium: { perSec: 2.4, gap: 0.2, win: { perfect: 0.055, great: 0.1, ok: 0.16 }, travel: 1.6 },
-  hard: { perSec: 3.4, gap: 0.14, win: { perfect: 0.045, great: 0.085, ok: 0.13 }, travel: 1.35 },
+const LEVEL_CFG: Record<
+  Level,
+  {
+    perSec: number;
+    gap: number;
+    win: { perfect: number; great: number; ok: number };
+    travel: number;
+    /** 長押しにする最小の長さ（秒）と、長押しどうしの最小の間隔（秒）。Infinity = 長押しなし */
+    holdMin: number;
+    holdSpacing: number;
+    /** 同時押し（和音）にする音符の割合（いちばん強い音から） */
+    chord: number;
+  }
+> = {
+  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9, holdMin: Infinity, holdSpacing: 0, chord: 0 },
+  medium: { perSec: 2.8, gap: 0.2, win: { perfect: 0.055, great: 0.1, ok: 0.16 }, travel: 1.6, holdMin: 0.7, holdSpacing: 4, chord: 0.1 },
+  hard: { perSec: 3.9, gap: 0.14, win: { perfect: 0.045, great: 0.085, ok: 0.13 }, travel: 1.3, holdMin: 0.7, holdSpacing: 2.4, chord: 0.3 },
 };
 /** 曲のうち、遊ぶ長さ（秒）と、頭につける無音のカウントイン（秒）、最後のフェードアウト（秒） */
 const PLAY_SECONDS = 90;
@@ -40,7 +53,12 @@ export type Judge = 'perfect' | 'great' | 'ok' | 'miss';
 export interface Note {
   t: number;
   lane: number;
+  /** 頭（押す瞬間）の判定が済んだか */
   judged: boolean;
+  /** 長押し（サステイン）の長さ（秒）。0 = 普通の音符 */
+  len: number;
+  /** 長押しの状態：on = 押している最中、done = 最後まで押せた、broke = 途中で離した */
+  hold?: 'on' | 'done' | 'broke';
 }
 type Voice = 'kick' | 'snare' | 'hat' | 'bass' | 'stab';
 interface Hit {
@@ -80,7 +98,7 @@ function compose() {
       else if (snare) lane = 1;
       else if (phrase >= 2 && hatAccent) lane = 2;
       else if (bassHit && phrase >= 1 && s === 7) lane = 3;
-      if (lane >= 0) notes.push({ t, lane, judged: false });
+      if (lane >= 0) notes.push({ t, lane, judged: false, len: 0 });
     }
   }
   return { hits, notes, length: BARS * BAR };
@@ -91,7 +109,7 @@ function compose() {
  * 多すぎるときは、しきい値を上げて、1 秒に 3 つほどまで減らす。同じ瞬間に 2 つは置かない。
  */
 function chartFromAudio(buf: AudioBuffer, seconds: number, lv: Level) {
-  const { perSec, gap } = LEVEL_CFG[lv];
+  const { perSec, gap, holdMin, holdSpacing, chord } = LEVEL_CFG[lv];
   const sr = buf.sampleRate;
   const ch = buf.getChannelData(0);
   const other = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch;
@@ -120,7 +138,7 @@ function chartFromAudio(buf: AudioBuffer, seconds: number, lv: Level) {
     band[2][f] = Math.sqrt(e2 / hop);
   }
   const fps = sr / hop;
-  type On = { t: number; band: number; v: number };
+  type On = { t: number; band: number; v: number; len: number };
   const detect = (mult: number) => {
     const out: On[] = [];
     band.forEach((e, b) => {
@@ -145,7 +163,16 @@ function chartFromAudio(buf: AudioBuffer, seconds: number, lv: Level) {
         for (let j = i - 3; j <= i + 3; j++) if (flux[j] > v) peak = false;
         if (!peak || i - last < Math.max(0.2, gap) * fps) continue;
         last = i;
-        out.push({ t: (i * hop) / sr, band: b, v: v / (mean + 1e-6) });
+        // 音が伸びている長さ（低音・中音だけ）：頭の音量の半分より大きい間、続くとみなす
+        let len = 0;
+        if (b < 2 && holdMin < Infinity) {
+          let peak = e[i];
+          for (let j = i; j < Math.min(frames, i + 4); j++) peak = Math.max(peak, e[j]);
+          let j = i + 1;
+          while (j < frames && j - i < 1.8 * fps && e[j] >= peak * 0.5) j++;
+          len = (j - i) / fps;
+        }
+        out.push({ t: (i * hop) / sr, band: b, v: v / (mean + 1e-6), len });
       }
     });
     return out.sort((a, b) => a.t - b.t);
@@ -165,14 +192,38 @@ function chartFromAudio(buf: AudioBuffer, seconds: number, lv: Level) {
     if (ons.length / Math.min(buf.duration, seconds) <= perSec) break;
   }
   const notes: Note[] = [];
+  const busy = [-9, -9, -9, -9]; // 各レーンが、長押しで塞がっている時刻（その間は、同じレーンに置かない）
+  const strengths = ons.map((o) => o.v).sort((x, y) => x - y);
+  const chordAt = strengths[Math.floor(strengths.length * (1 - chord))] ?? Infinity; // この強さ以上は、和音にする
   let lastLow = -9;
-  for (const o of ons) {
+  let lastHold = -99;
+  const place = (t: number, want: number, len: number) => {
+    // 塞がっているレーンなら、空いているレーンへ（なければ置かない）
+    const order = [want, ...[0, 1, 2, 3].filter((l) => l !== want)];
+    const lane = order.find((l) => t >= busy[l] + 0.12);
+    if (lane === undefined) return -1;
+    notes.push({ t, lane, judged: false, len });
+    if (len > 0) busy[lane] = t + len;
+    return lane;
+  };
+  for (let k = 0; k < ons.length; k++) {
+    const o = ons[k];
     let lane = o.band;
     if (o.band === 0) {
       lane = o.t - lastLow < 0.6 && notes.length && notes[notes.length - 1].lane === 0 ? 3 : 0; // 続くキックは、右のレーンへ
       lastLow = o.t;
     }
-    notes.push({ t: o.t + COUNT_IN, lane, judged: false });
+    const t = o.t + COUNT_IN;
+    let len = 0;
+    // 長押し：音が伸びている長さと、次の音符までの空きの、長いほう（ただし、次の音符の手前で終える）
+    // 間隔があいたら、低音・中音の音符を長押しにする（そのあいだ、ほかのレーンの音符は続く＝押しながら、別の指で叩く）
+    if (o.band < 2 && holdMin < Infinity && t - lastHold >= holdSpacing) {
+      len = Math.min(Math.max(o.len - 0.1, holdMin + 0.2), 1.4);
+      lastHold = t + len;
+    }
+    const placed = place(t, lane, len);
+    // 和音：強い音は、離れたレーンにもう 1 つ（同じ瞬間）
+    if (placed >= 0 && len === 0 && o.v >= chordAt && chord > 0) place(t, (placed + 2) % 4, 0);
   }
   return { notes, length: Math.min(buf.duration, seconds) + COUNT_IN };
 }
@@ -294,7 +345,10 @@ export function createRhythm(events: RhythmEvents) {
     const a = getAudio();
     song.hits.forEach((h) => (h.done = false));
     view.fx.length = 0;
-    song.notes.forEach((n) => (n.judged = false));
+    song.notes.forEach((n) => {
+      n.judged = false;
+      n.hold = undefined;
+    });
     counts = { perfect: 0, great: 0, ok: 0, miss: 0 };
     view.combo = view.maxCombo = view.score = view.level = 0;
     view.accuracy = 0;
@@ -404,6 +458,7 @@ export function createRhythm(events: RhythmEvents) {
       }
       if (!best) return;
       best.judged = true;
+      if (best.len > 0) best.hold = 'on'; // 長押し：離すまで（最後まで）押し続ける
       const d = Math.abs(best.t - view.now);
       judge(d <= win.perfect ? 'perfect' : d <= win.great ? 'great' : 'ok', lane);
     },
@@ -426,6 +481,18 @@ export function createRhythm(events: RhythmEvents) {
         }
       }
       for (const n of song.notes) {
+        if (n.hold === 'on') {
+          // 長押し中：最後まで押せたらボーナス。途中で離したら、コンボが切れる
+          if (view.now >= n.t + n.len) {
+            n.hold = 'done';
+            view.score += Math.round(150 * (1 + Math.min(view.combo, 40) / 20));
+            view.fx.push({ lane: n.lane, judge: 'perfect', at: view.now });
+          } else if (!pressed[n.lane] && view.now < n.t + n.len - 0.12) {
+            n.hold = 'broke';
+            judge('miss', n.lane);
+          }
+          continue;
+        }
         if (n.judged) continue;
         if (n.t > view.now - win.ok) break;
         n.judged = true;
