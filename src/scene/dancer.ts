@@ -141,7 +141,35 @@ export const siteChain: { key: ShowName | null } = { key: null };
 export const strikeTime = new Map<AnimSet, Map<string, number>>();
 
 const BASE = import.meta.env.BASE_URL;
-const load = (url: string) => new GLTFLoader().loadAsync(`${BASE}${url}`);
+// 読み込みの進み具合（読み込み画面用）：ファイルごとに、読めたバイト数と全体を覚えて、合計する
+const fileProgress = new Map<string, { loaded: number; total: number }>();
+const progressListeners = new Set<() => void>();
+/** 0〜1。全体の大きさがわからないファイルは、読み終わるまで 0 とする */
+export function loadFraction() {
+  let loaded = 0;
+  let total = 0;
+  for (const f of fileProgress.values()) {
+    loaded += f.loaded;
+    total += f.total;
+  }
+  return total > 0 ? Math.min(loaded / total, 1) : 0;
+}
+export const onLoadProgress = (fn: () => void) => {
+  progressListeners.add(fn);
+};
+const track = (url: string, loaded: number, total: number) => {
+  fileProgress.set(url, { loaded, total });
+  progressListeners.forEach((fn) => fn());
+};
+const load = (url: string) =>
+  new GLTFLoader().loadAsync(`${BASE}${url}`, (e) => {
+    const total = e.lengthComputable && e.total > 0 ? e.total : Math.max(e.loaded, 1) * 2; // 大きさ不明（圧縮配信）のときは、半分ほどとして見せる
+    track(url, e.loaded, total);
+  }).then((g) => {
+    const f = fileProgress.get(url);
+    track(url, f ? Math.max(f.total, f.loaded) : 1, f ? Math.max(f.total, f.loaded) : 1);
+    return g;
+  });
 
 /** 見た目のモデルを読み込む（1 回だけ）。失敗したら、ローポリのダンサーのまま */
 export function loadModel(name: ModelName) {
