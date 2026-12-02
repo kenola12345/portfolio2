@@ -63,8 +63,8 @@ export const home: HomeCopy = {
     line3Accent: { en: 'TOKYO', ja: '在住' },
   },
   intro: {
-    en: 'Bilingual English–Japanese engineer in Tokyo, building websites with great design and smooth animation, all in service of a better user experience and accessibility.',
-    ja: '東京を拠点に活動する、日英バイリンガルのエンジニアです。使いやすさとアクセシビリティを第一に、美しいデザインとなめらかなアニメーションで、心地よい体験のウェブサイトを作っています。',
+    en: 'Professional Web Developer based in Tokyo, Japan, with a focus on accessibility and UI/UX.',
+    ja: '東京を拠点に、アクセシビリティと UI・UX を大切にするプロフェッショナル Web デベロッパー',
   },
 
   explore: { en: 'EXPLORE\nTHE WORK', ja: '制作実績を\n見る' },

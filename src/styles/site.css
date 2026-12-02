@@ -474,11 +474,11 @@ section.hero {
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
-  padding: calc(104 * var(--u)) var(--pad) calc(54 * var(--u));
+  padding: calc(104 * var(--u)) var(--pad) calc(100 * var(--u));
 }
 @media (max-width: 760px) {
   section.hero {
-    padding: calc(104 * var(--u)) var(--pad) calc(50.64 * var(--u));
+    padding: calc(104 * var(--u)) var(--pad) calc(100 * var(--u));
   }
 }
 .hero::before {
@@ -508,8 +508,18 @@ section.hero {
 .hero h1 span:first-child {
   margin-right: 0.22em;
 }
-.hero h1 span:last-child {
+.hero h1 span:nth-child(2) {
   color: var(--accent);
+}
+/* 漢字の名前：英語の名前の下に、小さく、少し暗く */
+.hero h1 .kanji {
+  display: block;
+  margin-top: calc(28 * var(--u));
+  color: var(--fg);
+  opacity: 0.5;
+  font: 500 calc(26 * var(--u)) / 1.2 var(--display);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
 }
 .hero .foot {
   position: relative;
@@ -539,14 +549,73 @@ section.hero {
   font-style: normal;
 }
 .hero .line {
-  margin-top: calc(10 * var(--u));
-  color: var(--muted);
+  color: var(--fg);
   line-height: 1.75;
 }
-.hero .actions {
+/* スクロールをうながす印：下のまん中に、細い線と、そこを下りていく点 */
+.hero .scroll {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14 * var(--u));
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(12 * var(--u));
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  transform: translateX(-50%);
+  color: var(--faint);
+  font: 400 calc(10 * var(--u)) / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: scroll-in 0.8s var(--ease) 2s forwards;
+  transition: color 0.3s var(--ease);
+}
+@keyframes scroll-in {
+  to {
+    opacity: 1;
+  }
+}
+.hero .scroll:hover {
+  color: var(--fg);
+}
+.hero .scroll i {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: max(22px, calc(30 * var(--u)));
+  overflow: hidden;
+  background: var(--hair-2);
+}
+.hero .scroll i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 40%;
+  background: var(--fg);
+  animation: scroll-cue 1.8s var(--ease) infinite;
+}
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .scroll {
+    animation: none;
+    opacity: 1;
+  }
+  .hero .scroll i::after {
+    animation: none;
+    transform: translateY(60%);
+  }
+}
+.hero .cv .text-link {
+  font-size: calc(14 * var(--u));
 }
 @media (max-width: 760px) {
   .hero h1 {

@@ -21,6 +21,7 @@ export const neon = {
       ja: 'インタラクティブなデジタル体験と、知的なソフトウェアをつくります。',
     },
     projects: { en: 'View Projects', ja: '制作実績を見る' },
+    cv: { en: 'View CV', ja: 'CV を見る' },
     about: { en: 'About Me', ja: '自己紹介' },
     scroll: { en: 'Scroll', ja: 'スクロール' },
     location: { en: 'Tokyo, Japan', ja: '日本・東京' },
