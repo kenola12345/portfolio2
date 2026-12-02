@@ -3,6 +3,7 @@
  * 画面の後ろに固定する 3D の舞台。ページ全体で 1 つだけ作り、スクロールで状態（カメラ・ダンサーの位置と技）だけを変える。
  * WebGL が使えないときは、背景の絵（CSS）だけになる。
  */
+import MiniDancer from './MiniDancer.astro';
 ---
 
 <div class="stage" aria-hidden="true">
@@ -15,14 +16,7 @@
   <div class="boot__track"><span class="boot__bar" data-boot-bar></span></div>
   <p class="boot__pct" data-boot-pct>0%</p>
   <div class="boot__dancer" aria-hidden="true">
-    <div class="bd__body">
-      <i class="bd__arm bd__arm--l"></i>
-      <i class="bd__arm bd__arm--r"></i>
-      <i class="bd__torso"></i>
-      <i class="bd__head"></i>
-      <i class="bd__leg bd__leg--l"></i>
-      <i class="bd__leg bd__leg--r"></i>
-    </div>
+    <MiniDancer />
     <span class="bd__shadow"></span>
   </div>
 </div>
