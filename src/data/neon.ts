@@ -90,6 +90,8 @@ export const neon = {
     combo: { en: 'COMBO', ja: 'コンボ' },
     fullCombo: { en: 'FULL COMBO!', ja: 'フルコンボ！' },
     failed: { en: 'FAILED', ja: 'ステージ失敗' },
+    score: { en: 'SCORE', ja: 'スコア' },
+    acc: { en: 'ACC', ja: '正確さ' },
     accuracy: { en: 'ACCURACY', ja: '正確さ' },
     maxCombo: { en: 'MAX COMBO', ja: '最大コンボ' },
     perfect: { en: 'PERFECT', ja: 'パーフェクト' },
