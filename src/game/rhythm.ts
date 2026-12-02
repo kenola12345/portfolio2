@@ -29,11 +29,13 @@ const LEVEL_CFG: Record<
     holdSpacing: number;
     /** 同時押し（和音）にする音符の割合（いちばん強い音から） */
     chord: number;
+    /** ライフの減りやすさ（1 = 標準） */
+    drain: number;
   }
 > = {
-  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9, holdMin: Infinity, holdSpacing: 0, chord: 0 },
-  medium: { perSec: 2.8, gap: 0.2, win: { perfect: 0.055, great: 0.1, ok: 0.16 }, travel: 1.6, holdMin: 0.7, holdSpacing: 4, chord: 0.1 },
-  hard: { perSec: 3.9, gap: 0.14, win: { perfect: 0.045, great: 0.085, ok: 0.13 }, travel: 1.3, holdMin: 0.7, holdSpacing: 2.4, chord: 0.3 },
+  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9, holdMin: Infinity, holdSpacing: 0, chord: 0, drain: 0.7 },
+  medium: { perSec: 2.8, gap: 0.2, win: { perfect: 0.055, great: 0.1, ok: 0.16 }, travel: 1.6, holdMin: 0.7, holdSpacing: 4, chord: 0.1, drain: 1 },
+  hard: { perSec: 3.9, gap: 0.14, win: { perfect: 0.045, great: 0.085, ok: 0.13 }, travel: 1.3, holdMin: 0.7, holdSpacing: 2.4, chord: 0.3, drain: 1.25 },
 };
 /** 曲のうち、遊ぶ長さ（秒）と、頭につける無音のカウントイン（秒）、最後のフェードアウト（秒） */
 const PLAY_SECONDS = 90;
@@ -59,6 +61,8 @@ export interface Note {
   len: number;
   /** 長押しの状態：on = 押している最中、done = 最後まで押せた、broke = 途中で離した */
   hold?: 'on' | 'done' | 'broke';
+  /** 長押しの得点を、ここまで数えた時刻 */
+  tick?: number;
 }
 type Voice = 'kick' | 'snare' | 'hat' | 'bass' | 'stab';
 interface Hit {
@@ -245,6 +249,9 @@ export interface RhythmView {
   length: number;
   /** 音符が上から判定の線まで落ちる秒数（難易度で変わる） */
   travel: number;
+  /** ライフ（0〜1）。0 になると、そこで失敗 */
+  health: number;
+  failed: boolean;
 }
 
 export interface RhythmEvents {
@@ -270,7 +277,10 @@ export function createRhythm(events: RhythmEvents) {
     level: 0,
     length: song.length,
     travel: LEVEL_CFG.medium.travel,
+    health: 0.5,
+    failed: false,
   };
+  let drain = 1;
   let win = LEVEL_CFG.medium.win;
   let startAt = 0;
   let master: GainNode | null = null;
@@ -348,9 +358,12 @@ export function createRhythm(events: RhythmEvents) {
     song.notes.forEach((n) => {
       n.judged = false;
       n.hold = undefined;
+      n.tick = undefined;
     });
     counts = { perfect: 0, great: 0, ok: 0, miss: 0 };
     view.combo = view.maxCombo = view.score = view.level = 0;
+    view.health = 0.5;
+    view.failed = false;
     view.accuracy = 0;
     view.last = null;
     pressed.fill(false);
@@ -390,6 +403,7 @@ export function createRhythm(events: RhythmEvents) {
   async function load(id: TrackId, lv: Level) {
     win = LEVEL_CFG[lv].win;
     view.travel = LEVEL_CFG[lv].travel;
+    drain = LEVEL_CFG[lv].drain;
     const a = getAudio();
     if (!a) return;
     try {
@@ -421,22 +435,39 @@ export function createRhythm(events: RhythmEvents) {
     }
   }
 
+  /** コンボから決まる、ダンサーの「ノリ」の段階（0 はトップロックだけ） */
+  const setLevel = () => {
+    view.level = view.combo < 6 ? 0 : view.combo < 14 ? 1 : view.combo < 24 ? 2 : view.combo < 36 ? 3 : view.combo < 50 ? 4 : 5;
+  };
+  /** ライフを増減（ギターヒーローのように：ミスで大きく減り、正確に叩くと、少しずつ戻る） */
+  const heal = (amount: number) => {
+    view.health = Math.min(1, Math.max(0, view.health + (amount < 0 ? amount * drain : amount)));
+  };
   const judge = (j: Judge, lane: number) => {
     counts[j]++;
     view.last = { judge: j, at: view.now };
     view.fx.push({ lane, judge: j, at: view.now });
     if (view.fx.length > 12) view.fx.shift();
-    if (j === 'miss') view.combo = 0;
-    else {
+    if (j === 'miss') {
+      view.combo = 0;
+      heal(-0.08);
+    } else {
       view.combo++;
       view.maxCombo = Math.max(view.maxCombo, view.combo);
       const base = j === 'perfect' ? 300 : j === 'great' ? 200 : 100;
       view.score += Math.round(base * (1 + Math.min(view.combo, 40) / 20));
+      heal(j === 'perfect' ? 0.035 : j === 'great' ? 0.022 : 0.006); // 遅い・早いだけの OK は、ほとんど増えない
     }
     const done = counts.perfect + counts.great + counts.ok + counts.miss;
     view.accuracy = done ? (counts.perfect + counts.great * 0.7 + counts.ok * 0.4) / done : 0;
-    // ノリの段階：コンボが長いほど、大きな技（0 はトップロックだけ）
-    view.level = view.combo < 6 ? 0 : view.combo < 14 ? 1 : view.combo < 24 ? 2 : view.combo < 36 ? 3 : view.combo < 50 ? 4 : 5;
+    setLevel();
+  };
+  /** 音符がないのに押した：コンボが切れて、ライフが減る（判定の数には入れない） */
+  const stray = () => {
+    view.combo = 0;
+    view.last = { judge: 'miss', at: view.now };
+    heal(-0.04);
+    setLevel();
   };
 
   return {
@@ -456,7 +487,11 @@ export function createRhythm(events: RhythmEvents) {
         if (n.t - view.now > win.ok) break;
         if (Math.abs(n.t - view.now) <= win.ok && (!best || Math.abs(n.t - view.now) < Math.abs(best.t - view.now))) best = n;
       }
-      if (!best) return;
+      if (!best) {
+        // 最初の音符が来るまでは、いくら押しても、ペナルティなし（ウォームアップ）
+        if (song.notes.length && view.now >= song.notes[0].t - win.ok) stray();
+        return;
+      }
       best.judged = true;
       if (best.len > 0) best.hold = 'on'; // 長押し：離すまで（最後まで）押し続ける
       const d = Math.abs(best.t - view.now);
@@ -482,14 +517,20 @@ export function createRhythm(events: RhythmEvents) {
       }
       for (const n of song.notes) {
         if (n.hold === 'on') {
-          // 長押し中：最後まで押せたらボーナス。途中で離したら、コンボが切れる
-          if (view.now >= n.t + n.len) {
+          // 長押し中：頭を叩けた時点で「叩けた」扱い。押している間は、時間に比例して点が入り続ける。
+          // 最後まで（8 割以上）押せたら、ボーナス。途中で離しても、ミスにはならない
+          const to = Math.min(view.now, n.t + n.len);
+          const from = n.tick ?? n.t;
+          if (pressed[n.lane] && to > from) view.score += Math.round(200 * (to - from) * (1 + Math.min(view.combo, 40) / 20));
+          n.tick = to;
+          if (view.now >= n.t + n.len || !pressed[n.lane]) {
             n.hold = 'done';
-            view.score += Math.round(150 * (1 + Math.min(view.combo, 40) / 20));
-            view.fx.push({ lane: n.lane, judge: 'perfect', at: view.now });
-          } else if (!pressed[n.lane] && view.now < n.t + n.len - 0.12) {
-            n.hold = 'broke';
-            judge('miss', n.lane);
+            const held = Math.min(1, (to - n.t) / n.len);
+            if (held >= 0.8) view.score += Math.round(150 * (1 + Math.min(view.combo, 40) / 20));
+            if (held >= 0.5) {
+              heal(0.03 * held);
+              view.fx.push({ lane: n.lane, judge: 'perfect', at: view.now });
+            }
           }
           continue;
         }
@@ -497,6 +538,15 @@ export function createRhythm(events: RhythmEvents) {
         if (n.t > view.now - win.ok) break;
         n.judged = true;
         judge('miss', n.lane);
+      }
+      if (view.health <= 0) {
+        // ライフが 0：失敗。曲を止めて、結果へ
+        view.failed = true;
+        view.phase = 'done';
+        source?.stop();
+        source = null;
+        events.onEnd('over', view.score, Math.round(Math.max(view.now, 0) * 1000));
+        return;
       }
       if (view.now > song.length) {
         view.phase = 'done';

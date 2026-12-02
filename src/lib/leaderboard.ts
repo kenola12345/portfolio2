@@ -7,7 +7,8 @@ export interface Entry {
   name: string;
   score: number;
   /** クリアまでの時間（ミリ秒） */
-  timeMs: number;
+  /** 正確さ（0〜100 の整数、%）*/
+  accuracy: number;
 }
 
 const env = import.meta.env;
@@ -34,8 +35,8 @@ export function cleanName(raw: string): string {
     .join('');
 }
 
-/** 点数が高い順、同点なら早くクリアした順 */
-const byRank = (a: Entry, b: Entry) => b.score - a.score || a.timeMs - b.timeMs;
+/** 点数が高い順、同点なら正確さが高い順 */
+const byRank = (a: Entry, b: Entry) => b.score - a.score || b.accuracy - a.accuracy;
 
 let dbPromise: Promise<{
   db: import('firebase/firestore/lite').Firestore;
@@ -70,7 +71,7 @@ export async function submitScore(entry: Entry, lv: BoardLevel): Promise<void> {
   await fs.addDoc(fs.collection(db, collectionOf(lv)), {
     name,
     score: entry.score,
-    timeMs: entry.timeMs,
+    accuracy: entry.accuracy,
     createdAt: fs.serverTimestamp(),
   });
 }
@@ -84,8 +85,8 @@ export async function topEntries(lv: BoardLevel, count = 10): Promise<Entry[]> {
   const snap = await fs.getDocs(fs.query(fs.collection(db, collectionOf(lv)), fs.orderBy('score', 'desc'), fs.limit(50)));
   return snap.docs
     .map((d) => d.data())
-    .filter((d) => typeof d.name === 'string' && typeof d.score === 'number' && typeof d.timeMs === 'number')
-    .map((d) => ({ name: String(d.name), score: Number(d.score), timeMs: Number(d.timeMs) }))
+    .filter((d) => typeof d.name === 'string' && typeof d.score === 'number' && typeof d.accuracy === 'number')
+    .map((d) => ({ name: String(d.name), score: Number(d.score), accuracy: Number(d.accuracy) }))
     .sort(byRank)
     .slice(0, count);
 }
