@@ -140,14 +140,29 @@ export function createWorld(scene: THREE.Scene) {
   // ---- ラジオ（ブームボックス）：部屋の左手前に置く。ゲーム中は、叩くたびに、スピーカーが脈打つ ----
   const radio = new THREE.Group();
   const radioDispose: (() => void)[] = [];
-  const rm = (color: string, rough = 0.6, metal = 0) => {
-    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-    radioDispose.push(() => m.dispose());
+  // キャラと同じ、ドット絵のざらつき（小さなキャンバスを、補間なし）で塗った、四角い部品だけでつくる
+  const rm = (color: string, rough = 0.9) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 8;
+    const g = c.getContext('2d')!;
+    const base = new THREE.Color(color);
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        g.fillStyle = '#' + base.clone().multiplyScalar(0.92 + ((x * 7 + y * 13) % 5) * 0.035).getHexString();
+        g.fillRect(x, y, 1, 1);
+      }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    const m = new THREE.MeshStandardMaterial({ map: tex, roughness: rough, metalness: 0 });
+    radioDispose.push(() => (m.dispose(), tex.dispose()));
     return m;
   };
-  const shellMat = rm('#26231f', 0.75);
-  const trimMat = rm('#b8a99a', 0.4, 0.5);
-  const coneMat = rm('#141211', 0.9);
+  const shellMat = rm('#2d2a26');
+  const trimMat = rm('#b8a99a');
+  const coneMat = rm('#141211');
   const glowMat = new THREE.MeshBasicMaterial({ color: 0x8cbf9b });
   radioDispose.push(() => glowMat.dispose());
   const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
@@ -157,29 +172,25 @@ export function createWorld(scene: THREE.Scene) {
     radio.add(m);
     return m;
   };
-  part(new THREE.BoxGeometry(1.5, 0.78, 0.46), shellMat, 0, 0, 0);
-  // 持ち手
-  part(new THREE.BoxGeometry(1.0, 0.05, 0.06), trimMat, 0, 0.5, 0);
-  part(new THREE.BoxGeometry(0.05, 0.14, 0.06), trimMat, -0.5, 0.43, 0);
-  part(new THREE.BoxGeometry(0.05, 0.14, 0.06), trimMat, 0.5, 0.43, 0);
-  // スピーカー（左右）
+  const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => part(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  box(1.5, 0.78, 0.46, shellMat, 0, 0, 0);
+  // 持ち手（ブロックの持ち手）
+  box(1.0, 0.09, 0.1, trimMat, 0, 0.5, 0);
+  box(0.09, 0.2, 0.1, trimMat, -0.5, 0.42, 0);
+  box(0.09, 0.2, 0.1, trimMat, 0.5, 0.42, 0);
+  // スピーカー（左右）：四角いわく・四角いコーン・まん中の四角
   const speakers: THREE.Mesh[] = [];
   for (const x of [-0.46, 0.46]) {
-    const ring = part(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 28), trimMat, x, -0.02, 0.235);
-    ring.rotation.x = Math.PI / 2;
-    const cone = part(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 28), coneMat, x, -0.02, 0.25);
-    cone.rotation.x = Math.PI / 2;
-    const dust = part(new THREE.SphereGeometry(0.07, 16, 12), trimMat, x, -0.02, 0.265);
+    box(0.5, 0.5, 0.04, trimMat, x, -0.02, 0.235);
+    const cone = box(0.4, 0.4, 0.05, coneMat, x, -0.02, 0.255);
+    const dust = box(0.14, 0.14, 0.06, trimMat, x, -0.02, 0.275);
     speakers.push(cone, dust);
   }
-  // 真ん中：周波数の窓（光る）と、つまみ
-  part(new THREE.BoxGeometry(0.3, 0.1, 0.02), glowMat, 0, 0.2, 0.235);
-  for (const x of [-0.1, 0.1]) {
-    const knob = part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), trimMat, x, -0.12, 0.24);
-    knob.rotation.x = Math.PI / 2;
-  }
-  // アンテナ
-  const ant = part(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 6), trimMat, 0.55, 0.78, -0.1);
+  // 真ん中：周波数の窓（光る）と、四角いつまみ
+  box(0.3, 0.1, 0.02, glowMat, 0, 0.2, 0.235);
+  for (const x of [-0.1, 0.1]) box(0.09, 0.09, 0.05, trimMat, x, -0.14, 0.24);
+  // アンテナ（細い四角い棒）
+  const ant = box(0.04, 0.9, 0.04, trimMat, 0.55, 0.78, -0.1);
   ant.rotation.z = -0.5;
   const RADIO = 0.55; // 小さめ（ダンサーの腰より低い）
   radio.position.set(-2.4, 0.39 * RADIO, -1.5);
