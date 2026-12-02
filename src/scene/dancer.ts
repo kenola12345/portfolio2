@@ -19,6 +19,8 @@ export interface PoseOptions {
   game?: boolean;
   calm?: boolean;
   look?: THREE.Vector2;
+  /** リズムゲーム中（ミスで転ぶ） */
+  rhythm?: boolean;
 }
 /** 向き・宙返り・着地のつぶれ、の状態 */
 export interface PoseMemory {
@@ -87,6 +89,8 @@ interface ChainStep {
   cut: number | null;
   /** 次へのクロスフェード（秒） */
   fade: number;
+  /** リズムゲームでミスしたとき、この技から転ぶ連なり（グラフに、この技から転ぶ状態への辺があるときだけ）。転んだあと、idle → トップロックへ戻る */
+  crash?: ChainStep[];
 }
 interface ChainDef {
   /** true = フィニッシュの技。連なりが終わったら、立って（idle）おわる */
@@ -105,6 +109,12 @@ interface ChainState {
   finishedFor: ShowName | null;
   clips: Map<ClipName, THREE.AnimationClip>;
   used: Set<THREE.AnimationAction>;
+  /** 転んでいるあいだだけ、いまの連なりの代わりに流す（転ぶ連なり） */
+  over: ChainDef | null;
+  /** リズムゲーム中、直前まで技が求められていた（ここから「なくなった」ときだけ転ぶ。ゲームに入った瞬間には転ばない） */
+  hadWant: boolean;
+  /** ミスした（技が求められなくなった）のに、まだ転んでいない：転べる場面になったら、すぐ転ぶ */
+  missed: boolean;
 }
 
 /** 見た目（モデル）と、動きのデータ（アニメーションセット）の組み合わせ */
@@ -330,7 +340,7 @@ export function createDancer(name: ModelName = 'hero'): Dancer | null {
   }
   const head = model.getObjectByName('bone_11') ?? null;
   const disposeHead = head ? attachStick(model, root, name === 'hero', LOOKS[name]) : () => {};
-  return { root, mixer, set, actions, weights, seq: { phase: 'rest', move: null, step: 0, loopT: 0, prevLoopTime: 0, restT: 0, finishedFor: null }, model, chain: { key: null, i: 0, action: null, tStart: 0, fadeNext: 0.15, anchor: null, w: 0, finishedFor: null, clips: chainClips, used: new Set() }, head, dispose: () => {
+  return { root, mixer, set, actions, weights, seq: { phase: 'rest', move: null, step: 0, loopT: 0, prevLoopTime: 0, restT: 0, finishedFor: null }, model, chain: { key: null, i: 0, action: null, tStart: 0, fadeNext: 0.15, anchor: null, w: 0, finishedFor: null, clips: chainClips, used: new Set(), over: null, hadWant: false, missed: false }, head, dispose: () => {
       owned.forEach((m) => m.dispose());
       disposeHead();
     } };
@@ -459,7 +469,7 @@ function fitEntry(d: Dancer, clip: THREE.AnimationClip, t0: number) {
 }
 function stepChain(d: Dancer, i: number, first: boolean) {
   const c = d.chain;
-  const def = c.key ? chains[c.key] : undefined;
+  const def = c.over ?? (c.key ? chains[c.key] : undefined);
   const st = def?.steps[i];
   const clip = st && c.clips.get(st.clip);
   if (!def || !st || !clip) return;
@@ -471,6 +481,11 @@ function stepChain(d: Dancer, i: number, first: boolean) {
   }
   a.reset();
   let t0 = st.start;
+  // 立って踊っているトップロックから連なりに入るときは、トップロックの「いまの位置」から続ける（最初に戻って、やり直しに見えないように）
+  if (first && st.clip === 'toprock') {
+    const base = d.actions.get('toprock');
+    if (base) t0 = base.time % clip.duration;
+  }
   let adapt: { t: number; gap: number; fade: number } | null = null;
   if (c.action) {
     adapt = fitEntry(d, clip, t0);
@@ -511,6 +526,8 @@ function stepChain(d: Dancer, i: number, first: boolean) {
 /** 連なりをやめる（重みを 0 へ下ろす）。立つか、走るか、トップロックに戻る */
 function endChain(d: Dancer) {
   d.chain.key = null;
+  d.chain.over = null;
+  d.chain.missed = false;
   d.chain.anchor = null;
   siteChain.key = null;
 }
@@ -518,14 +535,16 @@ function endChain(d: Dancer) {
  * サイトの連なりを進める。技が替わるのは、いまの連なり（トップロック → 技 → トップロック）が終わったあと。
  * フィニッシュの技は、連なりのあとで、立って（idle）おわる。走っているあいだは、やめる。
  */
-function chainTick(d: Dancer, want: ShowName | null, dt: number, canRun: boolean) {
+function chainTick(d: Dancer, want: ShowName | null, dt: number, canRun: boolean, rhythm = false) {
   const c = d.chain;
   if (want && want !== c.finishedFor) c.finishedFor = null;
   if (!canRun && c.key) endChain(d);
   if (canRun && !c.key && want && chains[want] && want !== c.finishedFor) {
     c.key = want;
     siteChain.key = want;
-    stepChain(d, 0, true);
+    // 最初の技の前の idlestand などは飛ばして、いま踊っているトップロックから、そのまま入る
+    const i0 = chains[want].steps.findIndex((x) => x.clip === 'toprock');
+    stepChain(d, Math.max(0, i0), true);
   }
   // 重み：入るのも、抜けるのも、0.3 秒でなめらかに
   c.w = THREE.MathUtils.clamp(c.w + (c.key ? 1 : -1) * (dt / 0.3), 0, 1);
@@ -551,15 +570,33 @@ function chainTick(d: Dancer, want: ShowName | null, dt: number, canRun: boolean
       c.anchor = null;
     }
   }
+  // リズムゲームでミス（求められる技がなくなった）：いまの技が転べる技なら、途中で転ぶ。転んだあとは、idle → トップロックに戻って、またコンボがつながったら、技に入る
+  if (!rhythm || want !== null) c.hadWant = rhythm && want !== null;
+  if (rhythm && c.hadWant && want === null) {
+    c.hadWant = false;
+    c.missed = true;
+  }
+  if (c.missed && c.key && !c.over) {
+    const crash = chains[c.key]?.steps[c.i]?.crash;
+    if (crash?.length) {
+      c.missed = false;
+      c.over = { finale: false, steps: crash };
+      stepChain(d, 0, false);
+    }
+  }
+  if (!rhythm) c.missed = false;
   if (c.key) {
-    const def = chains[c.key]!;
+    const def = c.over ?? chains[c.key]!;
     const st = def.steps[c.i];
     const dur = c.action.getClip().duration;
     const end = st.cut != null ? Math.min(Math.max(st.cut, c.tStart + Math.min(0.2, dur - c.tStart)), dur) : dur - c.fadeNext;
     if (c.action.time >= end) {
       const ni = c.i + 1;
       if (ni < def.steps.length) stepChain(d, ni, false);
-      else if (def.finale) {
+      else if (c.over) {
+        // 転ぶ連なりが終わった：トップロックへ戻る（コンボがまたつながれば、そこから技に入る）
+        endChain(d);
+      } else if (def.finale) {
         c.finishedFor = c.key;
         endChain(d);
       } else {
@@ -764,7 +801,7 @@ export function poseDancer(d: Dancer, holder: THREE.Group, f: Fighter, dt: numbe
   }
   d.mixer.update(dt);
   if (siteMode) {
-    chainTick(d, siteWant, dt, !moving && !stunned); // 動きを減らす設定でも、踊りは止めない（主役なので）
+    chainTick(d, siteWant, dt, !moving && !stunned, !!opts.rhythm); // 動きを減らす設定でも、踊りは止めない（主役なので）
     if (d.chain.w > 0) for (const [n, a] of d.actions) a.setEffectiveWeight((d.weights.get(n) ?? 0) * (1 - d.chain.w));
   }
 

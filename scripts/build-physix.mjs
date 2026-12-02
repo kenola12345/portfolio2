@@ -194,32 +194,59 @@ for (const [site, names] of Object.entries(SITE)) {
   if (!ok) continue;
   const finale = names[names.length - 1] !== 'top rock';
   const cap = (x) => Math.min(0.4, x > 0 ? x : 0.15);
-  const steps = [];
-  let run = 0;
-  rows.forEach((st, i) => {
-    const last = i === rows.length - 1;
-    run = i > 0 && rows[i - 1] === st ? run + 1 : 0;
-    // 同じ技をくり返すときは、その技の短いループのクリップ（state_ids。viewer と同じ）
-    if (run > 0 && st.state_ids?.length) {
-      const e2 = !last ? edgeOf(st, rows[i + 1]) : null;
-      steps.push({ clip: st.state_ids[(run - 1) % st.state_ids.length], start: 0, cut: null, fade: 0.15 });
-      if (e2 && e2.via != null) steps.push({ clip: e2.via === 117 ? 102 : e2.via, start: 0, cut: null, fade: 0.15 });
-      return;
-    }
-    const e = !last ? edgeOf(st, rows[i + 1]) : null;
-    const ein = i > 0 ? edgeOf(rows[i - 1], st) : null;
-    // viewer と同じ：この技のクリップは、入ってくるつなぎが渡すクリップ（と、その時間）
-    let clip = st.clip, start = 0;
-    if (ein && ein.via != null && ein.enter_clip != null) { clip = ein.enter_clip; start = ein.enter ?? 0; }
-    // くり返す連なりの、最後の top rock は、最初の top rock と同じ（つなぎだけ入れて、最初へ戻る）
-    if (!(last && !finale) && clip != null) {
-      const x = e?.exits?.[String(clip)];
-      steps.push({ clip, start, cut: x ? x[0] : e && clip === st.clip && e.exit != null ? e.exit : null, fade: cap(e?.blend ?? 0) });
-    }
-    if (e && e.via != null) steps.push({ clip: e.via === 117 ? 102 : e.via, start: 0, cut: null, fade: 0.15 });
-  });
+  // 行の並び → 再生のステップ。各ステップに、その行の番号（row）も付ける
+  const walk = (rows, finale) => {
+    const steps = [];
+    let run = 0;
+    rows.forEach((st, i) => {
+      const last = i === rows.length - 1;
+      run = i > 0 && rows[i - 1] === st ? run + 1 : 0;
+      // 同じ技をくり返すときは、その技の短いループのクリップ（state_ids。viewer と同じ）
+      if (run > 0 && st.state_ids?.length) {
+        const e2 = !last ? edgeOf(st, rows[i + 1]) : null;
+        steps.push({ clip: st.state_ids[(run - 1) % st.state_ids.length], start: 0, cut: null, fade: 0.15, row: st.row });
+        if (e2 && e2.via != null) steps.push({ clip: e2.via === 117 ? 102 : e2.via, start: 0, cut: null, fade: 0.15, row: st.row });
+        return;
+      }
+      const e = !last ? edgeOf(st, rows[i + 1]) : null;
+      const ein = i > 0 ? edgeOf(rows[i - 1], st) : null;
+      // viewer と同じ：この技のクリップは、入ってくるつなぎが渡すクリップ（と、その時間）
+      let clip = st.clip, start = 0;
+      if (ein && ein.via != null && ein.enter_clip != null) { clip = ein.enter_clip; start = ein.enter ?? 0; }
+      // move viewer と同じ「合わせ」：入りを渡せるクリップのうち、次の技の始まりにも近い形で終わるものを選ぶ（state 54 などが、正しいクリップになる）
+      if (ein && ein.via != null && ein.enter_clip != null && ein.enters && e && e.exits) {
+        const cost = (c) => { const a = ein.enters[c], b = e.exits[c]; if (!a || !b) return 9; return a[1] + b[1] + (b[0] - a[0] < 0.2 ? 0.5 : 0); };
+        let bc = String(clip), bs = cost(bc);
+        for (const c in ein.enters) { const k = cost(c); if (k < bs - 0.1) { bs = k; bc = c; } }
+        if (bc !== String(clip)) { clip = +bc; start = ein.enters[bc][0]; }
+      }
+      // くり返す連なりの、最後の top rock は、最初の top rock と同じ（つなぎだけ入れて、最初へ戻る）
+      if (!(last && !finale) && clip != null) {
+        const x = e?.exits?.[String(clip)];
+        steps.push({ clip, start, cut: x ? x[0] : e && clip === st.clip && e.exit != null ? e.exit : null, fade: cap(e?.blend ?? 0), row: st.row });
+      }
+      // つなぎのクリップも、いま抜けようとしている技（row）として扱う：つなぎの最中にミスしても、転べるように
+      if (e && e.via != null) steps.push({ clip: e.via === 117 ? 102 : e.via, start: 0, cut: null, fade: 0.15, row: st.row });
+    });
+    return steps;
+  };
+  const steps = walk(rows, finale);
+  // 「ミス」で転ぶ連なり：技の行から、グラフの「転ぶ状態」（state 53 / 54）へ辺があるときだけ。転んだあと、idlestand → top rock へ戻る
+  const crashOf = (row) => {
+    const crash = AGJ.states.find((x) => /^state (53|54)$/.test(x.name) && edgeOf(row, x));
+    const idle = crash && AGJ.states.find((x) => x.name === 'idlestand' && edgeOf(crash, x));
+    const top = idle && AGJ.states.find((x) => x.name === 'top rock' && edgeOf(idle, x));
+    if (!top) return null;
+    return walk([row, crash, idle, top], false).slice(1).map((x) => ({ ...x, clip: chainName(x.clip), row: undefined }));
+  };
+  for (const st of steps) {
+    if (st.row == null) continue;
+    const cr = crashOf(AGJ.states.find((x) => x.row === st.row));
+    delete st.row;
+    if (cr) st.crash = cr;
+  }
   CHAINS[site] = { finale, steps: steps.map((x) => ({ ...x, clip: chainName(x.clip) })) };
-  console.log('chain', site, steps.map((x) => `${x.clip}@${x.start}${x.cut != null ? `/${x.cut}` : ''}`).join(' > '));
+  console.log('chain', site, steps.map((x) => `${x.clip}@${x.start}${x.cut != null ? `/${x.cut}` : ''}${x.crash ? '*' : ''}`).join(' > '));
 }
 
 // くり返しても、つなぎ目がなめらかか（最初と最後のポーズが近いか）。なめらかでないクリップは、くり返さない

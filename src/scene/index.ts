@@ -207,7 +207,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     camera.lookAt(look);
     camera.updateMatrixWorld();
 
-    world.update({ engine: null, arenaT, dt, show: (arenaT < 0.4 || arenaHost) && !walking ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm, pulse: arenaHost ? arenaHost.pulse : 0 });
+    world.update({ engine: null, arenaT, dt, show: (arenaT < 0.4 || arenaHost) && !walking ? showEnv() : null, look: smooth, siteX: danceXNow, walk: walking ? Math.sign(gap) : 0, calm, pulse: arenaHost ? arenaHost.pulse : 0, rhythm: !!arenaHost });
 
     renderer.render(scene, camera);
   };
