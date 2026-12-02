@@ -33,7 +33,7 @@ const LEVEL_CFG: Record<
     drain: number;
   }
 > = {
-  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9, holdMin: Infinity, holdSpacing: 0, chord: 0, drain: 0.7 },
+  easy: { perSec: 1.6, gap: 0.3, win: { perfect: 0.075, great: 0.13, ok: 0.2 }, travel: 1.9, holdMin: 0.7, holdSpacing: 7, chord: 0, drain: 0.7 },
   medium: { perSec: 2.8, gap: 0.2, win: { perfect: 0.055, great: 0.1, ok: 0.16 }, travel: 1.6, holdMin: 0.7, holdSpacing: 4, chord: 0.1, drain: 1 },
   hard: { perSec: 3.9, gap: 0.14, win: { perfect: 0.045, great: 0.085, ok: 0.13 }, travel: 1.3, holdMin: 0.7, holdSpacing: 2.4, chord: 0.3, drain: 1.25 },
 };
@@ -203,7 +203,11 @@ function chartFromAudio(buf: AudioBuffer, seconds: number, lv: Level) {
   const chordAt = strengths[Math.floor(strengths.length * (1 - chord))] ?? Infinity; // この強さ以上は、和音にする
   let lastLow = -9;
   let lastHold = -99;
-  const place = (t: number, want: number, len: number) => {
+  const endOfSong = Math.min(buf.duration, seconds) + COUNT_IN;
+  const place = (t: number, want: number, lenWanted: number) => {
+    // 長押しは、曲が終わる手前（余白 0.4 秒）までに終える。足りなければ、普通の音符にする
+    const room = endOfSong - 0.4 - t;
+    const len = lenWanted > 0 && room >= 0.4 ? Math.min(lenWanted, room) : 0;
     // 塞がっているレーンなら、空いているレーンへ（なければ置かない）
     const order = [want, ...[0, 1, 2, 3].filter((l) => l !== want)];
     const lane = order.find((l) => t >= busy[l] + 0.12);
@@ -264,6 +268,12 @@ export interface RhythmEvents {
 
 export function createRhythm(events: RhythmEvents) {
   let song: { hits: Hit[]; notes: Note[]; length: number } = compose();
+  /** 曲の終わり：最後の長押しが終わるまでは、ゲームを終えない */
+  let endAt = 0;
+  const setEnd = () => {
+    endAt = song.notes.reduce((m, n) => Math.max(m, n.t + n.len + 0.5), song.length);
+  };
+  setEnd();
   let trackBuf: AudioBuffer | null = null;
   let source: AudioBufferSourceNode | null = null;
   const total = () => song.notes.length;
@@ -432,12 +442,14 @@ export function createRhythm(events: RhythmEvents) {
       song = { hits: [], notes: chart.notes, length: chart.length };
       (view as { notes: readonly Note[] }).notes = song.notes;
       view.length = song.length;
+      setEnd();
     } catch {
       buffers.delete(id);
       trackBuf = null;
       song = compose();
       (view as { notes: readonly Note[] }).notes = song.notes;
       view.length = song.length;
+      setEnd();
     }
   }
 
@@ -556,7 +568,7 @@ export function createRhythm(events: RhythmEvents) {
         events.onEnd('over', view.score, Math.round(Math.max(view.now, 0) * 1000));
         return;
       }
-      if (view.now > song.length) {
+      if (view.now > endAt) {
         view.phase = 'done';
         events.onEnd(view.accuracy >= 0.5 ? 'won' : 'over', view.score, Math.round(song.length * 1000));
       }
