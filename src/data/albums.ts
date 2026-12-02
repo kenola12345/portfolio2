@@ -86,10 +86,10 @@ export const albums: Album[] = [
         summary: { en: 'Multilingual website for a resort hotel.', ja: 'リゾートホテルの多言語公式サイト。' },
         title: { en: 'Resort hotel site', ja: 'リゾートホテル公式サイト' },
         // 守秘のため、クライアント名・スクリーンショット・リンクは載せない
-        tags: ['Astro','TypeScript','Tailwind CSS','GitHub Actions','reCAPTCHA'],
+        tags: ['Astro','TypeScript','Tailwind CSS','Headless CMS','GitHub Actions','reCAPTCHA'],
         description: {
-          en: 'Official website for a resort hotel in Japan: hot spring, rooms, cuisine and sightseeing. Available in seven languages, with reCAPTCHA-protected forms and automated staging and production deploys.',
-          ja: '日本のリゾートホテルの公式サイトです。温泉、客室、お食事、観光情報を紹介しています。7 言語に対応し、reCAPTCHA を導入したフォームや、ステージング環境・本番環境への自動デプロイを備えています。',
+          en: 'Official website for a resort hotel in Japan: hot spring, rooms, cuisine and sightseeing. Available in seven languages, with content managed through a headless CMS, reCAPTCHA-protected forms and automated staging and production deploys.',
+          ja: '日本のリゾートホテルの公式サイトです。温泉、客室、お食事、観光情報を紹介しています。7 言語に対応し、ヘッドレス CMS でコンテンツを管理できるほか、reCAPTCHA を導入したフォームや、ステージング環境・本番環境への自動デプロイを備えています。',
         },
         cover: { src: '/projects/anon-resort-hotel.webp', alt: { en: 'Abstract illustration of a sun over waves', ja: '波の上の太陽の抽象的なイラスト' } },
       },
@@ -187,8 +187,8 @@ export const albums: Album[] = [
             ja: '大手不動産デベロッパーの住まいブランドサイト。Next.js（SSG）と TypeScript で、物件検索・リノベーション・事例ページを構築し、物件情報、ランキング、オープンハウスなどの外部 API と連携しました。React Three Fiber、GSAP、Framer Motion で 3D 表現とモーションを実装し、Jest でテストを書きました。',
           },
           {
-            en: 'Resort hotel official site in 7 languages (Japanese, English, Simplified and Traditional Chinese, Korean, Spanish, French): Astro, TypeScript and Tailwind CSS, reCAPTCHA and form validation, GTM migrated off Universal Analytics, staging and production deploys automated with GitHub Actions.',
-            ja: 'リゾートホテルの公式サイト（日本語、英語、中国語の簡体字・繁体字、韓国語、スペイン語、フランス語の 7 言語）。Astro、TypeScript、Tailwind CSS で構築し、reCAPTCHA とフォーム検証を導入しました。あわせて、GTM をユニバーサルアナリティクスから移行し、GitHub Actions でステージング・本番へのデプロイを自動化しました。',
+            en: 'Resort hotel official site in 7 languages (Japanese, English, Simplified and Traditional Chinese, Korean, Spanish, French): Astro, TypeScript, Tailwind CSS and a headless CMS, reCAPTCHA and form validation, GTM migrated off Universal Analytics, staging and production deploys automated with GitHub Actions.',
+            ja: 'リゾートホテルの公式サイト（日本語、英語、中国語の簡体字・繁体字、韓国語、スペイン語、フランス語の 7 言語）。Astro、TypeScript、Tailwind CSS、ヘッドレス CMS で構築し、reCAPTCHA とフォーム検証を導入しました。あわせて、GTM をユニバーサルアナリティクスから移行し、GitHub Actions でステージング・本番へのデプロイを自動化しました。',
           },
           {
             en: 'Condominium and rental property sites: scroll-linked animation with GSAP and Lenis, Barba.js page transitions, Google Maps property maps, 20+ property pages, an Astro event slider and Vitest tests.',
