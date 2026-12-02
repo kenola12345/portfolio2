@@ -9,6 +9,8 @@ export interface Entry {
   /** クリアまでの時間（ミリ秒） */
   /** 正確さ（0〜100 の整数、%）*/
   accuracy: number;
+  /** 最大コンボ */
+  maxCombo: number;
 }
 
 const env = import.meta.env;
@@ -54,7 +56,9 @@ function getDb() {
 
 function readMock(lv: BoardLevel): Entry[] {
   try {
-    return JSON.parse(localStorage.getItem(mockKey(lv)) ?? '[]') as Entry[];
+    return (JSON.parse(localStorage.getItem(mockKey(lv)) ?? '[]') as Partial<Entry>[]).filter(
+      (e): e is Entry => typeof e.accuracy === 'number' && typeof e.maxCombo === 'number', // 古い形式の記録は、読み飛ばす
+    );
   } catch {
     return [];
   }
@@ -72,6 +76,7 @@ export async function submitScore(entry: Entry, lv: BoardLevel): Promise<void> {
     name,
     score: entry.score,
     accuracy: entry.accuracy,
+    maxCombo: entry.maxCombo,
     createdAt: fs.serverTimestamp(),
   });
 }
@@ -86,7 +91,7 @@ export async function topEntries(lv: BoardLevel, count = 10): Promise<Entry[]> {
   return snap.docs
     .map((d) => d.data())
     .filter((d) => typeof d.name === 'string' && typeof d.score === 'number' && typeof d.accuracy === 'number')
-    .map((d) => ({ name: String(d.name), score: Number(d.score), accuracy: Number(d.accuracy) }))
+    .map((d) => ({ name: String(d.name), score: Number(d.score), accuracy: Number(d.accuracy), maxCombo: Number(d.maxCombo ?? 0) }))
     .sort(byRank)
     .slice(0, count);
 }
