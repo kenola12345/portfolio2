@@ -122,7 +122,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
 
 <!-- ランキング（ゲームの外からも、結果の画面からも開ける） -->
 <div class="lb" data-board hidden role="dialog" aria-modal="true" aria-labelledby="arena-board-title">
-  <div class="lb-card">
+  <div class="lb-card" data-lenis-prevent>
     <strong id="arena-board-title">{t(home.arcade.boardTitle)}</strong>
     <div class="lb-tabs" role="group" aria-label={t(neon.arena.level)}>
       {LEVELS.map((lv) => <button type="button" data-board-tab={lv} aria-pressed="false">{t(neon.arena[lv])}</button>)}
@@ -551,9 +551,13 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       boardReturn = from ?? boardReturn;
       boardLevel = lv;
       tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.boardTab === lv)));
+      // 開いたときだけ、中身を空にする。タブを切り替えるときは、新しい記録が届くまで、前の表示のままにする（ちらつかない）
+      const wasHidden = board!.hidden;
       board!.hidden = false;
-      boardList.replaceChildren();
-      boardNote.textContent = d.loading!;
+      if (wasHidden) {
+        boardList.replaceChildren();
+        boardNote.textContent = d.loading!;
+      }
       board!.querySelector<HTMLElement>('[data-board-close]')?.focus();
       try {
         const rows = await topEntries(lv, 10);
@@ -1114,8 +1118,13 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   }
   .lb-card {
     width: min(100%, calc(448 * var(--u)));
-    max-height: 90svh;
-    overflow: auto;
+    /* 画面の高さから、まわりの余白を引いた分まで。はみ出す分は、この中でスクロールする（スマホでも、上下が切れない） */
+    max-height: calc(100vh - 2 * var(--pad));
+    max-height: calc(100dvh - 2 * var(--pad));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding: calc(32 * var(--u));
     border: 1px solid var(--hair-2);
     background: var(--bg-2);
@@ -1132,6 +1141,8 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
   }
   .lb-card ol {
     margin: calc(12 * var(--u)) 0 calc(24 * var(--u));
+    /* 10 件ぶん（と見出し）の高さを、いつも確保する：記録が少なくても、タブを切り替えても、枠の大きさが変わらない */
+    min-height: calc(434 * var(--u));
   }
   .lb-card li {
     display: grid;
