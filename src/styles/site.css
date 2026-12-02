@@ -188,6 +188,7 @@ footer.contact {
   width: calc(64 * var(--u));
   height: calc(88 * var(--u));
   margin-top: calc(20 * var(--u));
+  perspective: calc(400 * var(--u));
 }
 .boot__dancer i {
   position: absolute;
@@ -196,8 +197,8 @@ footer.contact {
 .bd__body {
   position: absolute;
   inset: 0;
-  animation: bd-bob 0.6s ease-in-out infinite, bd-sway 1.2s ease-in-out infinite;
-  transform-origin: 50% 100%;
+  animation: bd-spin 1.8s linear infinite;
+  transform-origin: 50% 50%;
 }
 .bd__head {
   left: calc(22 * var(--u));
@@ -226,14 +227,14 @@ footer.contact {
 }
 .bd__arm--l {
   left: calc(9 * var(--u));
-  animation: bd-arm 1.2s ease-in-out infinite;
+  transform: rotate(180deg); /* 床につく腕（逆さにすると、下へ伸びる） */
 }
 .bd__arm--r {
   left: calc(46 * var(--u));
-  animation: bd-arm 1.2s ease-in-out infinite reverse;
+  transform: rotate(-70deg); /* あいた腕：横上へ */
 }
 .bd__leg {
-  top: calc(52 * var(--u));
+  top: calc(48 * var(--u));
   width: calc(12 * var(--u));
   height: calc(36 * var(--u));
   background: #2b4a74;
@@ -243,11 +244,11 @@ footer.contact {
 }
 .bd__leg--l {
   left: calc(20 * var(--u));
-  animation: bd-leg 1.2s ease-in-out infinite;
+  transform: rotate(80deg); /* 曲げた足：横へ */
 }
 .bd__leg--r {
   left: calc(32 * var(--u));
-  animation: bd-leg 1.2s ease-in-out infinite reverse;
+  transform: rotate(-14deg); /* まっすぐ上へ伸ばした足 */
 }
 .bd__shadow {
   position: absolute;
@@ -258,44 +259,15 @@ footer.contact {
   margin-left: calc(-22 * var(--u));
   border-radius: 50%;
   background: rgb(0 0 0 / 0.5);
-  animation: bd-shadow 0.6s ease-in-out infinite;
+  
 }
-@keyframes bd-bob {
-  50% {
-    transform: translateY(calc(-5 * var(--u)));
+/* 1990 の形（片手の逆立ち）のまま、動かさずに、縦の軸のまわりを回る */
+@keyframes bd-spin {
+  from {
+    transform: rotate(180deg) rotateY(0deg);
   }
-}
-@keyframes bd-sway {
-  0%,
-  100% {
-    rotate: -3deg;
-  }
-  50% {
-    rotate: 3deg;
-  }
-}
-@keyframes bd-arm {
-  0%,
-  100% {
-    transform: rotate(-35deg);
-  }
-  50% {
-    transform: rotate(35deg);
-  }
-}
-@keyframes bd-leg {
-  0%,
-  100% {
-    transform: rotate(-14deg);
-  }
-  50% {
-    transform: rotate(14deg);
-  }
-}
-@keyframes bd-shadow {
-  50% {
-    transform: scaleX(0.85);
-    opacity: 0.7;
+  to {
+    transform: rotate(180deg) rotateY(360deg);
   }
 }
 
