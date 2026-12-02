@@ -193,10 +193,17 @@ export function createWorld(scene: THREE.Scene) {
   const ant = box(0.04, 0.9, 0.04, trimMat, 0.55, 0.78, -0.1);
   ant.rotation.z = -0.5;
   const RADIO = 0.55; // 小さめ（ダンサーの腰より低い）
-  radio.position.set(-2.4, 0.39 * RADIO, -1.5);
+  radio.position.set(-2.4, 0.39 * RADIO, -1.1);
   radio.rotation.y = 0.45;
   radio.scale.setScalar(RADIO);
   group.add(radio);
+  // 足もとの影と同じ、うすい丸い影（ラジオの下に、横に長く）
+  const radioShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), discMat);
+  radioShadow.rotation.x = -Math.PI / 2;
+  radioShadow.rotation.z = radio.rotation.y; // ラジオの向きに合わせる
+  radioShadow.scale.set(0.78, 0.46, 1);
+  radioShadow.position.set(radio.position.x, 0.02, radio.position.z);
+  group.add(radioShadow);
 
   // ---- ラジオから、音符がふわっと出て、ゆっくり消える（ドット絵の音符）----
   const noteArt = [
@@ -227,7 +234,7 @@ export function createWorld(scene: THREE.Scene) {
     return { sp, mat, age: NOTE_LIFE + i, sway: 0, vx: 0, x0: 0 };
   });
   let noteClock = 0;
-  const radioPos = new THREE.Vector3(-2.4, 0.5, -1.45);
+  const radioPos = new THREE.Vector3(-2.4, 0.5, -1.05);
   function updateNotes(dt: number) {
     noteClock += dt;
     if (noteClock > 1.5) {
