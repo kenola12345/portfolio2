@@ -315,9 +315,11 @@ export function createWorld(scene: THREE.Scene) {
     calm?: boolean;
     /** ラジオの脈打ち（0〜1） */
     pulse?: number;
+    /** リズムゲーム中（ミスで、ダンサーが転ぶ） */
+    rhythm?: boolean;
   }
 
-  function update({ engine, arenaT, dt, show, look, siteX = 0, walk = 0, calm = false, pulse = 0 }: UpdateParams) {
+  function update({ engine, arenaT, dt, show, look, siteX = 0, walk = 0, calm = false, pulse = 0, rhythm = false }: UpdateParams) {
     for (const sp of speakers) sp.scale.setScalar(1 + pulse * 0.16);
     updateNotes(dt);
     radio.scale.setScalar(RADIO * (1 + pulse * 0.03));
@@ -360,6 +362,7 @@ export function createWorld(scene: THREE.Scene) {
           calm: !inFight && isPlayer && calm,
           look: !inFight && isPlayer ? look : undefined,
           game: inFight,
+          rhythm: !inFight && isPlayer && rhythm,
         });
       }
     }
