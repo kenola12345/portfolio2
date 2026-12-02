@@ -9,8 +9,8 @@ export const artist: Artist = {
   },
   // 履歴書の Professional Summary をもとにした紹介文（電話番号などの連絡先は載せない）
   bio: {
-    en: "Bilingual English–Japanese web developer born in the United States and based in Tokyo. I work professionally with React, Next.js and TypeScript, building production web applications at a Japanese web agency. I have led end-to-end development on 10+ client projects across real estate, hospitality, healthcare and consumer brands, with a focus on user experience, performance and accessibility, and mentored junior developers along the way.",
-    ja: 'アメリカ生まれ、東京在住の日英バイリンガルのウェブ開発者です。日本のウェブ制作会社で、React・Next.js・TypeScript を使い、本番環境のウェブアプリケーションを開発するプロとして働いています。不動産、ホスピタリティ、ヘルスケア、コンシューマーブランドなど 10 件以上の案件を、ユーザー体験・パフォーマンス・アクセシビリティを重視しながら企画から公開まで一貫して担当し、後輩の育成にも携わってきました。',
+    en: "Bilingual English–Japanese web developer born and raised in Los Angeles, California, who moved to Japan in 2017 and is based in Tokyo. I work professionally with React, Next.js and TypeScript, building production web applications at a Japanese web agency. I have led end-to-end development on 10+ client projects across real estate, hospitality, healthcare and consumer brands, with a focus on user experience, performance and accessibility, and mentored junior developers along the way.",
+    ja: 'カリフォルニア州ロサンゼルス生まれ・育ちで、2017 年に来日し、東京在住の日英バイリンガルのウェブ開発者です。日本のウェブ制作会社で、React・Next.js・TypeScript を使い、本番環境のウェブアプリケーションを開発するプロとして働いています。不動産、ホスピタリティ、ヘルスケア、コンシューマーブランドなど 10 件以上の案件を、ユーザー体験・パフォーマンス・アクセシビリティを重視しながら企画から公開まで一貫して担当し、後輩の育成にも携わってきました。',
   },
 
   shelfBlurb: {
