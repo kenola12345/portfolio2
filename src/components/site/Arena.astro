@@ -91,7 +91,6 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       {PICKS.map(([lv, name, song]) => <button type="button" data-level={lv} aria-pressed="false"><b>{t(name)}</b><small>{t(song)}</small></button>)}
     </div>
     <div class="row">
-      <button type="button" data-play>{t(neon.arena.play)}</button>
       <button type="button" data-board-open>{t(home.arcade.showBoard)}</button>
       <button type="button" data-menu-exit>{t(home.arcade.exit)}</button>
     </div>
@@ -380,6 +379,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
         level = b.dataset.level as Level;
         store.set('rhythm-level', level);
         showPicks();
+        void start(); // 難易度を押したら、そのまま始める
       }),
     );
     showPicks();
@@ -391,7 +391,7 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
       result.hidden = true;
       banner.removeAttribute('data-on');
       menu.hidden = false;
-      menu.querySelector<HTMLElement>('[data-play]')?.focus();
+      menu.querySelector<HTMLElement>(`[data-level="${level}"]`)?.focus();
     }
 
     function enter() {
@@ -433,7 +433,6 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     }
 
     openBtn.addEventListener('click', enter);
-    $('[data-play]').addEventListener('click', () => void start());
     $('[data-menu-exit]').addEventListener('click', exit);
     $('[data-change]').addEventListener('click', showMenu);
     $('[data-exit]').addEventListener('click', exit);
@@ -967,7 +966,6 @@ const LEVELS = ['easy', 'medium', 'hard'] as const;
     gap: calc(8 * var(--u));
     margin-top: calc(12 * var(--u));
   }
-  .arena .row button[data-play],
   .arena .row button[type='submit'],
   .arena .row button[data-again] {
     border-color: var(--fg);
