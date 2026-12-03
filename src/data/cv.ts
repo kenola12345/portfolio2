@@ -22,8 +22,8 @@ export const cv = {
     { label: { en: 'github.com/kenola12345', ja: 'github.com/kenola12345' } as L10n, href: 'https://github.com/kenola12345' },
   ],
   summary: {
-    en: "Frontend engineer moving into full-stack work. About 3 years building React, Next.js and TypeScript web apps at a Japanese web agency (10+ client projects). In freelance work I built backend pieces myself: an add-to-cart API with Node.js and PostgreSQL, and a reservation system with Node.js and Firebase. I'm now at AXR as a Full Stack Engineer, working on REST API design, relational databases and Docker. Native English and Japanese.",
-    ja: 'フロントエンドを軸に、フルスタック開発へ広げているエンジニアです。株式会社ホロンで約 3 年間、React・Next.js・TypeScript の Web アプリケーションを 10 件以上担当し、外部 REST API との連携、物件検索、クリック計測 API、Jest・Vitest・Playwright でのテスト、GitHub Actions での CI/CD、WordPress・ヘッドレス CMS との連携などを実装しました。フリーランスの案件では、Node.js・PostgreSQL のカート追加 API（チェックアウト連携）と、Node.js・Firebase の予約システム（管理機能付き）を、バックエンドとして自分で実装しています。2026 年 11 月からは株式会社 AXR で、REST API 設計・RDB 設計・Docker・認証などのバックエンドを、AI ツールも使いながら学び、実践しています。日英バイリンガルです。',
+    en: "Frontend engineer moving into full-stack work. About 3 years building React (Hooks), Next.js and TypeScript web apps at a Japanese web agency (10+ client projects). In freelance work I built backend pieces myself: an add-to-cart API with Node.js and PostgreSQL, and a reservation system with Node.js and Firebase. I'm now at AXR as a Full Stack Engineer, working on REST API design, relational databases and Docker. Native English and Japanese.",
+    ja: 'フロントエンドを軸に、フルスタック開発へ広げているエンジニアです。株式会社ホロンで約 3 年間、React（Hooks）・Next.js・TypeScript の Web アプリケーションを 10 件以上担当し、外部 REST API との連携、物件検索、クリック計測 API、Jest・Vitest・Playwright でのテスト、GitHub Actions での CI/CD、WordPress・ヘッドレス CMS との連携などを実装しました。フリーランスの案件では、Node.js・PostgreSQL のカート追加 API（チェックアウト連携）と、Node.js・Firebase の予約システム（管理機能付き）を、バックエンドとして自分で実装しています。2026 年 11 月からは株式会社 AXR で、REST API 設計・RDB 設計・Docker・認証などのバックエンドを、AI ツールも使いながら学び、実践しています。日英バイリンガルです。',
   } as L10n,
   experience: [
     {
@@ -48,7 +48,7 @@ export const cv = {
         ja: '東京 — 不動産・ホスピタリティ・EC 向けのクライアント Web アプリケーション開発を専門とする Web 制作会社（株式会社ホロン）。',
       },
       bullets: [
-        { en: 'Built and maintained client web apps in Next.js, React, TypeScript and Astro, including CMS-driven sites on WordPress and headless CMS: 10+ projects, from the first build through release and later updates.', ja: 'Next.js・React・TypeScript・Astro で Web アプリケーション・サイトを実装し、WordPress・ヘッドレス CMS と連携したサイトも開発・運用。10 件以上の案件で、実装から公開、公開後の更新までを担当しました。' },
+        { en: 'Built and maintained client web apps in Next.js, React (with Hooks), TypeScript and Astro, including CMS-driven sites on WordPress and headless CMS: 10+ projects, from the first build through release and later updates.', ja: 'Next.js・React（Hooks）・TypeScript・Astro で Web アプリケーション・サイトを実装し、WordPress・ヘッドレス CMS と連携したサイトも開発・運用。10 件以上の案件で、実装から公開、公開後の更新までを担当しました。' },
         { en: 'Housing brand site for a major developer (Next.js SSG, TypeScript): connected external APIs for listings, access rankings, new listings, open houses and sold-out properties, built property search, and built a click-tracking API for property cards. Tests with Jest and Testing Library.', ja: '不動産ブランドサイト（大手デベロッパー）：Next.js（SSG）・TypeScript で物件検索を実装し、物件一覧・アクセスランキング・新着・オープンハウス・完売物件の外部 API と連携。物件カードのクリック計測 API も実装し、Jest・Testing Library でテストを書きました。' },
         { en: 'Resort hotel site in 7 languages (Astro, TypeScript, Tailwind CSS, headless CMS): built the site on a headless CMS, added the forms (reCAPTCHA, validation), moved GTM tags off Universal Analytics, and set up staging and production deploys with GitHub Actions.', ja: 'リゾートホテル公式サイト（7 言語）：Astro・TypeScript・Tailwind CSS・ヘッドレス CMS でコンテンツを管理できる構成で構築。reCAPTCHA 付きフォームとバリデーション、GTM のユニバーサルアナリティクスからの移行、GitHub Actions でのステージング・本番デプロイを担当しました。' },
         { en: 'Condominium and rental sites (EJS, SCSS, Astro): 20+ property pages, a Google Maps property map, and a lineup fed by an external API with a fallback for build failures. Vitest tests.', ja: '分譲マンション・賃貸物件サイト（EJS・SCSS・Astro）：20 ページ以上の物件ページ、Google Maps の物件マップ、ビルド失敗に備えたフォールバック付きの外部 API ラインナップ表示を実装し、Vitest でテストしました。' },
@@ -84,7 +84,7 @@ export const cv = {
     },
   ] as CvRole[],
   skills: [
-    { label: { en: 'Frontend', ja: 'フロントエンド' }, items: 'TypeScript, JavaScript (ES2015+), React, Next.js, Astro, HTML5, CSS3, Tailwind CSS, SCSS, BEM' },
+    { label: { en: 'Frontend', ja: 'フロントエンド' }, items: 'TypeScript, JavaScript (ES2015+), React (Hooks), Next.js, Astro, HTML5, CSS3, Tailwind CSS, SCSS, BEM' },
     { label: { en: 'Backend (built in projects)', ja: 'バックエンド（案件で実装）' }, items: 'Node.js (REST API), PostgreSQL, Firebase' },
     { label: { en: 'Currently learning (AXR)', ja: 'バックエンド（学習中）' }, items: 'REST API design, relational database design (schema, indexes, transactions), authentication, backend system design, Docker, Prisma' },
     { label: { en: 'Testing / Delivery', ja: 'テスト・開発プロセス' }, items: 'Jest, Testing Library, Vitest, Playwright, Git, GitHub Actions (CI/CD), Netlify' },
@@ -107,22 +107,14 @@ export const cv = {
     },
   ],
   strengths: {
-    en: 'Three years of frontend work in React, Next.js and TypeScript, plus backend pieces I built myself in freelance work: the screen, the API and the database. That base started with the Udemy full-stack course I took when moving from localization into engineering. At Holon I handled external API integration, testing and deployment setup. Native in both Japanese and English, comfortable working with designers and overseas members, and I led code reviews and workshops for junior developers. Next, I want to build real backend and database design experience in a team. I am learning REST API design, database design, Docker and authentication at AXR, with AI tools (Claude Code, Cursor). I do not have much experience running a backend in production yet, so I want to keep learning inside a team while contributing to the product.',
-    ja: 'フロントエンド（React・Next.js・TypeScript）の約 3 年の実務経験に加えて、フリーランスの案件では、Node.js・PostgreSQL のカート追加 API、Node.js・Firebase の予約システムを自分で実装しました。画面から、API、データベースまでの流れを一通り作った経験です。この土台は、翻訳業からエンジニアへ転向する際に、Udemy のフルスタック開発講座で独学したことから始まっています。ホロンでは、外部 API との連携、テスト、デプロイの設定まで担当してきました。日本語と英語の両方が母語で、デザイナーや海外のメンバーともやり取りができます。ジュニアデベロッパーのコードレビューや勉強会も担当しました。今後は、フロントエンドの経験を活かしながら、バックエンドとデータベース設計の実務経験を積み上げていきたいと考えています。現在は株式会社 AXR で、REST API 設計、DB 設計、Docker、認証などを、AI ツール（Claude Code・Cursor）も使いながら学び、実践しています。バックエンドを本番で運用した経験はまだ多くないため、チームの中で学びながら、プロダクトの改善に貢献したいです。',
+    en: 'Three years of frontend work in React (Hooks), Next.js and TypeScript, plus backend pieces I built myself in freelance work: the screen, the API and the database. At Holon I handled external API integration, testing and deployment setup. Native in both Japanese and English, comfortable working with designers and overseas members, and I led code reviews and workshops for junior developers. Next, I want to build real backend and database design experience in a team. I am learning REST API design, database design, Docker and authentication at AXR, with AI tools (Claude Code, Cursor). I do not have much experience running a backend in production yet, so I want to keep learning inside a team while contributing to the product.',
+    ja: 'フロントエンド（React（Hooks）・Next.js・TypeScript）の約 3 年の実務経験に加えて、フリーランスの案件では、Node.js・PostgreSQL のカート追加 API、Node.js・Firebase の予約システムを自分で実装しました。画面から、API、データベースまでの流れを一通り作った経験です。ホロンでは、外部 API との連携、テスト、デプロイの設定まで担当してきました。日本語と英語の両方が母語で、デザイナーや海外のメンバーともやり取りができます。ジュニアデベロッパーのコードレビューや勉強会も担当しました。今後は、フロントエンドの経験を活かしながら、バックエンドとデータベース設計の実務経験を積み上げていきたいと考えています。現在は株式会社 AXR で、REST API 設計、DB 設計、Docker、認証などを、AI ツール（Claude Code・Cursor）も使いながら学び、実践しています。バックエンドを本番で運用した経験はまだ多くないため、チームの中で学びながら、プロダクトの改善に貢献したいです。',
   } as L10n,
   education: [
     {
       name: { en: 'Temple University, Japan Campus', ja: 'テンプル大学ジャパンキャンパス' } as L10n,
       text: { en: 'Bachelor of Arts in Economics · Behavioral Economics study', ja: '経済学士（BA）· 行動経済学を学ぶ' } as L10n,
       period: '2020',
-    },
-    {
-      name: { en: 'The Complete Full-Stack Web Development Bootcamp · Udemy (Dr. Angela Yu)', ja: 'The Complete Full-Stack Web Development Bootcamp · Udemy' } as L10n,
-      text: {
-        en: 'Self-study in full-stack web development (HTML, CSS, JavaScript, Node.js, Express, React, MongoDB, REST APIs). This course was my move from localization into software engineering, and led directly to my freelance full-stack projects.',
-        ja: 'HTML・CSS・JavaScript から Node.js・Express・React・MongoDB まで、フルスタック開発を独学で学習。翻訳業からエンジニアへのキャリアチェンジのきっかけとなり、受講後はフリーランスとして Web 開発案件に従事しました。',
-      } as L10n,
-      period: '2022/11 – 2023/01',
     },
   ],
   languages: {
