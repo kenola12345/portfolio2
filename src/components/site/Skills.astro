@@ -17,7 +17,7 @@ const cats: { title: L10n; items: string[] }[] = [
   { title: { en: 'Backend', ja: 'バックエンド' }, items: ['Node.js', 'REST API design', 'REST API integration'] },
   { title: { en: 'Frameworks and libraries', ja: 'フレームワーク・ライブラリ' }, items: ['React', 'Next.js', 'Astro', 'Vue.js', 'Zustand', 'nanostores', 'GSAP', 'Lenis', 'Three.js (React Three Fiber)', 'Framer Motion', 'Barba.js', 'Swiper', 'Splide'] },
   { title: { en: 'Databases', ja: 'データベース' }, items: ['SQL / relational database design', 'PostgreSQL', 'Prisma', 'Firebase'] },
-  { title: { en: 'Development tools', ja: '開発ツール' }, items: ['Git', 'GitHub', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Jest', 'Vitest', 'Testing Library', 'Playwright', 'Docker', 'GitHub Actions', 'Netlify', 'CI/CD', 'Claude Code', 'Google Maps API', 'GTM (Google Tag Manager)', 'reCAPTCHA'] },
+  { title: { en: 'Development tools', ja: '開発ツール' }, items: ['Git', 'GitHub', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Jest', 'Vitest', 'Testing Library', 'Playwright', 'Docker', 'GitHub Actions', 'Netlify', 'Railway', 'CI/CD', 'Claude Code', 'Google Maps API', 'GTM (Google Tag Manager)', 'reCAPTCHA'] },
   { title: { en: 'Design and creative tools', ja: 'デザイン' }, items: ['Figma', 'Photoshop', 'Adobe XD'] },
 ].map((c) => ({ ...c, items: c.items.filter((i) => known.has(i)) }));
 ---
