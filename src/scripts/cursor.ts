@@ -1,12 +1,11 @@
 /**
- * 専用のカーソル：小さな点と、点線の輪。`data-cursor` を付けた場所（いまは Highdea Tree の案件）の上だけで、ふつうのカーソルの代わりに出る。
+ * 専用のカーソル：小さな点と、点線の輪。サイト全体で、ふつうのカーソルの代わりに出る。
  * マウスなど、ホバーできる細かいポインターだけ（タッチでは何もしない）。動きを減らす設定のときは、輪は回さず、遅れずに追いかける。
- * リンクやボタンの上では、輪が少し大きくなる。
+ * リンクやボタンの上では、輪が少し大きくなる。文字を入力する欄の上だけは、ふつうのカーソル（文字を入れる位置が分かるように）。
  */
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-const regions = document.querySelectorAll<HTMLElement>('[data-cursor]');
 
-if (fine && regions.length) {
+if (fine) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div');
   el.className = 'pcursor';
@@ -35,9 +34,10 @@ if (fine && regions.length) {
     (e) => {
       if (e.pointerType !== 'mouse') return;
       const t = e.target instanceof Element ? e.target : null;
-      const inside = !!t?.closest('[data-cursor]');
+      const inside = !t?.closest('input, textarea, select');
       el.classList.toggle('on', inside);
-      el.classList.toggle('link', inside && !!t?.closest('a, button, [role="button"]'));
+      el.classList.toggle('link', inside && !!t?.closest('a, button, summary, label, [role="button"], [role="tab"], [data-lane], [tabindex]:not([tabindex="-1"])'));
+      document.documentElement.classList.toggle('cursor-native', !inside);
       if (!inside) return;
       if (!el.dataset.ready) {
         // 最初に入ったときは、輪も点の位置から（画面のすみから飛んでこない）
@@ -52,4 +52,5 @@ if (fine && regions.length) {
     { passive: true },
   );
   document.documentElement.addEventListener('pointerleave', () => el.classList.remove('on'));
+  window.addEventListener('blur', () => el.classList.remove('on'));
 }

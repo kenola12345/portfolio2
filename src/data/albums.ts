@@ -19,7 +19,6 @@ export const albums: Album[] = [
     tracks: [
       {
         slug: 'highdea-tree',
-        cursor: true,
         summary: { en: 'A web app for growing ideas as a visual tree.', ja: 'アイデアを木のように広げる Web アプリ。' },
         title: { en: 'Highdea Tree', ja: 'Highdea Tree' },
         tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Docker', 'Railway', 'Tailwind CSS', 'Playwright'],

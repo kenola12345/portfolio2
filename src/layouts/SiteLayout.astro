@@ -78,11 +78,13 @@ const hrefJa = lang === 'ja' ? canonical : site ? abs(alt.href) : undefined;
     <slot />
     <Analytics />
     <SpeedInsights />
+    <script>
+      import '../scripts/cursor';
+    </script>
     {
       !bare && (
         <script>
           import '../scripts/motion';
-          import '../scripts/cursor';
         </script>
       )
     }

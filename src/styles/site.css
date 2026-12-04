@@ -1438,12 +1438,19 @@ html[data-in-arena] .nav {
   }
 }
 
-/* ---------- 専用のカーソル（scripts/cursor.ts）：点と、点線の輪。data-cursor の上だけ ---------- */
-.has-cursor [data-cursor],
-.has-cursor [data-cursor] * {
-  cursor: none;
+/* ---------- 専用のカーソル（scripts/cursor.ts）：点と、点線の輪。サイト全体（文字を入れる欄の上だけ、ふつうのカーソル） ---------- */
+.has-cursor:not(.cursor-native),
+.has-cursor:not(.cursor-native) * {
+  cursor: none !important;
+}
+@media print {
+  .pcursor {
+    display: none;
+  }
 }
 .pcursor {
+  /* サイトのアクセント色（ミントグリーン）に合わせる */
+  --pc: var(--accent);
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -1464,7 +1471,7 @@ html[data-in-arena] .nav {
   width: 12px;
   height: 12px;
   margin: -6px 0 0 -6px;
-  background: var(--fg);
+  background: var(--pc);
   transform: translate(var(--x, -100px), var(--y, -100px));
   transition: width 0.2s, height 0.2s, margin 0.2s;
 }
@@ -1472,16 +1479,16 @@ html[data-in-arena] .nav {
   width: 40px;
   height: 40px;
   margin: -20px 0 0 -20px;
-  border: 2px dashed var(--fg);
+  border: 2px dashed var(--pc);
   transform: translate(var(--rx, -100px), var(--ry, -100px));
-  transition: width 0.25s, height 0.25s, margin 0.25s, border-color 0.25s;
+  transition: width 0.25s, height 0.25s, margin 0.25s, background-color 0.25s;
 }
 /* 回るのは、輪の外側の見た目だけ（位置は、上の transform） */
 .pcursor__ring::after {
   content: '';
   position: absolute;
   inset: -2px;
-  border: 2px dashed var(--fg);
+  border: 2px dashed var(--pc);
   border-radius: 50%;
   animation: pcursor-spin 14s linear infinite;
 }
@@ -1489,9 +1496,10 @@ html[data-in-arena] .nav {
   border-color: transparent;
 }
 .pcursor.link .pcursor__ring {
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .pcursor.link .pcursor__dot {
   width: 8px;
