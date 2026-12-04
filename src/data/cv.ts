@@ -22,8 +22,8 @@ export const cv = {
     { label: { en: 'github.com/kenola12345', ja: 'github.com/kenola12345' } as L10n, href: 'https://github.com/kenola12345' },
   ],
   summary: {
-    en: "Frontend engineer moving into full-stack work. About 3 years building React (Hooks), Next.js and TypeScript web apps at a Japanese web agency (10+ client projects). In freelance work I built backend pieces myself: an add-to-cart API with Node.js and PostgreSQL, and a reservation system with Node.js and Firebase. I'm now at AXR as a Full Stack Engineer, working on REST API design, relational databases and Docker. Native English and Japanese.",
-    ja: 'フロントエンドを軸に、フルスタック開発へ広げているエンジニアです。株式会社ホロンで約 3 年間、React（Hooks）・Next.js・TypeScript の Web アプリケーションを 10 件以上担当し、外部 REST API との連携、物件検索、クリック計測 API、Jest・Vitest・Playwright でのテスト、GitHub Actions での CI/CD、WordPress・ヘッドレス CMS との連携などを実装しました。フリーランスの案件では、Node.js・PostgreSQL のカート追加 API（チェックアウト連携）と、Node.js・Firebase の予約システム（管理機能付き）を、バックエンドとして自分で実装しています。2026 年 11 月からは株式会社 AXR で、REST API 設計・RDB 設計・Docker・認証などのバックエンドを、AI ツールも使いながら学び、実践しています。日英バイリンガルです。',
+    en: "Frontend engineer moving into full-stack work. More than 3 years building React (Hooks), Next.js and TypeScript web apps at a Japanese startup company, with 10+ client projects. In freelance work I built backend products: an add-to-cart API with Node.js and PostgreSQL, and a reservation system with Node.js and Firebase. I am currently working at AXR as a Full Stack Engineer, with REST API design, relational databases and Docker. Native English and Japanese.",
+    ja: 'フロントエンドを軸に、フルスタック開発へ広げているエンジニアです。株式会社ホロンで 3 年以上、React（Hooks）・Next.js・TypeScript の Web アプリケーションを 10 件以上担当し、外部 REST API との連携、物件検索、クリック計測 API、Jest・Vitest・Playwright でのテスト、GitHub Actions での CI/CD、WordPress・ヘッドレス CMS との連携などを実装しました。フリーランスとして経験した案件では、Node.js・PostgreSQL のカート追加 API と、Node.js・Firebase の予約システムを、バックエンドとして実装しています。2026 年 11 月からは株式会社 AXR で、REST API 設計・RDB 設計・Docker・認証などのバックエンドを、AI ツールも使いながら学び、実践しています。日英バイリンガルです。',
   } as L10n,
   experience: [
     {
@@ -87,7 +87,7 @@ export const cv = {
     { label: { en: 'Frontend', ja: 'フロントエンド' }, items: 'TypeScript, JavaScript (ES2015+), React (Hooks), Next.js, Astro, HTML5, CSS3, Tailwind CSS, SCSS, BEM' },
     { label: { en: 'Backend (built in projects)', ja: 'バックエンド（案件で実装）' }, items: 'Node.js (REST API), PostgreSQL, Firebase' },
     { label: { en: 'Currently learning (AXR)', ja: 'バックエンド（学習中）' }, items: 'REST API design, relational database design (schema, indexes, transactions), authentication, backend system design, Docker, Prisma' },
-    { label: { en: 'Testing / Delivery', ja: 'テスト・開発プロセス' }, items: 'Jest, Testing Library, Vitest, Playwright, Git, GitHub Actions (CI/CD), Netlify' },
+    { label: { en: 'Testing / Delivery', ja: 'テスト・開発プロセス' }, items: 'Jest, Testing Library, Vitest, Playwright, Git, GitHub Actions (CI/CD), Netlify, Railway' },
     { label: { en: 'APIs / Web', ja: 'API・Web 全般' }, items: 'REST API integration, Google Maps API, SEO, accessibility (WCAG), performance, multilingual sites (7 languages), GTM, reCAPTCHA' },
     { label: { en: 'CMS', ja: 'CMS' }, items: 'WordPress, headless CMS (CMS-driven sites and content integration)' },
     { label: { en: 'Animation / 3D', ja: 'アニメーション・3D' }, items: 'GSAP, Framer Motion, React Three Fiber (Three.js), Lenis' },
@@ -95,6 +95,14 @@ export const cv = {
     { label: { en: 'Also used', ja: 'そのほか' }, items: 'Vue.js (basic), jQuery, Gulp, Zustand, nanostores, Barba.js, Swiper, Splide' },
   ] as { label: L10n; items: string }[],
   projects: [
+    {
+      name: { en: 'Highdea Tree', ja: 'Highdea Tree' } as L10n,
+      stack: 'React · TypeScript · Node.js · PostgreSQL · Prisma · Docker · Railway',
+      text: {
+        en: 'A web app for growing ideas as a visual tree, with text, link, video and image nodes, private and public trees, and an Explore feed. Built the frontend and the REST API, tested it with unit, API and Playwright tests, and deployed it on Railway with Docker and PostgreSQL.',
+        ja: 'アイデアを木のように広げて整理する Web アプリ。テキスト・リンク・動画・画像のノード、非公開・公開のツリー、Explore フィードを備えています。フロントエンドと REST API を実装し、ユニット・API・Playwright のテストを書いて、Railway に Docker と PostgreSQL でデプロイしました。',
+      } as L10n,
+    },
     {
       name: { en: 'Photography Portfolio Website', ja: '写真家のポートフォリオサイト' } as L10n,
       stack: 'Astro · React · Tailwind CSS',

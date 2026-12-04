@@ -27,6 +27,8 @@ export interface Track {
   /** ホームのスライダーのカードに使う画像。守秘のためスクリーンショットを載せない案件で使う（なければ images の 1 枚目） */
   cover?: { src: string; alt: L10n };
   links?: { label: L10n; href: string }[];
+  /** true のとき、この案件の上では、専用のカーソル（点と点線の輪）を出す（ホバーできるマウスだけ） */
+  cursor?: boolean;
   /** 何枚目のディスクか（1 から）。省略は 1。アルバムに discs があるときだけ使う */
   disc?: number;
   /**

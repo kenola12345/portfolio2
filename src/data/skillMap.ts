@@ -44,7 +44,7 @@ export const skillGroups: SkillGroup[] = [
     title: { en: 'Infrastructure', ja: 'インフラ' },
     color: '#5eead4',
     center: [0.55, 0.84],
-    items: ['Docker', 'GitHub Actions', 'Netlify', 'CI/CD'],
+    items: ['Docker', 'GitHub Actions', 'Netlify', 'Railway', 'CI/CD'],
   },
   {
     id: 'ai',

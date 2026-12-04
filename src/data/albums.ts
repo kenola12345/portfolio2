@@ -18,6 +18,26 @@ export const albums: Album[] = [
     cover: '/covers/projects.webp',
     tracks: [
       {
+        slug: 'highdea-tree',
+        cursor: true,
+        summary: { en: 'A web app for growing ideas as a visual tree.', ja: 'アイデアを木のように広げる Web アプリ。' },
+        title: { en: 'Highdea Tree', ja: 'Highdea Tree' },
+        tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Docker', 'Railway', 'Tailwind CSS', 'Playwright'],
+        description: {
+          en: 'A web app for organizing ideas visually. You start from one central idea and branch it out into text, link, video and image nodes on a canvas. Trees can be private or public, sorted into categories, and browsed by others in an Explore feed. I designed it from the spec and API through to the database, built the frontend and the backend (REST API, JWT login in an httpOnly cookie, a Trash with a 10-day restore window), tested it with unit, API and Playwright end-to-end tests, and deployed it on Railway as a single Docker container with PostgreSQL.',
+          ja: 'アイデアを視覚的に整理する Web アプリです。ひとつの中心のアイデアから、テキスト・リンク・動画・画像のノードをキャンバス上に枝分かれさせていきます。ツリーは非公開・公開を選べ、カテゴリで整理でき、公開したツリーは Explore フィードで他の人も見られます。仕様と API、データベースの設計から、フロントエンドとバックエンド（REST API、httpOnly Cookie の JWT ログイン、10 日間復元できるゴミ箱）まで自分で実装し、ユニット・API・Playwright の E2E テストを書き、Railway に Docker コンテナ 1 つと PostgreSQL でデプロイしました。',
+        },
+        images: [
+          {
+            src: '/projects/highdea-tree.png',
+            width: 1200,
+            height: 630,
+            alt: { en: 'Highdea Tree: "Let your Highdea grow into a tree!" with a tree and idea nodes', ja: 'Highdea Tree：「Let your Highdea grow into a tree!」と、木とアイデアのノード' },
+          },
+        ],
+        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://highdeabackend-production.up.railway.app/' }],
+      },
+      {
         slug: 'oshimoto-net',
         summary: { en: 'Portfolio site for a professional photographer.', ja: 'プロカメラマンのポートフォリオサイト。' },
         title: { en: 'oshimoto.net', ja: 'oshimoto.net' },
@@ -349,8 +369,8 @@ export const albums: Album[] = [
       {
         slug: 'tools',
         title: { en: 'Tools', ja: 'ツール' },
-        meta: { en: '11 items', ja: '11 件' },
-        tags: ['Git', 'GitHub', 'GitHub Actions', 'Netlify', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Claude Code'],
+        meta: { en: '12 items', ja: '12 件' },
+        tags: ['Git', 'GitHub', 'GitHub Actions', 'Netlify', 'Railway', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Claude Code'],
       },
       {
         slug: 'design',
