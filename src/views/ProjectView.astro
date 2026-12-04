@@ -34,7 +34,7 @@ const home = localePath('/', lang);
 <SiteLayout title={`${t(track.title)} — ${t(artist.name)}`} description={track.description ? t(track.description) : undefined}>
   <Nav current="projects" />
   <main id="main">
-    <article class="detail" data-scene="detail" data-cursor={track.cursor ? '' : undefined}>
+    <article class="detail" data-scene="detail">
       <div class="wrap">
       <a class="back" href={`${home}#projects`}>← {t(neon.detail.back)}</a>
 

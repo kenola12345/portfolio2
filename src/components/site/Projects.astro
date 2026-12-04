@@ -31,7 +31,7 @@ const projects = albums.find((a) => a.slug === 'projects')!;
         const href = localePath(`/projects/${track.slug}`, lang);
         const id = `proj-${track.slug}`;
         return (
-          <li class="project" data-reveal data-cursor={track.cursor ? '' : undefined} style={`--d:${Math.min(i, 4) * 0.04}s`}>
+          <li class="project" data-reveal style={`--d:${Math.min(i, 4) * 0.04}s`}>
             <button class="row" type="button" aria-expanded="false" aria-controls={id}>
               <span class="no">{String(i + 1).padStart(2, '0')}</span>
               <span class="name">{t(track.title)}</span>
