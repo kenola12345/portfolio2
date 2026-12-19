@@ -88,7 +88,7 @@ export const cv = {
     { label: { en: 'Backend (built in projects)', ja: 'バックエンド（案件で実装）' }, items: 'Node.js (REST API), PostgreSQL, Firebase' },
     { label: { en: 'Currently learning (AXR)', ja: 'バックエンド（学習中）' }, items: 'REST API design, relational database design (schema, indexes, transactions), authentication, backend system design, Docker, Prisma' },
     { label: { en: 'Testing / Delivery', ja: 'テスト・開発プロセス' }, items: 'Jest, Testing Library, Vitest, Playwright, Git, GitHub Actions (CI/CD), Netlify, Railway' },
-    { label: { en: 'APIs / Web', ja: 'API・Web 全般' }, items: 'REST API integration, Google Maps API, SEO, accessibility (WCAG), performance, multilingual sites (7 languages), GTM, reCAPTCHA' },
+    { label: { en: 'APIs / Web', ja: 'API・Web 全般' }, items: 'REST API integration, Google Maps API, SEO, accessibility (WCAG 2.2), performance, Core Web Vitals, multilingual sites (7 languages), GTM, reCAPTCHA' },
     { label: { en: 'CMS', ja: 'CMS' }, items: 'WordPress, headless CMS (CMS-driven sites and content integration)' },
     { label: { en: 'Animation / 3D', ja: 'アニメーション・3D' }, items: 'GSAP, Framer Motion, React Three Fiber (Three.js), Lenis' },
     { label: { en: 'Tools', ja: 'ツール' }, items: 'Figma, Claude Code, Cursor, Vite, webpack, Biome, ESLint' },

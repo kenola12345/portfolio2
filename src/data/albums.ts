@@ -386,7 +386,7 @@ export const albums: Album[] = [
       {
         slug: 'other',
         title: { en: 'Other skills', ja: 'そのほかのスキル' },
-        meta: { en: '9 items', ja: '9 件' },
+        meta: { en: '11 items', ja: '11 件' },
         bullets: [
           { en: 'REST API integration', ja: 'REST API の連携' },
           { en: 'Google Maps API', ja: 'Google Maps API' },
@@ -395,7 +395,9 @@ export const albums: Album[] = [
           { en: 'Multilingual sites (7 languages)', ja: '多言語サイト（7 言語）' },
           { en: 'Responsive design', ja: 'レスポンシブデザイン' },
           { en: 'Performance optimization', ja: 'パフォーマンス最適化' },
+          { en: 'Core Web Vitals', ja: 'Core Web Vitals' },
           { en: 'SEO', ja: 'SEO' },
+          { en: 'Accessibility (WCAG 2.2)', ja: 'アクセシビリティ（WCAG 2.2）' },
           { en: 'CI/CD', ja: 'CI/CD' },
         ],
       },
