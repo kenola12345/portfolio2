@@ -18,6 +18,25 @@ export const albums: Album[] = [
     cover: '/covers/projects.webp',
     tracks: [
       {
+        slug: 'personal-budget-tracker',
+        summary: { en: 'A personal finance app: paste statements, see what you spent.', ja: '明細を貼り付けて、使ったお金が見える家計簿アプリ。' },
+        title: { en: 'Personal Budget Tracker', ja: 'Personal Budget Tracker' },
+        tags: ['React', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Docker', 'Railway', 'Tailwind CSS'],
+        description: {
+          en: 'A personal finance app for keeping track of money in one place. You paste a card statement and it is split into expenses by merchant and category, and pasting the same statement twice adds nothing. You also record income and enter the balance of each bank account, wallet and cash, and an overview shows what you have and what you spent. I built the frontend (React, TanStack Query, Tailwind CSS) and the backend (Express REST API, Zod validation, Prisma, JWT login in an httpOnly cookie), with Vitest and Supertest tests, and deployed it on Railway as a single Docker container with PostgreSQL.',
+          ja: 'お金の管理をひとつにまとめる家計簿アプリです。カードの明細を貼り付けると、店名とカテゴリごとの支出に自動で分かれ、同じ明細を二度貼り付けても重複して登録されません。収入の記録や、銀行口座・電子マネー・現金の残高の入力もでき、概要画面で持っているお金と使ったお金を確認できます。フロントエンド（React、TanStack Query、Tailwind CSS）とバックエンド（Express の REST API、Zod によるバリデーション、Prisma、httpOnly Cookie の JWT ログイン）を実装し、Vitest と Supertest でテストを書き、Railway に Docker コンテナ 1 つと PostgreSQL でデプロイしました。',
+        },
+        images: [
+          {
+            src: '/projects/personal-budget-tracker.png',
+            width: 1200,
+            height: 630,
+            alt: { en: 'Personal Budget Tracker login screen: "Paste your statements, see what you spent."', ja: 'Personal Budget Tracker のログイン画面：「Paste your statements, see what you spent.」' },
+          },
+        ],
+        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://personal-budget-tracker-production-eb0af349.up.railway.app/' }],
+      },
+      {
         slug: 'highdea-tree',
         summary: { en: 'A web app for growing ideas as a visual tree.', ja: 'アイデアを木のように広げる Web アプリ。' },
         title: { en: 'Highdea Tree', ja: 'Highdea Tree' },
