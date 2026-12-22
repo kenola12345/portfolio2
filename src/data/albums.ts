@@ -31,7 +31,7 @@ export const albums: Album[] = [
             src: '/projects/personal-budget-tracker.png',
             width: 1200,
             height: 630,
-            alt: { en: 'Personal Budget Tracker login screen: "Paste your statements, see what you spent."', ja: 'Personal Budget Tracker のログイン画面：「Paste your statements, see what you spent.」' },
+            alt: { en: 'Personal Budget Tracker home screen with sample data: income, spending and savings above a daily spending calendar.', ja: 'Personal Budget Tracker のホーム画面（サンプルデータ）：収入・支出・貯蓄と、日ごとの支出カレンダー。' },
           },
         ],
         links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://personal-budget-tracker-production-eb0af349.up.railway.app/' }],
