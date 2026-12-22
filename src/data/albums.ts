@@ -34,7 +34,7 @@ export const albums: Album[] = [
             alt: { en: 'Personal Budget Tracker home screen with sample data: income, spending and savings above a daily spending calendar.', ja: 'Personal Budget Tracker のホーム画面（サンプルデータ）：収入・支出・貯蓄と、日ごとの支出カレンダー。' },
           },
         ],
-        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://personal-budget-tracker-production-eb0af349.up.railway.app/' }],
+        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://personal-budget-tracker-production-eb0af349.up.railway.app/' }, { label: { en: 'GitHub', ja: 'GitHub' }, href: 'https://github.com/kenola12345/personal-budget-tracker' }],
       },
       {
         slug: 'highdea-tree',
@@ -53,7 +53,7 @@ export const albums: Album[] = [
             alt: { en: 'Highdea Tree: "Let your Highdea grow into a tree!" with a tree and idea nodes', ja: 'Highdea Tree：「Let your Highdea grow into a tree!」と、木とアイデアのノード' },
           },
         ],
-        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://highdeabackend-production.up.railway.app/' }],
+        links: [{ label: { en: 'Visit app', ja: 'アプリを見る' }, href: 'https://highdeabackend-production.up.railway.app/' }, { label: { en: 'GitHub', ja: 'GitHub' }, href: 'https://github.com/kenola12345/highdea_tree_app' }],
       },
       {
         slug: 'oshimoto-net',
@@ -73,7 +73,7 @@ export const albums: Album[] = [
             alt: { en: 'Screenshot of oshimoto.net', ja: 'oshimoto.net のスクリーンショット' },
           },
         ],
-        links: [{ label: { en: 'Visit site', ja: 'サイトを見る' }, href: 'https://www.oshimoto.net/' }],
+        links: [{ label: { en: 'Visit site', ja: 'サイトを見る' }, href: 'https://www.oshimoto.net/' }, { label: { en: 'GitHub', ja: 'GitHub' }, href: 'https://github.com/kenola12345/oshimoto.net' }],
       },
       {
         slug: 'seta-tei',
@@ -93,7 +93,7 @@ export const albums: Album[] = [
             alt: { en: 'Screenshot of seta-tei.jp', ja: 'seta-tei.jp のスクリーンショット' },
           },
         ],
-        links: [{ label: { en: 'Visit site', ja: 'サイトを見る' }, href: 'https://www.seta-tei.jp/' }],
+        links: [{ label: { en: 'Visit site', ja: 'サイトを見る' }, href: 'https://www.seta-tei.jp/' }, { label: { en: 'GitHub', ja: 'GitHub' }, href: 'https://github.com/kenola12345/seta-tei' }],
       },
       {
         slug: 'ecommerce-site',
