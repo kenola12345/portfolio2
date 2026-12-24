@@ -387,8 +387,8 @@ export const albums: Album[] = [
       {
         slug: 'tools',
         title: { en: 'Tools', ja: 'ツール' },
-        meta: { en: '12 items', ja: '12 件' },
-        tags: ['Git', 'GitHub', 'GitHub Actions', 'Netlify', 'Railway', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Claude Code'],
+        meta: { en: '13 items', ja: '13 件' },
+        tags: ['Git', 'GitHub', 'GitHub Actions', 'Netlify', 'Railway', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'React DevTools', 'Claude Code'],
       },
       {
         slug: 'design',

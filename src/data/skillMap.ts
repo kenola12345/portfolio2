@@ -59,7 +59,7 @@ export const skillGroups: SkillGroup[] = [
     color: '#93a4c8',
     center: [0.6, 0.17],
     items: [
-      'Git', 'GitHub', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'Figma', 'Photoshop', 'Adobe XD',
+      'Git', 'GitHub', 'Vite', 'webpack', 'Gulp', 'Babel', 'Biome', 'ESLint', 'React DevTools', 'Figma', 'Photoshop', 'Adobe XD',
       'Jest', 'Vitest', 'Testing Library', 'Playwright', 'Google Maps API', 'GTM (Google Tag Manager)', 'reCAPTCHA',
       'Responsive design', 'Performance optimization', 'Core Web Vitals', 'SEO', 'Accessibility (WCAG 2.2)', 'Multilingual sites (7 languages)',
     ],
